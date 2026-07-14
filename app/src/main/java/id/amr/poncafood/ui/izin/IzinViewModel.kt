@@ -39,11 +39,11 @@ class IzinViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun submitIzin(token: String, jenisIzin: String, deskripsi: String, fotoBase64: String?, targetUserId: Int? = null) {
+    fun submitIzin(token: String, jenisIzin: String, deskripsi: String, fotoBase64: String?, targetUserId: Int? = null, tanggal: String? = null) {
         viewModelScope.launch {
             _submitState.value = IzinState.Loading
             try {
-                val request = IzinRequest(jenisIzin, deskripsi, fotoBase64, targetUserId)
+                val request = IzinRequest(jenisIzin, deskripsi, fotoBase64, targetUserId, tanggal)
                 val response = api.createIzin("Bearer $token", request)
                 if (response.isSuccessful) {
                     _submitState.value = IzinState.Success(response.body()?.message ?: "Pengajuan izin berhasil dikirim")

@@ -97,7 +97,8 @@ data class IzinRequest(
     val jenisIzin: String,
     val deskripsi: String,
     val fotoBase64: String? = null,
-    val targetUserId: Int? = null
+    val targetUserId: Int? = null,
+    val tanggal: String? = null
 )
 
 data class StatusRequest(

@@ -164,9 +164,9 @@ fun IzinScreen(
     if (showAddDialog) {
         AddIzinDialog(
             onDismiss = { showAddDialog = false },
-            onSubmit = { jenis, desc, base64 ->
+            onSubmit = { jenis, desc, base64, tgl ->
                 val token = securityManager.getToken() ?: ""
-                izinViewModel.submitIzin(token, jenis, desc, base64, targetUserId)
+                izinViewModel.submitIzin(token, jenis, desc, base64, targetUserId, tgl)
                 showAddDialog = false
             }
         )
@@ -192,11 +192,12 @@ fun IzinScreen(
 @Composable
 fun AddIzinDialog(
     onDismiss: () -> Unit,
-    onSubmit: (String, String, String?) -> Unit
+    onSubmit: (String, String, String?, String?) -> Unit
 ) {
     val context = LocalContext.current
     var jenisIzin by remember { mutableStateOf("Sakit") }
     var deskripsi by remember { mutableStateOf("") }
+    var tanggal by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
     
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
@@ -252,6 +253,15 @@ fun AddIzinDialog(
                     minLines = 3
                 )
 
+                OutlinedTextField(
+                    value = tanggal,
+                    onValueChange = { tanggal = it },
+                    label = { Text("Tanggal (Opsional, YYYY-MM-DD)") },
+                    placeholder = { Text("Biarkan kosong untuk hari ini") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
                 Button(
                     onClick = { launcher.launch("image/*") },
                     modifier = Modifier.fillMaxWidth(),
@@ -279,7 +289,7 @@ fun AddIzinDialog(
                         val byteArray = outputStream.toByteArray()
                         base64 = Base64.encodeToString(byteArray, Base64.DEFAULT)
                     }
-                    onSubmit(jenisIzin, deskripsi, base64)
+                    onSubmit(jenisIzin, deskripsi, base64, tanggal.takeIf { it.isNotBlank() })
                 },
                 enabled = deskripsi.isNotBlank()
             ) {
