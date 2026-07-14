@@ -1,0 +1,260 @@
+package id.amr.poncafood.data.api
+
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.Header
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.DELETE
+import retrofit2.http.Path
+import retrofit2.http.Multipart
+import retrofit2.http.Part
+import okhttp3.MultipartBody
+
+data class LoginRequest(val email: String, val password: String)
+data class LoginResponse(val token: String, val user: UserDto)
+data class UserDto(val id: Int, val nama: String, val role: String, val fotoReferensi: String?)
+
+data class RegisterFaceRequest(val fotoWajah: String)
+
+data class CheckInRequest(val latitude: Double, val longitude: Double, val fotoWajah: String, val targetUserId: Int? = null)
+data class CheckInResponse(val message: String)
+
+data class CheckOutRequest(val latitude: Double, val longitude: Double, val fotoWajah: String, val targetUserId: Int? = null)
+data class CheckOutResponse(val message: String)
+data class UploadFaceRequest(val fotoWajah: String)
+
+data class UserProfileResponse(
+    val id: Int,
+    val nik: String,
+    val nama: String,
+    val email: String,
+    val jabatan: String,
+    val role: String,
+    val fotoProfil: String?,
+    val createdAt: String?
+)
+
+data class HistoryItemUser(val nama: String)
+
+data class HistoryItemResponse(
+    val id: Int,
+    val tanggal: String,
+    val waktuMasuk: String?,
+    val waktuKeluar: String?,
+    val status: String,
+    val user: HistoryItemUser? = null
+)
+
+data class EmployeeDto(
+    val id: Int,
+    val nik: String,
+    val nama: String,
+    val email: String,
+    val jabatan: String,
+    val isActive: Boolean = true,
+    val gajiPerhari: Int = 0,
+    val hariKerja: String = "Senin,Selasa,Rabu,Kamis,Jumat",
+    val jamMasukKerja: String = "08:00",
+    val jamKeluarKerja: String = "17:00"
+)
+
+data class KaryawanDto(
+    val id: Int,
+    val nik: String,
+    val nama: String,
+    val jabatan: String?,
+    val fotoProfil: String?
+)
+
+data class EmployeeListResponse(val data: List<EmployeeDto>)
+
+data class IzinUserDto(
+    val nama: String,
+    val nik: String?
+)
+
+data class IzinItemResponse(
+    val id: Int,
+    val userId: Int,
+    val user: IzinUserDto? = null,
+    val jenisIzin: String,
+    val deskripsi: String,
+    val fotoUrl: String?,
+    val status: String,
+    val tanggal: String,
+    val createdAt: String
+)
+
+data class IzinListResponse(
+    val data: List<IzinItemResponse>
+)
+
+data class IzinRequest(
+    val jenisIzin: String,
+    val deskripsi: String,
+    val fotoBase64: String? = null,
+    val targetUserId: Int? = null
+)
+
+data class StatusRequest(
+    val status: String
+)
+
+data class EmployeeResponse(val message: String, val data: EmployeeDto?)
+data class CreateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String = "123456", val gajiPerhari: Int = 0, val hariKerja: String = "Senin,Selasa,Rabu,Kamis,Jumat", val jamMasukKerja: String = "08:00", val jamKeluarKerja: String = "17:00")
+data class UpdateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String? = null, val isActive: Boolean = true, val gajiPerhari: Int? = null, val hariKerja: String? = null, val jamMasukKerja: String? = null, val jamKeluarKerja: String? = null)
+data class SimpleMessageResponse(val message: String)
+
+data class ReportUserDto(val nik: String, val nama: String, val jabatan: String?)
+data class ReportItemDto(
+    val id: Int,
+    val tanggal: String,
+    val waktuMasuk: String?,
+    val waktuKeluar: String?,
+    val status: String,
+    val user: ReportUserDto
+)
+data class ReportResponse(val data: List<ReportItemDto>)
+
+data class GeofenceDto(val latitude: Double, val longitude: Double, val radius: Float)
+data class GeofenceResponse(val data: GeofenceDto)
+data class UpdateGeofenceRequest(val latitude: Double, val longitude: Double, val radius: Float)
+
+data class SalaryReportItemDto(
+    val id: Int,
+    val nik: String,
+    val nama: String,
+    val jabatan: String?,
+    val gajiPerhari: Int,
+    val totalHadir: Int,
+    val totalTelat: Int,
+    val totalGaji: Int
+)
+
+data class SalaryReportResponse(val data: List<SalaryReportItemDto>)
+
+interface PoncaApiService {
+    @POST("api/auth/login")
+    suspend fun login(@Body request: LoginRequest): Response<LoginResponse>
+    
+    @GET("api/auth/me")
+    suspend fun getProfile(@Header("Authorization") token: String): Response<UserProfileResponse>
+
+    @GET("api/auth/karyawan")
+    suspend fun getKaryawanList(@Header("Authorization") token: String): Response<List<KaryawanDto>>
+
+    @POST("api/auth/register-face")
+    suspend fun registerFace(
+        @Header("Authorization") token: String,
+        @Body request: RegisterFaceRequest
+    ): Response<SimpleMessageResponse>
+
+    @POST("api/attendance/check-in")
+    suspend fun checkIn(
+        @Header("Authorization") token: String,
+        @Body request: CheckInRequest
+    ): Response<CheckInResponse>
+
+    @POST("api/attendance/check-out")
+    suspend fun checkOut(
+        @Header("Authorization") token: String,
+        @Body request: CheckOutRequest
+    ): Response<CheckOutResponse>
+    
+    @GET("api/attendance/history")
+    suspend fun getHistory(
+        @Header("Authorization") token: String,
+        @retrofit2.http.Query("userId") userId: Int? = null
+    ): Response<List<HistoryItemResponse>>
+
+    @GET("api/attendance/geofence")
+    suspend fun getEmployeeGeofence(@Header("Authorization") token: String): Response<GeofenceResponse>
+
+    // Employee CRUD for Admin
+    @GET("api/admin/employees")
+    suspend fun getEmployees(@Header("Authorization") token: String): Response<EmployeeListResponse>
+
+    @POST("api/admin/employees")
+    suspend fun createEmployee(
+        @Header("Authorization") token: String,
+        @Body request: CreateEmployeeRequest
+    ): Response<EmployeeResponse>
+
+    @PUT("api/admin/employees/{id}")
+    suspend fun updateEmployee(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Body request: UpdateEmployeeRequest
+    ): Response<EmployeeResponse>
+
+    @DELETE("api/admin/employees/{id}")
+    suspend fun deleteEmployee(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): Response<SimpleMessageResponse>
+
+    // Izin Endpoints
+    @POST("api/izin")
+    suspend fun createIzin(
+        @Header("Authorization") token: String,
+        @Body request: IzinRequest
+    ): Response<SimpleMessageResponse>
+
+    @GET("api/izin/me")
+    suspend fun getMyIzin(
+        @Header("Authorization") token: String,
+        @retrofit2.http.Query("userId") userId: Int? = null
+    ): Response<IzinListResponse>
+
+    @GET("api/izin/all")
+    suspend fun getAllIzin(
+        @Header("Authorization") token: String
+    ): Response<IzinListResponse>
+
+    @PUT("api/izin/{id}/status")
+    suspend fun updateIzinStatus(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Body request: StatusRequest
+    ): Response<SimpleMessageResponse>
+    
+    @POST("api/admin/employees/{id}/face")
+    suspend fun uploadFaceReference(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Body request: UploadFaceRequest
+    ): Response<SimpleMessageResponse>
+
+    @Multipart
+    @POST("api/admin/employees/import")
+    suspend fun importEmployees(
+        @Header("Authorization") token: String,
+        @Part file: MultipartBody.Part
+    ): Response<SimpleMessageResponse>
+
+    @GET("api/admin/report")
+    suspend fun getReport(
+        @Header("Authorization") token: String
+    ): Response<ReportResponse>
+
+    @GET("api/admin/geofence")
+    suspend fun getGeofence(
+        @Header("Authorization") token: String
+    ): Response<GeofenceResponse>
+
+    @POST("api/admin/geofence")
+    suspend fun updateGeofence(
+        @Header("Authorization") token: String,
+        @Body request: UpdateGeofenceRequest
+    ): Response<SimpleMessageResponse>
+
+    @GET("api/admin/salary-report")
+    suspend fun getSalaryReport(
+        @Header("Authorization") token: String,
+        @retrofit2.http.Query("startDate") startDate: String,
+        @retrofit2.http.Query("endDate") endDate: String
+    ): Response<SalaryReportResponse>
+}
+

@@ -1,0 +1,302 @@
+package id.amr.poncafood.ui
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavHostController
+import androidx.navigation.navArgument
+import androidx.navigation.NavType
+import id.amr.poncafood.ui.auth.LoginScreen
+import id.amr.poncafood.ui.auth.InitialLoginScreen
+import id.amr.poncafood.ui.auth.SetPinScreen
+import id.amr.poncafood.ui.auth.FaceRegistrationScreen
+import id.amr.poncafood.ui.auth.SplashScreen
+import id.amr.poncafood.ui.dashboard.DashboardScreen
+import id.amr.poncafood.ui.admin.AdminReportScreen
+import id.amr.poncafood.ui.admin.AdminGeofencingScreen
+import id.amr.poncafood.ui.izin.IzinScreen
+import id.amr.poncafood.ui.riwayat.RiwayatScreen
+import id.amr.poncafood.ui.profil.ProfilScreen
+import id.amr.poncafood.ui.status.StatusAbsensiScreen
+import id.amr.poncafood.ui.camera.CameraScreen
+import id.amr.poncafood.data.local.SecurityManager
+import androidx.compose.ui.platform.LocalContext
+import id.amr.poncafood.ui.scanner.KaryawanSelectionScreen
+
+fun NavHostController.navigateBottomTab(route: String) {
+    this.navigate(route) {
+        popUpTo("dashboard") {
+            saveState = true
+        }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+@Composable
+fun PoncaApp() {
+    val context = LocalContext.current
+    val securityManager = SecurityManager(context)
+    val loginDestination = if (securityManager.hasPin() && securityManager.getToken() != null) "login" else "initial_login"
+    val navController = rememberNavController()
+
+    NavHost(navController = navController, startDestination = "splash") {
+        composable("splash") {
+            SplashScreen(
+                onSplashFinished = {
+                    val currentRoute = navController.currentBackStackEntry?.destination?.route
+                    if (currentRoute == "splash") {
+                        navController.navigate(loginDestination) {
+                            popUpTo("splash") { inclusive = true }
+                        }
+                    }
+                }
+            )
+        }
+        composable("initial_login") {
+            InitialLoginScreen(
+                onLoginSuccess = {
+                    navController.navigate("set_pin?requireFace=false") {
+                        popUpTo("initial_login") { inclusive = true }
+                    }
+                },
+                onNavigateToFaceRegistration = { authData ->
+                    navController.navigate("set_pin?requireFace=true&authData=${android.net.Uri.encode(authData)}") {
+                        popUpTo("initial_login") { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable("face_registration/{authData}") { backStackEntry ->
+            val authDataEncoded = backStackEntry.arguments?.getString("authData") ?: ""
+            val authData = android.net.Uri.decode(authDataEncoded)
+            val parts = authData.split("|")
+            val token = if (parts.isNotEmpty()) parts[0] else ""
+            val role = if (parts.size > 1) parts[1] else "KARYAWAN"
+            val viewModel: id.amr.poncafood.ui.auth.AuthViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+            
+            FaceRegistrationScreen(
+                onRegistrationSuccess = {
+                    securityManager.saveToken(token)
+                    securityManager.saveRole(role)
+                    navController.navigate("dashboard") {
+                        popUpTo("face_registration/{authData}") { inclusive = true }
+                    }
+                },
+                viewModel = viewModel,
+                token = token
+            )
+        }
+        composable(
+            "set_pin?requireFace={requireFace}&authData={authData}",
+            arguments = listOf(
+                navArgument("requireFace") { type = NavType.BoolType; defaultValue = false },
+                navArgument("authData") { type = NavType.StringType; defaultValue = "" }
+            )
+        ) { backStackEntry ->
+            val requireFace = backStackEntry.arguments?.getBoolean("requireFace") ?: false
+            val authData = backStackEntry.arguments?.getString("authData") ?: ""
+            SetPinScreen(
+                onPinSet = { pin ->
+                    securityManager.savePin(pin)
+                    if (requireFace) {
+                        navController.navigate("face_registration/${android.net.Uri.encode(authData)}") {
+                            popUpTo("set_pin?requireFace={requireFace}&authData={authData}") { inclusive = true }
+                        }
+                    } else {
+                        val dest = "dashboard"
+                        navController.navigate(dest) {
+                            popUpTo("set_pin?requireFace={requireFace}&authData={authData}") { inclusive = true }
+                        }
+                    }
+                }
+            )
+        }
+        composable("login") {
+            LoginScreen(
+                onNavigateToDashboard = {
+                    val role = securityManager.getRole()
+                    val dest = "dashboard"
+                    navController.navigate(dest) {
+                        popUpTo("login") { inclusive = true }
+                    }
+                },
+                onNavigateToInitialLogin = {
+                    securityManager.clearAll()
+                    navController.navigate("initial_login") {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable("employee_selection/{action}") { backStackEntry ->
+            val action = backStackEntry.arguments?.getString("action") ?: "camera"
+            KaryawanSelectionScreen(
+                action = action,
+                onEmployeeSelected = { targetUserId, isCheckOut, targetUserName ->
+                    when (action) {
+                        "camera" -> navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=$targetUserId")
+                        "izin" -> navController.navigate("izin?targetUserId=$targetUserId&targetUserName=${android.net.Uri.encode(targetUserName)}")
+                        "riwayat" -> navController.navigate("riwayat?targetUserId=$targetUserId&targetUserName=${android.net.Uri.encode(targetUserName)}")
+                    }
+                },
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable("dashboard") {
+            DashboardScreen(
+                onNavigateToAdmin = { navController.navigateBottomTab("admin_report") },
+                onNavigateToRiwayat = { 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/riwayat") 
+                    else navController.navigateBottomTab("riwayat?targetUserId=-1") 
+                },
+                onNavigateToProfil = { navController.navigateBottomTab("profil") },
+                onNavigateToCamera = { isCheckOut -> 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
+                    else navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
+                },
+                onNavigateToLocation = { 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/izin")
+                    else navController.navigateBottomTab("izin?targetUserId=-1") 
+                }
+            )
+        }
+        composable(
+            "riwayat?targetUserId={targetUserId}&targetUserName={targetUserName}",
+            arguments = listOf(
+                navArgument("targetUserId") { type = NavType.StringType; defaultValue = "-1" },
+                navArgument("targetUserName") { type = NavType.StringType; defaultValue = "" }
+            )
+        ) { backStackEntry ->
+            val targetUserIdStr = backStackEntry.arguments?.getString("targetUserId") ?: "-1"
+            val targetUserId = if (targetUserIdStr == "-1") null else targetUserIdStr.toIntOrNull()
+            val targetUserName = backStackEntry.arguments?.getString("targetUserName")
+            RiwayatScreen(
+                targetUserId = targetUserId,
+                targetUserName = targetUserName,
+                onNavigateToDashboard = { navController.navigateBottomTab("dashboard") },
+                onNavigateToProfil = { navController.navigateBottomTab("profil") },
+                onNavigateToCamera = { 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
+                    else navController.navigate("camera?isCheckOut=false&targetUserId=-1") 
+                },
+                onNavigateToLocation = { 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/izin")
+                    else navController.navigateBottomTab("izin?targetUserId=-1") 
+                },
+                onNavigateToAdmin = { navController.navigateBottomTab("admin_report") }
+            )
+        }
+        composable("profil") {
+            ProfilScreen(
+                onNavigateToDashboard = { navController.navigateBottomTab("dashboard") },
+                onNavigateToRiwayat = { 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/riwayat")
+                    else navController.navigateBottomTab("riwayat?targetUserId=-1") 
+                },
+                onNavigateToCamera = { 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
+                    else navController.navigate("camera?isCheckOut=false&targetUserId=-1") 
+                },
+                onNavigateToLocation = { 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/izin")
+                    else navController.navigateBottomTab("izin?targetUserId=-1") 
+                },
+                onNavigateToAdmin = { navController.navigateBottomTab("admin_report") },
+                onLogout = {
+                    navController.navigate("login") {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable(
+            "camera?isCheckOut={isCheckOut}&targetUserId={targetUserId}",
+            arguments = listOf(
+                navArgument("isCheckOut") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+                navArgument("targetUserId") {
+                    type = NavType.StringType // Parse as String, convert to Int?
+                    defaultValue = "-1"
+                }
+            )
+        ) { backStackEntry ->
+            val isCheckOut = backStackEntry.arguments?.getBoolean("isCheckOut") ?: false
+            val targetUserIdStr = backStackEntry.arguments?.getString("targetUserId") ?: "-1"
+            val targetUserId = if (targetUserIdStr == "-1") null else targetUserIdStr.toIntOrNull()
+
+            CameraScreen(
+                isCheckOut = isCheckOut,
+                targetUserId = targetUserId,
+                onPhotoTaken = {
+                    navController.navigate("status_absensi") {
+                        popUpTo("camera?isCheckOut={isCheckOut}&targetUserId={targetUserId}") { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable("status_absensi") {
+            StatusAbsensiScreen(
+                onNavigateBack = {
+                    navController.navigate("dashboard") {
+                        popUpTo("dashboard") { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable("admin_report") {
+            AdminReportScreen(
+                onNavigateToGeofencing = { navController.navigate("admin_geofence") },
+                onNavigateToDashboard = { navController.navigateBottomTab("dashboard") },
+                onNavigateToRiwayat = { 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/riwayat")
+                    else navController.navigateBottomTab("riwayat?targetUserId=-1") 
+                },
+                onNavigateToProfil = { navController.navigateBottomTab("profil") },
+                onNavigateToCamera = { isCheckOut -> 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
+                    else navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
+                },
+                onNavigateToLocation = { 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/izin")
+                    else navController.navigateBottomTab("izin?targetUserId=-1") 
+                }
+            )
+        }
+        composable("admin_geofence") {
+            AdminGeofencingScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+        
+        composable(
+            "izin?targetUserId={targetUserId}&targetUserName={targetUserName}",
+            arguments = listOf(
+                navArgument("targetUserId") { type = NavType.StringType; defaultValue = "-1" },
+                navArgument("targetUserName") { type = NavType.StringType; defaultValue = "" }
+            )
+        ) { backStackEntry ->
+            val targetUserIdStr = backStackEntry.arguments?.getString("targetUserId") ?: "-1"
+            val targetUserId = if (targetUserIdStr == "-1") null else targetUserIdStr.toIntOrNull()
+            val targetUserName = backStackEntry.arguments?.getString("targetUserName")
+            IzinScreen(
+                targetUserId = targetUserId,
+                targetUserName = targetUserName,
+                onNavigateToDashboard = { navController.navigateBottomTab("dashboard") },
+                onNavigateToRiwayat = { 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/riwayat")
+                    else navController.navigateBottomTab("riwayat?targetUserId=-1") 
+                },
+                onNavigateToCamera = { 
+                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
+                    else navController.navigate("camera?isCheckOut=false&targetUserId=-1") 
+                },
+                onNavigateToProfil = { navController.navigateBottomTab("profil") },
+                onNavigateToAdmin = { navController.navigateBottomTab("admin_report") }
+            )
+        }
+    }
+}

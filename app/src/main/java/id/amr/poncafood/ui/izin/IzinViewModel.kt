@@ -1,0 +1,63 @@
+package id.amr.poncafood.ui.izin
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import id.amr.poncafood.data.api.ApiClient
+import id.amr.poncafood.data.api.IzinItemResponse
+import id.amr.poncafood.data.api.IzinRequest
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+sealed class IzinState {
+    object Idle : IzinState()
+    object Loading : IzinState()
+    data class Success(val message: String) : IzinState()
+    data class Error(val message: String) : IzinState()
+}
+
+class IzinViewModel(application: Application) : AndroidViewModel(application) {
+    private val api = ApiClient.getClient(application)
+
+    private val _myIzinList = MutableStateFlow<List<IzinItemResponse>>(emptyList())
+    val myIzinList: StateFlow<List<IzinItemResponse>> = _myIzinList
+
+    private val _submitState = MutableStateFlow<IzinState>(IzinState.Idle)
+    val submitState: StateFlow<IzinState> = _submitState
+
+    fun loadMyIzin(token: String, targetUserId: Int? = null) {
+        viewModelScope.launch {
+            try {
+                val response = api.getMyIzin("Bearer $token", targetUserId)
+                if (response.isSuccessful) {
+                    _myIzinList.value = response.body()?.data ?: emptyList()
+                }
+            } catch (e: Exception) {
+                // handle error silently for list
+            }
+        }
+    }
+
+    fun submitIzin(token: String, jenisIzin: String, deskripsi: String, fotoBase64: String?, targetUserId: Int? = null) {
+        viewModelScope.launch {
+            _submitState.value = IzinState.Loading
+            try {
+                val request = IzinRequest(jenisIzin, deskripsi, fotoBase64, targetUserId)
+                val response = api.createIzin("Bearer $token", request)
+                if (response.isSuccessful) {
+                    _submitState.value = IzinState.Success(response.body()?.message ?: "Pengajuan izin berhasil dikirim")
+                    loadMyIzin(token, targetUserId) // reload list
+                } else {
+                    _submitState.value = IzinState.Error("Gagal mengirim pengajuan izin")
+                }
+            } catch (e: Exception) {
+                _submitState.value = IzinState.Error(e.message ?: "Terjadi kesalahan")
+            }
+        }
+    }
+    
+    fun resetSubmitState() {
+        _submitState.value = IzinState.Idle
+    }
+}

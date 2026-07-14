@@ -1,0 +1,491 @@
+package id.amr.poncafood.ui.camera
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.location.Location
+import android.util.Base64
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.ImageProxy
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import id.amr.poncafood.ui.theme.*
+import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.delay
+
+import id.amr.poncafood.ui.dashboard.DashboardViewModel
+import id.amr.poncafood.ui.dashboard.AttendanceState
+import id.amr.poncafood.data.local.LocationTracker
+import id.amr.poncafood.data.local.SecurityManager
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
+
+import androidx.lifecycle.compose.LocalLifecycleOwner
+
+@Composable
+fun CameraScreen(
+    isCheckOut: Boolean = false,
+    targetUserId: Int? = null,
+    onPhotoTaken: () -> Unit = {},
+    viewModel: DashboardViewModel = viewModel()
+) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val coroutineScope = rememberCoroutineScope()
+    
+    val securityManager = remember { SecurityManager(context) }
+    val locationTracker = remember { LocationTracker(context) }
+
+    var hasCameraPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    val attendanceState by viewModel.attendanceState.collectAsState()
+
+    LaunchedEffect(attendanceState) {
+        when (attendanceState) {
+            is AttendanceState.Success -> {
+                android.widget.Toast.makeText(context, (attendanceState as AttendanceState.Success).message, android.widget.Toast.LENGTH_SHORT).show()
+                onPhotoTaken()
+                // Reset state so it doesn't trigger again immediately on next open
+                viewModel.resetAttendanceState()
+            }
+            is AttendanceState.Error -> {
+                android.widget.Toast.makeText(context, (attendanceState as AttendanceState.Error).message, android.widget.Toast.LENGTH_LONG).show()
+                viewModel.resetAttendanceState()
+            }
+            else -> {}
+        }
+    }
+
+    var hasLocationPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        hasCameraPermission = permissions[Manifest.permission.CAMERA] ?: hasCameraPermission
+        hasLocationPermission = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: hasLocationPermission
+    }
+
+    val settingResultRequest = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { _ -> }
+
+    LaunchedEffect(hasLocationPermission) {
+        if (hasLocationPermission) {
+            val locationRequest = com.google.android.gms.location.LocationRequest.Builder(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, 10000).build()
+            val builder = com.google.android.gms.location.LocationSettingsRequest.Builder().addLocationRequest(locationRequest)
+            val client = com.google.android.gms.location.LocationServices.getSettingsClient(context)
+            
+            client.checkLocationSettings(builder.build()).addOnFailureListener { exception ->
+                if (exception is com.google.android.gms.common.api.ResolvableApiException) {
+                    try {
+                        val intentSenderRequest = androidx.activity.result.IntentSenderRequest.Builder(exception.resolution).build()
+                        settingResultRequest.launch(intentSenderRequest)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (!hasCameraPermission || !hasLocationPermission) {
+            permissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.CAMERA,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
+    var currentTime by remember { mutableStateOf(LocalTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            currentTime = LocalTime.now()
+            delay(1000L) // Update setiap detik
+        }
+    }
+    
+    val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm") }
+    val formattedTime = currentTime.format(timeFormatter)
+
+    val jamMasukBatas = LocalTime.of(8, 0)
+    val jamPulangBatas = LocalTime.of(17, 0)
+
+    val statusText: String
+    val statusColor: Color
+    val statusIcon: String
+
+    if (isCheckOut) {
+        if (currentTime.isBefore(jamPulangBatas)) {
+            statusText = "Pulang Cepat"
+            statusColor = MaterialTheme.colorScheme.error
+            statusIcon = "⚠️"
+        } else {
+            statusText = "Sesuai Jadwal"
+            statusColor = success_color
+            statusIcon = "✅"
+        }
+    } else {
+        if (currentTime.isAfter(jamMasukBatas)) {
+            statusText = "Terlambat"
+            statusColor = MaterialTheme.colorScheme.error
+            statusIcon = "⚠️"
+        } else {
+            statusText = "Tepat Waktu"
+            statusColor = success_color
+            statusIcon = "✅"
+        }
+    }
+
+    val imageCapture = remember { ImageCapture.Builder().build() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(md_theme_light_inverseSurface)
+    ) {
+        if (hasCameraPermission) {
+            AndroidView(
+                factory = { ctx ->
+                    val previewView = PreviewView(ctx)
+                    val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
+                    
+                    cameraProviderFuture.addListener({
+                        val cameraProvider = cameraProviderFuture.get()
+                        val preview = Preview.Builder().build().also {
+                            it.setSurfaceProvider(previewView.surfaceProvider)
+                        }
+                        
+                        val cameraSelector = CameraSelector.DEFAULT_FRONT_CAMERA
+                        
+                        try {
+                            cameraProvider.unbindAll()
+                            cameraProvider.bindToLifecycle(
+                                lifecycleOwner,
+                                cameraSelector,
+                                preview,
+                                imageCapture
+                            )
+                        } catch(e: Exception) {
+                            Log.e("CameraScreen", "Use case binding failed", e)
+                        }
+                    }, ContextCompat.getMainExecutor(ctx))
+                    
+                    previewView
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            // Placeholder if no permission
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("Izin kamera diperlukan", color = Color.White)
+            }
+        }
+
+        // Top App Bar
+        id.amr.poncafood.ui.components.PoncaTopBar(
+            showNotification = true,
+            showProfile = true
+        )
+
+        // Center: Facial guide circle
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = 120.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            // Dashed circle guide
+            Box(
+                modifier = Modifier
+                    .size(280.dp)
+                    .clip(CircleShape)
+                    .border(
+                        width = 3.dp,
+                        color = md_theme_light_primaryContainer.copy(alpha = 0.7f),
+                        shape = CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Instruction text
+            Text(
+                text = "Posisikan wajah Anda di dalam lingkaran",
+                style = MaterialTheme.typography.titleLarge,
+                color = surface_container_lowest,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 32.dp)
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Status badges row
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Liveness Active badge
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = success_color.copy(alpha = 0.2f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        success_color.copy(alpha = 0.3f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("📡", fontSize = 12.sp)
+                        Text(
+                            text = "Liveness Active",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = surface_container_lowest
+                        )
+                    }
+                }
+
+                // GPS Verified badge
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = if (hasLocationPermission) success_color.copy(alpha = 0.2f) else MaterialTheme.colorScheme.error.copy(alpha = 0.2f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (hasLocationPermission) success_color.copy(alpha = 0.3f) else MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(if (hasLocationPermission) "📍" else "⚠️", fontSize = 12.sp)
+                        Text(
+                            text = if (hasLocationPermission) "GPS Verified" else "No GPS",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = surface_container_lowest
+                        )
+                    }
+                }
+            }
+        }
+
+        // Bottom action card
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            md_theme_light_inverseSurface.copy(alpha = 0.9f)
+                        )
+                    )
+                )
+                .padding(top = 48.dp)
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 20.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = surface_container_lowest,
+                shadowElevation = 8.dp
+            ) {
+                Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                    // Green left border
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .width(4.dp)
+                            .background(success_color)
+                    )
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = if (isCheckOut) "Absen Keluar" else "Absen Masuk",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = md_theme_light_onSurfaceVariant
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.Bottom,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = formattedTime,
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = "WIB",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = md_theme_light_onSurfaceVariant
+                                    )
+                                }
+                            }
+
+                            // Status badge
+                            Surface(
+                                shape = RoundedCornerShape(20.dp),
+                                color = statusColor.copy(alpha = 0.1f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(statusIcon, fontSize = 12.sp)
+                                    Text(
+                                        text = statusText,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = statusColor
+                                    )
+                                }
+                            }
+                        }
+
+                        // Take photo button
+                        Button(
+                            onClick = {
+                                val executor = ContextCompat.getMainExecutor(context)
+                                imageCapture.takePicture(executor, object : ImageCapture.OnImageCapturedCallback() {
+                                    override fun onCaptureSuccess(image: ImageProxy) {
+                                        val base64Photo = imageProxyToBase64(image)
+                                        image.close()
+                                        coroutineScope.launch {
+                                            val loc = locationTracker.getCurrentLocation()
+                                            val lat = loc?.latitude ?: 0.0
+                                            val lng = loc?.longitude ?: 0.0
+                                            val token = securityManager.getToken() ?: ""
+                                            if (isCheckOut) {
+                                                viewModel.checkOut(token, lat, lng, base64Photo, targetUserId)
+                                            } else {
+                                                viewModel.checkIn(token, lat, lng, base64Photo, targetUserId)
+                                            }
+                                        }
+                                    }
+                                    override fun onError(exception: ImageCaptureException) {
+                                        Log.e("CameraScreen", "Photo capture failed", exception)
+                                    }
+                                })
+                            },
+                            enabled = attendanceState !is AttendanceState.Loading,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = md_theme_light_primaryContainer,
+                                contentColor = md_theme_light_onPrimaryContainer
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                        ) {
+                            if (attendanceState is AttendanceState.Loading) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(24.dp),
+                                    color = md_theme_light_onPrimaryContainer
+                                )
+                            } else {
+                                Text("📷", fontSize = 18.sp)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Ambil Foto",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = md_theme_light_onPrimaryContainer
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun imageProxyToBase64(image: ImageProxy): String {
+    val planeProxy = image.planes[0]
+    val buffer: ByteBuffer = planeProxy.buffer
+    val bytes = ByteArray(buffer.remaining())
+    buffer.get(bytes)
+    val originalBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    val matrix = Matrix()
+    matrix.postRotate(image.imageInfo.rotationDegrees.toFloat())
+    val rotatedBitmap = Bitmap.createBitmap(originalBitmap, 0, 0, originalBitmap.width, originalBitmap.height, matrix, true)
+    
+    // Scale down if image is too large (max 800px on the longest side)
+    val maxDimension = 800
+    val finalBitmap = if (rotatedBitmap.width > maxDimension || rotatedBitmap.height > maxDimension) {
+        val aspectRatio = rotatedBitmap.width.toFloat() / rotatedBitmap.height.toFloat()
+        val targetWidth = if (aspectRatio > 1) maxDimension else (maxDimension * aspectRatio).toInt()
+        val targetHeight = if (aspectRatio > 1) (maxDimension / aspectRatio).toInt() else maxDimension
+        Bitmap.createScaledBitmap(rotatedBitmap, targetWidth, targetHeight, true)
+    } else {
+        rotatedBitmap
+    }
+    
+    val outputStream = ByteArrayOutputStream()
+    finalBitmap.compress(Bitmap.CompressFormat.JPEG, 70, outputStream)
+    val byteArray = outputStream.toByteArray()
+    return Base64.encodeToString(byteArray, Base64.NO_WRAP)
+}

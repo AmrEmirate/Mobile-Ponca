@@ -1,0 +1,125 @@
+=============================================================================
+BLUEPRINT SPESIFIKASI TEKNIS: APLIKASI ABSENSI KARYAWAN PONCA FOOD
+=============================================================================
+
+1. PENDAHULUAN & RINGKASAN EKSEKUTIF
+Dokumen ini merupakan cetak biru (blueprint) komprehensif untuk pengembangan sistem absensi karyawan PONCA FOOD. Sistem ini mengadopsi standar Software Engineering modern dengan fokus pada keamanan tinggi, kenyamanan pengguna (Frictionless Security), serta kemudahan manajemen data. Fitur utama mencakup validasi lokasi (Geofencing), pemindaian wajah untuk absensi, login cepat via biometrik (Sidik Jari) atau PIN lokal, dan ekspor/impor data Excel.
+
+2. ARSITEKTUR SISTEM & REKOMENDASI TEKNOLOGI
+Sistem dibagi menjadi tiga komponen utama:
+- Client-Side (Aplikasi Mobile): Android Studio (Kotlin) dengan arsitektur MVVM dan UI Slicing menggunakan komponen reusable (Atomic Design).
+- Server-Side (Backend API): Node.js (Express.js) dengan pola arsitektur Controller-Service-Repository, dihosting pada VPS. Menangani logika bisnis, perhitungan jarak, dan pemrosesan wajah.
+- Database & ORM: PostgreSQL dikelola dengan Prisma ORM untuk menjamin keamanan dan struktur data relasional.
+
+3. HAK AKSES & PERAN (ROLE SYSTEM)
+A. Admin (Manajemen)
+- Mengelola identitas karyawan (NIK, Nama, Jabatan, Email, Password).
+- Mendaftarkan foto referensi wajah karyawan (master data).
+- Menentukan titik pusat lokasi kerja (Latitude, Longitude) dan radius toleransi absensi (Geofencing).
+- Melakukan Export Excel untuk rekap absensi bulanan dan Import Excel untuk memasukkan data secara massal.
+
+B. Karyawan
+- Login menggunakan Email/Password (sekali saja) dan selanjutnya dengan Sidik Jari atau PIN (sebagai alternatif jika HP tidak mendukung biometrik).
+- Melakukan absensi masuk/keluar melalui validasi lokasi dan wajah secara langsung di lokasi.
+
+4. ALUR KERJA (WORKFLOW) SISTEM
+
+4.1. Alur Login & Autentikasi (Sidik Jari & PIN Fallback)
+1. Karyawan menerima kredensial (Email dan Password) yang dibuatkan oleh Admin.
+2. Karyawan login secara manual untuk pertama kali saja.
+3. Aplikasi mendeteksi ketersediaan sensor biometrik. Sistem menawarkan pendaftaran Sidik Jari. Jika HP karyawan tidak mendukung fitur sidik jari, sistem akan otomatis mengarahkan karyawan untuk membuat PIN 6 Digit sebagai keamanan lokal.
+4. Untuk login di hari-hari berikutnya, karyawan hanya perlu menggunakan sensor Sidik Jari atau memasukkan PIN 6 digit tersebut. Tidak perlu mengetik ulang email dan password. (Data PIN disimpan terenkripsi di dalam memori internal HP menggunakan EncryptedSharedPreferences, sehingga tidak membebani database server).
+
+4.2. Proses Absensi Harian (Validasi 3 Lapis)
+Sistem absensi menggunakan pemindaian wajah (Facial Recognition) yang eksklusif dilakukan hanya saat proses absensi untuk menjamin validitas.
+1. Lapis 1 (Geofencing): Sistem secara otomatis mencocokkan koordinat GPS karyawan dengan titik kantor PONCA FOOD. Absensi ditolak jika berada di luar radius.
+2. Lapis 2 (Strict Live Camera): Aplikasi membuka kamera khusus yang memblokir akses ke galeri (tidak bisa upload gambar lama). Karyawan wajib selfie secara live di lokasi. Fitur Liveness Detection digunakan untuk mencegah penggunaan foto cetak atau topeng.
+3. Lapis 3 (Scan Wajah / Facial Recognition): Foto live dikirim ke server (VPS). Server membandingkan wajah di foto dengan foto master milik karyawan bersangkutan di database. Jika skor kemiripan memadai, absensi berhasil dicatat (Tepat Waktu/Telat).
+
+4.3. Manajemen Rekapitulasi Data (Excel)
+- Export Data: Admin dapat mengunduh laporan kehadiran (jam masuk, jam keluar, status telat/alpa) dalam format .xlsx menggunakan library exceljs di Node.js untuk keperluan payroll.
+- Import Data: Admin dapat mengunggah template Excel yang sudah diisi untuk menambahkan banyak karyawan sekaligus tanpa input manual satu per satu ke sistem.
+
+5. STANDAR KEAMANAN APLIKASI (SECURITY)
+- Enkripsi Kredensial & Lokal: Hashing password dengan bcrypt di server. Untuk keamanan lokal (PIN), aplikasi Android menggunakan EncryptedSharedPreferences agar tidak mudah dibaca meskipun HP di-root.
+- Autentikasi Aman: JSON Web Tokens (JWT) dengan fitur silent token refresh agar pengguna tetap aman tanpa sering ter-logout.
+- Rate Limiting: Membatasi percobaan request berulang untuk mencegah serangan brute force atau DDoS pada API.
+- Transport Security: Seluruh pertukaran data dari HP ke server dienkripsi dengan HTTPS.
+
+6. STRUKTUR FOLDER & CLEAN ARCHITECTURE
+Sisi Backend (Node.js):
+src/
+├── controllers/ (Req/Res)
+├── services/    (Logika Bisnis)
+├── routes/      (Endpoint)
+├── middlewares/ (Keamanan)
+└── utils/       (Fungsi Global)
+
+Sisi Android (Kotlin MVVM):
+app/src/main/.../
+├── data/       (API & Lokal Repo)
+├── ui/         (Activity & ViewModel)
+│   ├── auth/   (Login, Sidik Jari & PIN)
+│   ├── camera/ (Live Selfie)
+│   └── components/ (UI Slicing Reusable)
+└── utils/      (Ekstensi & Bantuan)
+
+7. SKEMA DATABASE INTI (POSTGRESQL & PRISMA)
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  KARYAWAN
+}
+
+enum StatusAbsen {
+  TEPAT_WAKTU
+  TERLAMBAT
+  ALPA
+}
+
+model User {
+  id              Int       @id @default(autoincrement())
+  nik             String    @unique
+  nama            String
+  jabatan         String?
+  email           String    @unique
+  password        String    // Hashing bcrypt
+  fotoReferensi   String?   // Data master wajah untuk Facial Recognition
+  role            Role      @default(KARYAWAN)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  absensi         Absensi[]
+}
+
+model MasterLokasi {
+  id        Int      @id @default(autoincrement())
+  namaPlace String   @default("PONCA FOOD")
+  latitude  Float
+  longitude Float
+  radius    Float
+  updatedAt DateTime @updatedAt
+}
+
+model Absensi {
+  id          Int         @id @default(autoincrement())
+  userId      Int
+  user        User        @relation(fields: [userId], references: [id])
+  tanggal     DateTime    @db.Date
+  waktuMasuk  DateTime?
+  waktuKeluar DateTime?
+  fotoMasuk   String?
+  fotoKeluar  String?
+  status      StatusAbsen @default(TEPAT_WAKTU)
+  latMasuk    Float?
+  lngMasuk    Float?
+  createdAt   DateTime    @default(now())
+}
