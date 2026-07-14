@@ -78,7 +78,7 @@ fun PoncaBottomBar(
                 Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             }
         }
-
+    
         // 2. Foreground Items (Not clipped by Surface, allows FAB to protrude over the border)
         Column(
             modifier = Modifier.fillMaxWidth()

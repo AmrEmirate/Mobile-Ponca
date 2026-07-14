@@ -117,8 +117,14 @@ fun AdminGeofencingScreen(
                     }
                     Button(
                         onClick = {
-                            val lat = latitude.toDoubleOrNull() ?: geofence.latitude
-                            val lng = longitude.toDoubleOrNull() ?: geofence.longitude
+                            val lat = latitude.trim().replace(',', '.').toDoubleOrNull()
+                            val lng = longitude.trim().replace(',', '.').toDoubleOrNull()
+                            
+                            if (lat == null || lng == null) {
+                                android.widget.Toast.makeText(context, "Format koordinat tidak valid", android.widget.Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
+                            
                             viewModel.updateGeofence(lat, lng, radius) {
                                 android.widget.Toast.makeText(context, "Pengaturan lokasi dan radius berhasil disimpan", android.widget.Toast.LENGTH_SHORT).show()
                                 onBack()
@@ -334,7 +340,7 @@ fun AdminGeofencingScreen(
                         Slider(
                             value = radius,
                             onValueChange = { radius = it },
-                            valueRange = 1f..100f,
+                            valueRange = 1f..500f,
                             modifier = Modifier.fillMaxWidth(),
                             colors = SliderDefaults.colors(
                                 thumbColor = md_theme_light_primaryContainer,
@@ -347,7 +353,7 @@ fun AdminGeofencingScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text("1m", style = MaterialTheme.typography.labelSmall, color = md_theme_light_onSurfaceVariant)
-                            Text("100m", style = MaterialTheme.typography.labelSmall, color = md_theme_light_onSurfaceVariant)
+                            Text("500m", style = MaterialTheme.typography.labelSmall, color = md_theme_light_onSurfaceVariant)
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
