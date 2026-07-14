@@ -33,6 +33,8 @@ data class UserProfileResponse(
     val jabatan: String,
     val role: String,
     val fotoProfil: String?,
+    val jamMasukKerja: String?,
+    val jamKeluarKerja: String?,
     val createdAt: String?
 )
 

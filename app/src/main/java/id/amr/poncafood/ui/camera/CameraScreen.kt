@@ -144,6 +144,17 @@ fun CameraScreen(
             )
         }
     }
+    
+    val profile by viewModel.profileState.collectAsState()
+    
+    LaunchedEffect(profile) {
+        if (profile == null) {
+            val token = securityManager.getToken()
+            if (!token.isNullOrEmpty()) {
+                viewModel.loadProfile(token)
+            }
+        }
+    }
 
     var currentTime by remember { mutableStateOf(LocalTime.now()) }
     LaunchedEffect(Unit) {
@@ -156,8 +167,24 @@ fun CameraScreen(
     val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm") }
     val formattedTime = currentTime.format(timeFormatter)
 
-    val jamMasukBatas = LocalTime.of(8, 0)
-    val jamPulangBatas = LocalTime.of(17, 0)
+    val jamMasukBatas = remember(profile) {
+        try {
+            val timeStr = profile?.jamMasukKerja ?: "08:00"
+            val parts = timeStr.split(":")
+            LocalTime.of(parts[0].toInt(), parts[1].toInt())
+        } catch (e: Exception) {
+            LocalTime.of(8, 0)
+        }
+    }
+    val jamPulangBatas = remember(profile) {
+        try {
+            val timeStr = profile?.jamKeluarKerja ?: "17:00"
+            val parts = timeStr.split(":")
+            LocalTime.of(parts[0].toInt(), parts[1].toInt())
+        } catch (e: Exception) {
+            LocalTime.of(17, 0)
+        }
+    }
 
     val statusText: String
     val statusColor: Color
