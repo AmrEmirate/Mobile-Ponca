@@ -38,6 +38,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import id.amr.poncafood.ui.theme.*
+import androidx.camera.core.ImageAnalysis
+import android.annotation.SuppressLint
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.face.FaceDetection
+import com.google.mlkit.vision.face.FaceDetectorOptions
+import java.util.concurrent.Executors
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.time.LocalTime
@@ -179,6 +185,19 @@ fun CameraScreen(
         }
     }
 
+    var isFaceDetected by remember { mutableStateOf(false) }
+    
+    val options = remember {
+        FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
+            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
+            .build()
+    }
+    
+    val faceDetector = remember { FaceDetection.getClient(options) }
+    val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
+
     val imageCapture = remember { ImageCapture.Builder().build() }
 
     Box(
@@ -200,13 +219,39 @@ fun CameraScreen(
                         
                         val cameraSelector = CameraSelector.DEFAULT_FRONT_CAMERA
                         
+                        val imageAnalyzer = ImageAnalysis.Builder()
+                            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                            .build()
+                            .also {
+                                it.setAnalyzer(cameraExecutor) { imageProxy ->
+                                    @SuppressLint("UnsafeOptInUsageError")
+                                    val mediaImage = imageProxy.image
+                                    if (mediaImage != null) {
+                                        val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+                                        faceDetector.process(image)
+                                            .addOnSuccessListener { faces ->
+                                                isFaceDetected = faces.isNotEmpty()
+                                            }
+                                            .addOnFailureListener {
+                                                isFaceDetected = false
+                                            }
+                                            .addOnCompleteListener {
+                                                imageProxy.close()
+                                            }
+                                    } else {
+                                        imageProxy.close()
+                                    }
+                                }
+                            }
+                        
                         try {
                             cameraProvider.unbindAll()
                             cameraProvider.bindToLifecycle(
                                 lifecycleOwner,
                                 cameraSelector,
                                 preview,
-                                imageCapture
+                                imageCapture,
+                                imageAnalyzer
                             )
                         } catch(e: Exception) {
                             Log.e("CameraScreen", "Use case binding failed", e)
@@ -235,7 +280,7 @@ fun CameraScreen(
             showProfile = true
         )
 
-        // Center: Facial guide circle
+        // Center: Facial guide instruction
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -243,32 +288,21 @@ fun CameraScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Dashed circle guide
-            Box(
-                modifier = Modifier
-                    .size(280.dp)
-                    .clip(CircleShape)
-                    .border(
-                        width = 3.dp,
-                        color = md_theme_light_primaryContainer.copy(alpha = 0.7f),
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
+            // Instruction text
+            Surface(
+                color = Color.Black.copy(alpha = 0.6f),
+                shape = RoundedCornerShape(24.dp)
             ) {
+                Text(
+                    text = if (isFaceDetected) "Wajah terdeteksi. Silakan ambil foto." else "Arahkan wajah Anda ke kamera",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (isFaceDetected) success_color else Color.White,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
+                )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Instruction text
-            Text(
-                text = "Posisikan wajah Anda di dalam lingkaran",
-                style = MaterialTheme.typography.titleLarge,
-                color = surface_container_lowest,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 32.dp)
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Status badges row
             Row(
@@ -430,7 +464,7 @@ fun CameraScreen(
                                     }
                                 })
                             },
-                            enabled = attendanceState !is AttendanceState.Loading,
+                            enabled = attendanceState !is AttendanceState.Loading && isFaceDetected,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp),
