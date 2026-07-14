@@ -81,18 +81,18 @@ fun InitialLoginScreen(
                 )
 
                 Column(
-                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 48.dp),
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     // Logo — larger to match design
                     Image(
                         painter = painterResource(id = R.drawable.logo_ponca),
                         contentDescription = "PONCA FOOD Logo",
-                        modifier = Modifier.height(72.dp),
+                        modifier = Modifier.height(56.dp),
                         contentScale = ContentScale.Fit
                     )
 
-                    Spacer(modifier = Modifier.height(48.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
                     // Email Field
                     Column(
@@ -146,7 +146,7 @@ fun InitialLoginScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     // Password Field
                     Column(
@@ -212,14 +212,14 @@ fun InitialLoginScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(40.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
                     // Login Button — taller and more rounded
                     Button(
                         onClick = { viewModel.login(email, password) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(60.dp),
+                            .height(50.dp),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = goldColor,
@@ -267,7 +267,7 @@ fun InitialLoginScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(40.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
                     // HR Help link with headset icon
                     Row(
