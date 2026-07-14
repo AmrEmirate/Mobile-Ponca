@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,11 +22,23 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import id.amr.poncafood.R
 import id.amr.poncafood.ui.theme.*
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun StatusAbsensiScreen(
     onNavigateBack: () -> Unit = {}
 ) {
+    val currentTime = remember { LocalTime.now() }
+    val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm:ss") }
+    val formattedTime = currentTime.format(timeFormatter)
+
+    val jamMasukBatas = LocalTime.of(8, 0)
+    val isLate = currentTime.isAfter(jamMasukBatas)
+    val statusText = if (isLate) "Terlambat" else "Tepat Waktu"
+    val statusIcon = if (isLate) "⚠️" else "✅"
+    val statusColor = if (isLate) md_theme_light_error else success_color
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -97,7 +110,7 @@ fun StatusAbsensiScreen(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Absensi Masuk Berhasil Dicatat",
+            text = "Absensi Berhasil Dicatat",
             style = MaterialTheme.typography.bodyLarge,
             color = industrial_gray,
             textAlign = TextAlign.Center
@@ -127,7 +140,7 @@ fun StatusAbsensiScreen(
                     letterSpacing = 2.sp
                 )
                 Text(
-                    text = "07:58:32",
+                    text = formattedTime,
                     style = MaterialTheme.typography.displayLarge.copy(
                         fontFamily = FontFamily.Monospace,
                         fontSize = 36.sp,
@@ -138,19 +151,19 @@ fun StatusAbsensiScreen(
                 // Status badge
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = success_color.copy(alpha = 0.1f)
+                    color = statusColor.copy(alpha = 0.1f)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("✅", fontSize = 14.sp)
+                        Text(statusIcon, fontSize = 14.sp)
                         Text(
-                            text = "Tepat Waktu",
+                            text = statusText,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = success_color
+                            color = statusColor
                         )
                     }
                 }

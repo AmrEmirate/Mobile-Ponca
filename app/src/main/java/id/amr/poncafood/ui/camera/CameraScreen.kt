@@ -198,6 +198,13 @@ fun CameraScreen(
     val faceDetector = remember { FaceDetection.getClient(options) }
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
 
+    DisposableEffect(Unit) {
+        onDispose {
+            cameraExecutor.shutdown()
+            faceDetector.close()
+        }
+    }
+
     val imageCapture = remember { ImageCapture.Builder().build() }
 
     Box(

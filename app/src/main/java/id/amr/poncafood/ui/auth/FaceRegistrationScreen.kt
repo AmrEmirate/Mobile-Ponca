@@ -82,15 +82,25 @@ fun FaceRegistrationScreen(
 
     var livenessStep by remember { mutableStateOf(0) }
     var instructionText by remember { mutableStateOf("Tengok ke Kanan") }
+    var isCapturing by remember { mutableStateOf(false) }
 
-    val options = FaceDetectorOptions.Builder()
-        .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
-        .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
-        .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
-        .build()
+    val options = remember {
+        FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
+            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+            .build()
+    }
     
     val faceDetector = remember { FaceDetection.getClient(options) }
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            cameraExecutor.shutdown()
+            faceDetector.close()
+        }
+    }
 
     fun capturePhoto() {
         val executor = ContextCompat.getMainExecutor(context)
@@ -113,7 +123,10 @@ fun FaceRegistrationScreen(
             2 -> instructionText = "Tatap Lurus & Tersenyum"
             3 -> {
                 instructionText = "Verifikasi Berhasil! Memproses foto..."
-                capturePhoto()
+                if (!isCapturing) {
+                    isCapturing = true
+                    capturePhoto()
+                }
             }
         }
     }

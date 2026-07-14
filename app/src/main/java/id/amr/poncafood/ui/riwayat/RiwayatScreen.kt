@@ -117,7 +117,9 @@ fun RiwayatScreen(
                         ) {
                             Text("📅", fontSize = 14.sp)
                             Text(
-                                text = "Okt 2023",
+                                text = java.time.LocalDate.now().format(
+                                    java.time.format.DateTimeFormatter.ofPattern("MMM yyyy", java.util.Locale.forLanguageTag("id-ID"))
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp
