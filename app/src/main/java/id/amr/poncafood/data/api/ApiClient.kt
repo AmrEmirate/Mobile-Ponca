@@ -9,14 +9,14 @@ import java.util.concurrent.TimeUnit
 
 object ApiClient {
     const val BASE_URL = "https://ponca-api.vimtk.cloud/"
-    private var retrofit: Retrofit? = null
+    private var apiService: PoncaApiService? = null
 
     fun getClient(context: Context): PoncaApiService {
-        if (retrofit == null) {
+        if (apiService == null) {
             val securityManager = SecurityManager(context)
             val client = OkHttpClient.Builder()
-                .connectTimeout(30, TimeUnit.SECONDS)
-                .readTimeout(30, TimeUnit.SECONDS)
+                .connectTimeout(60, TimeUnit.SECONDS)
+                .readTimeout(60, TimeUnit.SECONDS)
                 .addInterceptor { chain ->
                     val request = chain.request().newBuilder()
                         .addHeader("x-device-id", securityManager.getDeviceId())
@@ -25,12 +25,14 @@ object ApiClient {
                 }
                 .build()
             
-            retrofit = Retrofit.Builder()
+            val retrofit = Retrofit.Builder()
                 .baseUrl(BASE_URL)
                 .client(client)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build()
+            
+            apiService = retrofit.create(PoncaApiService::class.java)
         }
-        return retrofit!!.create(PoncaApiService::class.java)
+        return apiService!!
     }
 }
