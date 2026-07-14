@@ -468,10 +468,7 @@ fun DashboardScreen(
                             // Jam Keluar
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.then(
-                                    if (todayHistory?.waktuKeluar == null) Modifier else Modifier // Apply opacity if pending
-                                )
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Box(
                                     modifier = Modifier
