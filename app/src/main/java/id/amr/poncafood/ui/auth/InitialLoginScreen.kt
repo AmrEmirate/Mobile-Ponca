@@ -54,6 +54,7 @@ fun InitialLoginScreen(
     val iconTint = Color(0xFFBDB9A8) // muted icon tint
     val textColor = Color(0xFF1A1C1E) // on-surface
     val labelColor = Color(0xFF3D3826) // darker label color for contrast
+    val borderColor = Color(0xFFD1C6AB) // outline-variant
     val hrColor = Color(0xFFA04100) // secondary orange-brown for HR link
 
     Box(
@@ -81,18 +82,18 @@ fun InitialLoginScreen(
                 )
 
                 Column(
-                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 32.dp),
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Logo — larger to match design
+                    // Logo
                     Image(
                         painter = painterResource(id = R.drawable.logo_ponca),
                         contentDescription = "PONCA FOOD Logo",
-                        modifier = Modifier.height(72.dp),
+                        modifier = Modifier.height(48.dp),
                         contentScale = ContentScale.Fit
                     )
 
-                    Spacer(modifier = Modifier.height(36.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
                     // Email Field
                     Column(
@@ -102,10 +103,10 @@ fun InitialLoginScreen(
                         Text(
                             text = "Email Karyawan",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
                             color = labelColor,
-                            modifier = Modifier.padding(bottom = 8.dp)
+                            modifier = Modifier.padding(bottom = 4.dp)
                         )
                         OutlinedTextField(
                             value = email,
@@ -114,7 +115,7 @@ fun InitialLoginScreen(
                                 Text(
                                     "id@poncafood.com",
                                     color = Color(0xFF9E9E9E),
-                                    fontSize = 15.sp
+                                    fontSize = 14.sp
                                 )
                             },
                             leadingIcon = {
@@ -122,31 +123,31 @@ fun InitialLoginScreen(
                                     imageVector = Icons.Outlined.Email,
                                     contentDescription = "Email",
                                     tint = iconTint,
-                                    modifier = Modifier.size(22.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(58.dp),
+                                .height(52.dp),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Email,
                                 imeAction = ImeAction.Next
                             ),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(8.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedContainerColor = inputBgColor,
                                 unfocusedContainerColor = inputBgColor,
-                                focusedBorderColor = Color.Transparent,
-                                unfocusedBorderColor = Color.Transparent,
+                                focusedBorderColor = goldColor,
+                                unfocusedBorderColor = borderColor,
                                 focusedTextColor = textColor,
                                 unfocusedTextColor = textColor
                             ),
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 15.sp),
+                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp),
                             singleLine = true
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     // Password Field
                     Column(
@@ -156,10 +157,10 @@ fun InitialLoginScreen(
                         Text(
                             text = "Kata Sandi",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
                             color = labelColor,
-                            modifier = Modifier.padding(bottom = 8.dp)
+                            modifier = Modifier.padding(bottom = 4.dp)
                         )
                         OutlinedTextField(
                             value = password,
@@ -168,7 +169,7 @@ fun InitialLoginScreen(
                                 Text(
                                     "••••••••",
                                     color = Color(0xFF9E9E9E),
-                                    fontSize = 15.sp
+                                    fontSize = 14.sp
                                 )
                             },
                             leadingIcon = {
@@ -176,7 +177,7 @@ fun InitialLoginScreen(
                                     imageVector = Icons.Outlined.Lock,
                                     contentDescription = "Password",
                                     tint = iconTint,
-                                    modifier = Modifier.size(22.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                             },
                             trailingIcon = {
@@ -186,48 +187,44 @@ fun InitialLoginScreen(
                                         imageVector = image,
                                         contentDescription = "Toggle password visibility",
                                         tint = iconTint,
-                                        modifier = Modifier.size(22.dp)
+                                        modifier = Modifier.size(20.dp)
                                     )
                                 }
                             },
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(58.dp),
+                                .height(52.dp),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Password,
                                 imeAction = ImeAction.Done
                             ),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(8.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedContainerColor = inputBgColor,
                                 unfocusedContainerColor = inputBgColor,
-                                focusedBorderColor = Color.Transparent,
-                                unfocusedBorderColor = Color.Transparent,
+                                focusedBorderColor = goldColor,
+                                unfocusedBorderColor = borderColor,
                                 focusedTextColor = textColor,
                                 unfocusedTextColor = textColor
                             ),
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 15.sp),
+                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp),
                             singleLine = true
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
-                    // Login Button — taller and more rounded
+                    // Login Button
                     Button(
                         onClick = { viewModel.login(email, password) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(14.dp),
+                            .height(48.dp),
+                        shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = goldColor,
                             contentColor = Color(0xFF231B00)
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 4.dp,
-                            pressedElevation = 2.dp
                         ),
                         enabled = email.isNotEmpty() && password.isNotEmpty() && loginState !is LoginState.Loading
                     ) {
@@ -235,7 +232,7 @@ fun InitialLoginScreen(
                             CircularProgressIndicator(
                                 modifier = Modifier.size(24.dp),
                                 color = Color(0xFF231B00),
-                                strokeWidth = 2.5.dp
+                                strokeWidth = 2.dp
                             )
                         } else {
                             Row(
@@ -245,13 +242,13 @@ fun InitialLoginScreen(
                                 Text(
                                     text = "Login & Lanjutkan",
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 16.sp
+                                    fontSize = 14.sp
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                     contentDescription = "Forward",
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
                         }
@@ -267,7 +264,7 @@ fun InitialLoginScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(28.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
                     // HR Help link with headset icon
                     Row(
