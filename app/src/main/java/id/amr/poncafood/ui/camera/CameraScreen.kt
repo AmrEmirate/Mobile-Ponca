@@ -213,12 +213,13 @@ fun CameraScreen(
     }
 
     var isFaceDetected by remember { mutableStateOf(false) }
+    var isLivenessVerified by remember { mutableStateOf(false) }
     
     val options = remember {
         FaceDetectorOptions.Builder()
             .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
             .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
-            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
+            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
             .build()
     }
     
@@ -264,7 +265,18 @@ fun CameraScreen(
                                         val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
                                         faceDetector.process(image)
                                             .addOnSuccessListener { faces ->
-                                                isFaceDetected = faces.isNotEmpty()
+                                                if (faces.isNotEmpty()) {
+                                                    isFaceDetected = true
+                                                    val face = faces[0]
+                                                    val leftEyeOpen = face.leftEyeOpenProbability ?: 1.0f
+                                                    val rightEyeOpen = face.rightEyeOpenProbability ?: 1.0f
+                                                    // Require blink for liveness verification
+                                                    if (leftEyeOpen < 0.3f && rightEyeOpen < 0.3f) {
+                                                        isLivenessVerified = true
+                                                    }
+                                                } else {
+                                                    isFaceDetected = false
+                                                }
                                             }
                                             .addOnFailureListener {
                                                 isFaceDetected = false
@@ -328,9 +340,11 @@ fun CameraScreen(
                 shape = RoundedCornerShape(24.dp)
             ) {
                 Text(
-                    text = if (isFaceDetected) "Wajah terdeteksi. Silakan ambil foto." else "Arahkan wajah Anda ke kamera",
+                    text = if (isLivenessVerified) "Liveness terverifikasi. Silakan ambil foto." 
+                           else if (isFaceDetected) "Berkediplah untuk verifikasi liveness!" 
+                           else "Arahkan wajah Anda ke kamera",
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (isFaceDetected) success_color else Color.White,
+                    color = if (isLivenessVerified) success_color else Color.White,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
                 )
@@ -498,7 +512,7 @@ fun CameraScreen(
                                     }
                                 })
                             },
-                            enabled = attendanceState !is AttendanceState.Loading && isFaceDetected,
+                            enabled = attendanceState !is AttendanceState.Loading && isLivenessVerified,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp),
