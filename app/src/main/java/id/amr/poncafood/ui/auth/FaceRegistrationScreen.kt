@@ -176,8 +176,8 @@ fun FaceRegistrationScreen(
                                                     val smileProb = face.smilingProbability ?: 0f
 
                                                     when (livenessStep) {
-                                                        0 -> if (rotY > 15f) livenessStep = 1
-                                                        1 -> if (rotY < -15f) livenessStep = 2
+                                                        0 -> if (rotY < -15f) livenessStep = 1
+                                                        1 -> if (rotY > 15f) livenessStep = 2
                                                         2 -> if (rotY > -10f && rotY < 10f && rotX > -10f && rotX < 10f && smileProb > 0.3f) {
                                                             livenessStep = 3
                                                         }
