@@ -41,7 +41,12 @@ fun PoncaApp() {
     val loginDestination = if (securityManager.hasPin() && securityManager.getToken() != null) "login" else "initial_login"
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = "splash") {
+    NavHost(
+        navController = navController, 
+        startDestination = "splash",
+        enterTransition = { androidx.compose.animation.EnterTransition.None },
+        exitTransition = { androidx.compose.animation.ExitTransition.None }
+    ) {
         composable("splash") {
             SplashScreen(
                 onSplashFinished = {
