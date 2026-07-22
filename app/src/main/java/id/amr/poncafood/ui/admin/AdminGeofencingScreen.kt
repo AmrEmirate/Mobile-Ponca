@@ -74,6 +74,7 @@ fun AdminGeofencingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .background(bg_base)
         ) {

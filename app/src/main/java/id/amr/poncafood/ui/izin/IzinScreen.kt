@@ -106,6 +106,7 @@ fun IzinScreen(
                 .fillMaxSize()
                 .background(bg_base)
                 .padding(paddingValues)
+                .imePadding()
                 .padding(16.dp)
         ) {
             Text(

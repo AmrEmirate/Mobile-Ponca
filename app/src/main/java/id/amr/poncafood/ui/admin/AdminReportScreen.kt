@@ -92,6 +92,7 @@ fun AdminReportScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .imePadding()
                 .background(bg_base)
         ) {
             // Admin header

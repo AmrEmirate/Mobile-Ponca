@@ -85,6 +85,7 @@ fun KaryawanSelectionScreen(
                 .fillMaxSize()
                 .background(bg_base)
                 .padding(paddingValues)
+                .imePadding()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
