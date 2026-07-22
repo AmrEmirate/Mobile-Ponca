@@ -304,8 +304,8 @@ private fun imageProxyToBase64(image: ImageProxy): String {
     matrix.postRotate(image.imageInfo.rotationDegrees.toFloat())
     val rotatedBitmap = Bitmap.createBitmap(originalBitmap, 0, 0, originalBitmap.width, originalBitmap.height, matrix, true)
     
-    // Scale down if image is too large (max 400px on the longest side)
-    val maxDimension = 400
+    // Scale down if image is too large (max 800px on the longest side)
+    val maxDimension = 800
     val finalBitmap = if (rotatedBitmap.width > maxDimension || rotatedBitmap.height > maxDimension) {
         val aspectRatio = rotatedBitmap.width.toFloat() / rotatedBitmap.height.toFloat()
         val targetWidth = if (aspectRatio > 1) maxDimension else (maxDimension * aspectRatio).toInt()
@@ -316,7 +316,7 @@ private fun imageProxyToBase64(image: ImageProxy): String {
     }
     
     val outputStream = ByteArrayOutputStream()
-    finalBitmap.compress(Bitmap.CompressFormat.JPEG, 70, outputStream)
+    finalBitmap.compress(Bitmap.CompressFormat.JPEG, 90, outputStream)
     val byteArray = outputStream.toByteArray()
     return Base64.encodeToString(byteArray, Base64.NO_WRAP)
 }
