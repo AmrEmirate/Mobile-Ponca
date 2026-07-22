@@ -2,6 +2,7 @@ package id.amr.poncafood.ui.admin
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -684,7 +685,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
             confirmButton = {
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
-                        val cal = java.util.Calendar.getInstance()
+                        val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
                         cal.timeInMillis = millis
                         startDateStr = formatD(cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.DAY_OF_MONTH))
                     }
@@ -708,7 +709,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
             confirmButton = {
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
-                        val cal = java.util.Calendar.getInstance()
+                        val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
                         cal.timeInMillis = millis
                         endDateStr = formatD(cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.DAY_OF_MONTH))
                     }
@@ -758,44 +759,48 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedTextField(
-                        value = startDateStr,
-                        onValueChange = {},
-                        label = { Text("Dari", style = MaterialTheme.typography.labelSmall) },
-                        modifier = Modifier.weight(1f),
-                        readOnly = true,
-                        trailingIcon = {
-                            IconButton(onClick = { showStartDatePicker = true }) {
+                    Box(modifier = Modifier.weight(1f).clickable { showStartDatePicker = true }) {
+                        OutlinedTextField(
+                            value = startDateStr,
+                            onValueChange = {},
+                            label = { Text("Dari", style = MaterialTheme.typography.labelSmall) },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = false,
+                            trailingIcon = {
                                 Text("📅", fontSize = 16.sp)
-                            }
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(8.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedBorderColor = md_theme_light_outlineVariant,
-                            focusedBorderColor = md_theme_light_primaryContainer
-                        ),
-                        textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp)
-                    )
-                    OutlinedTextField(
-                        value = endDateStr,
-                        onValueChange = {},
-                        label = { Text("Sampai", style = MaterialTheme.typography.labelSmall) },
-                        modifier = Modifier.weight(1f),
-                        readOnly = true,
-                        trailingIcon = {
-                            IconButton(onClick = { showEndDatePicker = true }) {
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                                disabledBorderColor = md_theme_light_outlineVariant,
+                                disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp)
+                        )
+                    }
+                    Box(modifier = Modifier.weight(1f).clickable { showEndDatePicker = true }) {
+                        OutlinedTextField(
+                            value = endDateStr,
+                            onValueChange = {},
+                            label = { Text("Sampai", style = MaterialTheme.typography.labelSmall) },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = false,
+                            trailingIcon = {
                                 Text("📅", fontSize = 16.sp)
-                            }
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(8.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedBorderColor = md_theme_light_outlineVariant,
-                            focusedBorderColor = md_theme_light_primaryContainer
-                        ),
-                        textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp)
-                    )
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                                disabledBorderColor = md_theme_light_outlineVariant,
+                                disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp)
+                        )
+                    }
                 }
 
                 Row(
