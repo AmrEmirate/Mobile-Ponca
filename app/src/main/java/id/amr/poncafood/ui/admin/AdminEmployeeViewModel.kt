@@ -107,7 +107,37 @@ class AdminEmployeeViewModel(
             }
         }
     }
-
+    fun resetPin(employee: EmployeeDto) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                val token = securityManager.getToken() ?: return@launch
+                val request = UpdateEmployeeRequest(
+                    employee.nik, 
+                    employee.nama, 
+                    employee.email, 
+                    employee.jabatan, 
+                    "PoncaAbsensi2026", // Default password
+                    employee.isActive, 
+                    employee.gajiPerhari, 
+                    employee.hariKerja, 
+                    employee.jamMasukKerja, 
+                    employee.jamKeluarKerja
+                )
+                val response = apiService.updateEmployee("Bearer $token", employee.id, request)
+                if (response.isSuccessful) {
+                    _successMessage.value = "PIN untuk ${employee.nama} berhasil direset."
+                    fetchEmployees()
+                } else {
+                    _errorMessage.value = "Gagal mereset PIN"
+                }
+            } catch (e: Exception) {
+                _errorMessage.value = "Error: ${e.message}"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
     fun deleteEmployee(id: Int) {
         viewModelScope.launch {
             _isLoading.value = true

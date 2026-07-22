@@ -25,6 +25,7 @@ import id.amr.poncafood.ui.components.GeofencingStatusBar
 import id.amr.poncafood.ui.components.PoncaBottomBar
 import id.amr.poncafood.ui.components.PoncaTopBar
 import id.amr.poncafood.ui.theme.*
+import androidx.compose.animation.core.*
 
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.platform.LocalContext
@@ -170,7 +171,6 @@ fun DashboardScreen(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                // Greeting
                 val greeting = when (currentTime.hour) {
                     in 0..10 -> "Selamat Pagi"
                     in 11..14 -> "Selamat Siang"
@@ -178,11 +178,18 @@ fun DashboardScreen(
                     else -> "Selamat Malam"
                 }
                 
-                Text(
-                    text = "$greeting, ${profile?.nama?.split(" ")?.firstOrNull() ?: "Pengguna"}!",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                if (profile == null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ShimmerBlock(modifier = Modifier.height(28.dp).fillMaxWidth(0.5f).clip(RoundedCornerShape(8.dp)))
+                        ShimmerBlock(modifier = Modifier.height(20.dp).fillMaxWidth(0.3f).clip(RoundedCornerShape(8.dp)))
+                    }
+                } else {
+                    Text(
+                        text = "$greeting, ${profile?.nama?.split(" ")?.firstOrNull() ?: "Pengguna"}!",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
 
                 // Real-time Clock Card
                 Surface(
@@ -589,4 +596,19 @@ private fun ShiftInfoRow(
             fontStyle = if (isItalic) FontStyle.Italic else FontStyle.Normal
         )
     }
+}
+
+@Composable
+fun ShimmerBlock(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "shimmer")
+    val alpha by transition.animateFloat(
+        initialValue = 0.2f,
+        targetValue = 0.6f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(800, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "shimmerAlpha"
+    )
+    Box(modifier = modifier.background(md_theme_light_outline.copy(alpha = alpha)))
 }

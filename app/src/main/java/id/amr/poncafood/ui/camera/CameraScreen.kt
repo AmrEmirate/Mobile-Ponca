@@ -24,6 +24,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.Canvas
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -194,31 +195,9 @@ fun CameraScreen(
     
     val actualIsCheckOut = isCheckOut || (todayHistory?.waktuMasuk != null && todayHistory?.waktuKeluar == null)
 
-    val statusText: String
-    val statusColor: Color
-    val statusIcon: String
-
-    if (actualIsCheckOut) {
-        if (currentTime.isBefore(jamPulangBatas)) {
-            statusText = "Pulang Cepat"
-            statusColor = MaterialTheme.colorScheme.error
-            statusIcon = "⚠️"
-        } else {
-            statusText = "Sesuai Jadwal"
-            statusColor = success_color
-            statusIcon = "✅"
-        }
-    } else {
-        if (currentTime.isAfter(jamMasukBatas)) {
-            statusText = "Terlambat"
-            statusColor = MaterialTheme.colorScheme.error
-            statusIcon = "⚠️"
-        } else {
-            statusText = "Tepat Waktu"
-            statusColor = success_color
-            statusIcon = "✅"
-        }
-    }
+    val statusText = "Siap Absen"
+    val statusColor = success_color
+    val statusIcon = "✅"
 
     var isFaceDetected by remember { mutableStateOf(false) }
     var isLivenessVerified by remember { mutableStateOf(false) }
@@ -325,6 +304,39 @@ fun CameraScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text("Izin kamera diperlukan", color = Color.White)
+            }
+        }
+
+        // Liveness Overlay (Oval)
+        if (hasCameraPermission) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val canvasWidth = size.width
+                val canvasHeight = size.height
+                val ovalWidth = canvasWidth * 0.7f
+                val ovalHeight = ovalWidth * 1.35f
+                
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    addRect(androidx.compose.ui.geometry.Rect(0f, 0f, canvasWidth, canvasHeight))
+                    addOval(androidx.compose.ui.geometry.Rect(
+                        center = androidx.compose.ui.geometry.Offset(canvasWidth / 2, canvasHeight / 2 - 50.dp.toPx()),
+                        size = androidx.compose.ui.geometry.Size(ovalWidth, ovalHeight)
+                    ))
+                    fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
+                }
+                
+                drawPath(path, Color.Black.copy(alpha = 0.65f))
+                
+                drawOval(
+                    color = if (isLivenessVerified) success_color else Color.White,
+                    topLeft = androidx.compose.ui.geometry.Offset(
+                        (canvasWidth - ovalWidth) / 2, 
+                        (canvasHeight - ovalHeight) / 2 - 50.dp.toPx()
+                    ),
+                    size = androidx.compose.ui.geometry.Size(ovalWidth, ovalHeight),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = if (isLivenessVerified) 12f else 6f
+                    )
+                )
             }
         }
 

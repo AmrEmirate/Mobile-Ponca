@@ -214,7 +214,8 @@ fun AdminEmployeeTab(
                             onUploadFace = {
                                 employeeToUploadFace = employee
                                 imagePickerLauncher.launch("image/*")
-                            }
+                            },
+                            onResetPin = { viewModel.resetPin(employee) }
                         )
                     }
                 }
@@ -269,7 +270,8 @@ fun EmployeeItem(
     employee: EmployeeDto,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    onUploadFace: () -> Unit
+    onUploadFace: () -> Unit,
+    onResetPin: () -> Unit
 ) {
     val initials = employee.nama.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("")
 
@@ -392,43 +394,61 @@ fun EmployeeItem(
                     }
                 }
 
-                // Action buttons row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onUploadFace,
-                        modifier = Modifier.weight(1f).height(36.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primary.copy(alpha = 0.5f)),
-                        contentPadding = PaddingValues(horizontal = 8.dp)
+                // Action buttons (2 rows)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.Person, contentDescription = "Face", modifier = Modifier.size(14.dp), tint = md_theme_light_primary)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Wajah", style = MaterialTheme.typography.labelSmall, color = md_theme_light_primary, fontWeight = FontWeight.Bold)
+                        OutlinedButton(
+                            onClick = onUploadFace,
+                            modifier = Modifier.weight(1f).height(36.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primary.copy(alpha = 0.5f)),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(Icons.Default.Person, contentDescription = "Face", modifier = Modifier.size(14.dp), tint = md_theme_light_primary)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Wajah", style = MaterialTheme.typography.labelSmall, color = md_theme_light_primary, fontWeight = FontWeight.Bold)
+                        }
+                        OutlinedButton(
+                            onClick = onEdit,
+                            modifier = Modifier.weight(1f).height(36.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_secondary.copy(alpha = 0.5f)),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(14.dp), tint = md_theme_light_secondary)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Edit", style = MaterialTheme.typography.labelSmall, color = md_theme_light_secondary, fontWeight = FontWeight.Bold)
+                        }
                     }
-                    OutlinedButton(
-                        onClick = onEdit,
-                        modifier = Modifier.weight(1f).height(36.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_secondary.copy(alpha = 0.5f)),
-                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(14.dp), tint = md_theme_light_secondary)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Edit", style = MaterialTheme.typography.labelSmall, color = md_theme_light_secondary, fontWeight = FontWeight.Bold)
-                    }
-                    OutlinedButton(
-                        onClick = onDelete,
-                        modifier = Modifier.weight(1f).height(36.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
-                        contentPadding = PaddingValues(horizontal = 8.dp)
-                    ) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(14.dp), tint = md_theme_light_error)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Hapus", style = MaterialTheme.typography.labelSmall, color = md_theme_light_error, fontWeight = FontWeight.Bold)
+                        OutlinedButton(
+                            onClick = onResetPin,
+                            modifier = Modifier.weight(1f).height(36.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, warning_color.copy(alpha = 0.5f)),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(androidx.compose.material.icons.Icons.Default.Edit, contentDescription = "Reset PIN", modifier = Modifier.size(14.dp), tint = warning_color)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Reset PIN", style = MaterialTheme.typography.labelSmall, color = warning_color, fontWeight = FontWeight.Bold)
+                        }
+                        OutlinedButton(
+                            onClick = onDelete,
+                            modifier = Modifier.weight(1f).height(36.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(14.dp), tint = md_theme_light_error)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Hapus", style = MaterialTheme.typography.labelSmall, color = md_theme_light_error, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }

@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "id.amr.poncafood"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -88,4 +88,17 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     
     implementation(libs.androidx.ui.tooling)
+    
+    // Room Database
+    val room_version = "2.6.1"
+    implementation("androidx.room:room-runtime:$room_version")
+    implementation("androidx.room:room-ktx:$room_version")
+    annotationProcessor("androidx.room:room-compiler:$room_version")
+    
+    // WorkManager
+    val work_version = "2.9.0"
+    implementation("androidx.work:work-runtime-ktx:$work_version")
+    
+    // YCharts
+    implementation("co.yml:ycharts:2.1.0")
 }

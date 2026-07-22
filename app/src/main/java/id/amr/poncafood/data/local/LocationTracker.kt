@@ -15,7 +15,15 @@ class LocationTracker(context: Context) {
     suspend fun getCurrentLocation(): Location? {
         return try {
             val priority = com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY
-            fusedLocationClient.getCurrentLocation(priority, null).await()
+            val location = fusedLocationClient.getCurrentLocation(priority, null).await()
+            
+            if (location != null && location.isFromMockProvider) {
+                throw SecurityException("Terdeteksi menggunakan Fake GPS!")
+            }
+            
+            location
+        } catch (e: SecurityException) {
+            throw e // Re-throw to be handled by caller
         } catch (e: Exception) {
             null
         }
