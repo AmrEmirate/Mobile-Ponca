@@ -134,14 +134,43 @@ fun PoncaApp() {
             val action = backStackEntry.arguments?.getString("action") ?: "camera"
             KaryawanSelectionScreen(
                 action = action,
-                onEmployeeSelected = { targetUserId, isCheckOut, targetUserName ->
+                onEmployeeSelected = { targetUserId, isCheckOut, targetUserName, hasFotoReferensi ->
                     when (action) {
-                        "camera" -> navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=$targetUserId")
+                        "camera" -> {
+                            if (!hasFotoReferensi) {
+                                navController.navigate("face_registration_target?targetUserId=$targetUserId&targetUserName=${android.net.Uri.encode(targetUserName)}")
+                            } else {
+                                navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=$targetUserId")
+                            }
+                        }
                         "izin" -> navController.navigate("izin?targetUserId=$targetUserId&targetUserName=${android.net.Uri.encode(targetUserName)}")
                         "riwayat" -> navController.navigate("riwayat?targetUserId=$targetUserId&targetUserName=${android.net.Uri.encode(targetUserName)}")
                     }
                 },
                 onBack = { navController.popBackStack() }
+            )
+        }
+        composable(
+            "face_registration_target?targetUserId={targetUserId}&targetUserName={targetUserName}",
+            arguments = listOf(
+                navArgument("targetUserId") { type = NavType.StringType; defaultValue = "-1" },
+                navArgument("targetUserName") { type = NavType.StringType; defaultValue = "" }
+            )
+        ) { backStackEntry ->
+            val targetUserIdStr = backStackEntry.arguments?.getString("targetUserId") ?: "-1"
+            val targetUserId = if (targetUserIdStr == "-1") null else targetUserIdStr.toIntOrNull()
+            val token = securityManager.getToken() ?: ""
+            val viewModel: id.amr.poncafood.ui.auth.AuthViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+            
+            FaceRegistrationScreen(
+                onRegistrationSuccess = {
+                    navController.navigate("camera?isCheckOut=false&targetUserId=$targetUserId") {
+                        popUpTo("face_registration_target?targetUserId={targetUserId}&targetUserName={targetUserName}") { inclusive = true }
+                    }
+                },
+                viewModel = viewModel,
+                token = token,
+                targetUserId = targetUserId
             )
         }
         composable("dashboard") {

@@ -42,11 +42,15 @@ import java.util.concurrent.Executors
 fun FaceRegistrationScreen(
     onRegistrationSuccess: () -> Unit,
     viewModel: AuthViewModel,
-    token: String
+    token: String,
+    targetUserId: Int? = null
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val loginState by viewModel.loginState.collectAsState()
+    val targetFaceRegistrationState by viewModel.targetFaceRegistrationState.collectAsState()
+    
+    val currentState = if (targetUserId != null) targetFaceRegistrationState else loginState
 
     var hasCameraPermission by remember {
         mutableStateOf(
@@ -66,13 +70,13 @@ fun FaceRegistrationScreen(
         }
     }
 
-    LaunchedEffect(loginState) {
-        if (loginState is LoginState.Success) {
+    LaunchedEffect(currentState) {
+        if (currentState is LoginState.Success) {
             onRegistrationSuccess()
-        } else if (loginState is LoginState.Error) {
+        } else if (currentState is LoginState.Error) {
             android.widget.Toast.makeText(
                 context,
-                (loginState as LoginState.Error).message,
+                (currentState as LoginState.Error).message,
                 android.widget.Toast.LENGTH_LONG
             ).show()
         }
@@ -108,7 +112,11 @@ fun FaceRegistrationScreen(
             override fun onCaptureSuccess(image: ImageProxy) {
                 val base64Photo = imageProxyToBase64(image)
                 image.close()
-                viewModel.registerFace(token, base64Photo)
+                if (targetUserId != null) {
+                    viewModel.registerFaceForTarget(token, base64Photo, targetUserId)
+                } else {
+                    viewModel.registerFace(token, base64Photo)
+                }
             }
             override fun onError(exception: ImageCaptureException) {
                 Log.e("FaceRegistration", "Photo capture failed", exception)
@@ -274,7 +282,7 @@ fun FaceRegistrationScreen(
                         textAlign = TextAlign.Center
                     )
 
-                    if (loginState is LoginState.Loading) {
+                    if (currentState is LoginState.Loading) {
                         CircularProgressIndicator(
                             modifier = Modifier.padding(top = 16.dp).size(40.dp),
                             color = md_theme_light_primary

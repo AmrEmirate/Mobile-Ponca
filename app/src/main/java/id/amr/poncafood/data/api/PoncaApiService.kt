@@ -16,7 +16,7 @@ data class LoginRequest(val email: String, val password: String)
 data class LoginResponse(val token: String, val user: UserDto)
 data class UserDto(val id: Int, val nama: String, val role: String, val fotoReferensi: String?)
 
-data class RegisterFaceRequest(val fotoWajah: String)
+data class RegisterFaceRequest(val fotoWajah: String, val targetUserId: Int? = null)
 
 data class CheckInRequest(val latitude: Double, val longitude: Double, val fotoWajah: String, val targetUserId: Int? = null)
 data class CheckInResponse(val message: String)
@@ -67,7 +67,8 @@ data class KaryawanDto(
     val nik: String,
     val nama: String,
     val jabatan: String?,
-    val fotoProfil: String?
+    val fotoProfil: String?,
+    val hasFotoReferensi: Boolean = false
 )
 
 data class EmployeeListResponse(val data: List<EmployeeDto>)

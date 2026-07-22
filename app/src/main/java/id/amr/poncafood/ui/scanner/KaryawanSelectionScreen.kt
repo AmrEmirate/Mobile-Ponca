@@ -29,7 +29,7 @@ import id.amr.poncafood.ui.theme.*
 @Composable
 fun KaryawanSelectionScreen(
     action: String,
-    onEmployeeSelected: (targetUserId: Int, isCheckOut: Boolean, targetUserName: String) -> Unit,
+    onEmployeeSelected: (targetUserId: Int, isCheckOut: Boolean, targetUserName: String, hasFotoReferensi: Boolean) -> Unit,
     onBack: () -> Unit,
     viewModel: ScannerViewModel = viewModel()
 ) {
@@ -123,10 +123,10 @@ fun KaryawanSelectionScreen(
                                     val token = securityManager.getToken() ?: ""
                                     if (action == "camera") {
                                         viewModel.checkEmployeeStatus(token, karyawan.id) { isCheckOut ->
-                                            onEmployeeSelected(karyawan.id, isCheckOut, karyawan.nama)
+                                            onEmployeeSelected(karyawan.id, isCheckOut, karyawan.nama, karyawan.hasFotoReferensi)
                                         }
                                     } else {
-                                        onEmployeeSelected(karyawan.id, false, karyawan.nama)
+                                        onEmployeeSelected(karyawan.id, false, karyawan.nama, karyawan.hasFotoReferensi)
                                     }
                                 },
                             shape = RoundedCornerShape(12.dp),
