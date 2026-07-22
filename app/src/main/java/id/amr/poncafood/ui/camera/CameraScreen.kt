@@ -318,7 +318,7 @@ fun CameraScreen(
                 val path = androidx.compose.ui.graphics.Path().apply {
                     addRect(androidx.compose.ui.geometry.Rect(0f, 0f, canvasWidth, canvasHeight))
                     addOval(androidx.compose.ui.geometry.Rect(
-                        center = androidx.compose.ui.geometry.Offset(canvasWidth / 2, canvasHeight / 2 - 50.dp.toPx()),
+                        offset = androidx.compose.ui.geometry.Offset((canvasWidth - ovalWidth) / 2, (canvasHeight - ovalHeight) / 2 - 50.dp.toPx()),
                         size = androidx.compose.ui.geometry.Size(ovalWidth, ovalHeight)
                     ))
                     fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
