@@ -55,12 +55,6 @@ fun StatusAbsensiScreen(
             ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Top App Bar
-        id.amr.poncafood.ui.components.PoncaTopBar(
-            showNotification = true,
-            showProfile = true
-        )
-
         Spacer(modifier = Modifier.weight(0.3f))
 
         // Success Indicator - Concentric circles

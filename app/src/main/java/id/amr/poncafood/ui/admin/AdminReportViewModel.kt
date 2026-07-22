@@ -26,7 +26,7 @@ class AdminReportViewModel(
     private val _salaryReportList = MutableStateFlow<List<SalaryReportItemDto>>(emptyList())
     val salaryReportList: StateFlow<List<SalaryReportItemDto>> = _salaryReportList.asStateFlow()
 
-    private val _geofence = MutableStateFlow(GeofenceDto(-6.2088, 106.8456, 150f))
+    private val _geofence = MutableStateFlow(GeofenceDto(-6.3351622, 106.7692376, 5f))
     val geofence: StateFlow<GeofenceDto> = _geofence.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)

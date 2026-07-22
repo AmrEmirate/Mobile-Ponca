@@ -155,8 +155,8 @@ fun AdminGeofencingScreen(
                         .height(300.dp)
                         .clip(RoundedCornerShape(12.dp))
                 ) {
-                    val lat = latitude.toDoubleOrNull() ?: -6.2088
-                    val lng = longitude.toDoubleOrNull() ?: 106.8456
+                    val lat = latitude.toDoubleOrNull() ?: -6.3351622
+                    val lng = longitude.toDoubleOrNull() ?: 106.7692376
                     val centerLatLng = LatLng(lat, lng)
 
                     val cameraPositionState = rememberCameraPositionState {
