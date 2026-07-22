@@ -320,11 +320,6 @@ fun CameraScreen(
             }
         }
 
-        // Top App Bar
-        id.amr.poncafood.ui.components.PoncaTopBar(
-            showNotification = true,
-            showProfile = true
-        )
 
         // Center: Facial guide instruction
         Column(
