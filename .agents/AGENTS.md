@@ -1,5 +1,8 @@
 # Antigravity Agents Rules
 
+## Pre-Execution Analysis
+Sebelum memulai eksekusi penulisan kode atau perubahan besar, Anda WAJIB mempelajari dan memahami isi project terlebih dahulu (struktur direktori, alur logika yang ada) agar tidak memicu problem atau bug baru. Jika project atau konteks yang relevan sudah pernah dipelajari sebelumnya di sesi yang sama, Anda tidak perlu mengulang proses pembelajaran secara mendalam.
+
 ## Validation
 Setiap habis mengerjakan suatu tugas, Anda WAJIB memeriksa error menggunakan:
 1. `npx tsc` di dalam direktori `backend`
@@ -11,5 +14,3 @@ Hal ini untuk memastikan tidak ada error kompilasi setelah kode diubah.
 Setiap selesai mengerjakan suatu tugas, Anda WAJIB melakukan commit dan push ke repositori GitHub.
 Gunakan perintah `git add .`, `git commit -m "Deskripsi perubahan"`, dan `git push` di direktori yang relevan.
 
-## Pre-Execution Analysis
-Sebelum memulai eksekusi penulisan kode atau perubahan besar, Anda WAJIB mempelajari dan memahami isi project terlebih dahulu (struktur direktori, alur logika yang ada) agar tidak memicu problem atau bug baru. Jika project atau konteks yang relevan sudah pernah dipelajari sebelumnya di sesi yang sama, Anda tidak perlu mengulang proses pembelajaran secara mendalam.
