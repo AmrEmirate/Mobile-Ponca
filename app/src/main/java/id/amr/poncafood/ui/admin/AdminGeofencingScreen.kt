@@ -176,8 +176,9 @@ fun AdminGeofencingScreen(
                             myLocationButtonEnabled = true
                         )
                     ) {
+                        val markerState = remember(centerLatLng) { MarkerState(position = centerLatLng) }
                         Marker(
-                            state = MarkerState(position = centerLatLng),
+                            state = markerState,
                             title = "Center Point"
                         )
                         MapCircle(
