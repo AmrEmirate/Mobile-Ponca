@@ -36,7 +36,7 @@ android {
     }
     packaging {
         jniLibs {
-            useLegacyPackaging = false
+            useLegacyPackaging = true
         }
     }
     lint {
@@ -81,7 +81,7 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.6.0")
     
     // ML Kit Face Detection for Liveness
-    implementation("com.google.mlkit:face-detection:16.1.6")
+    implementation("com.google.mlkit:face-detection:16.1.7")
     
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
