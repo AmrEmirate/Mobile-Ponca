@@ -448,7 +448,7 @@ fun EmployeeDialog(
     var jabatan by remember { mutableStateOf(employee?.jabatan ?: "") }
     var password by remember { mutableStateOf("") }
     var gajiPerhari by remember { mutableStateOf(employee?.gajiPerhari?.toString() ?: "0") }
-    var hariKerja by remember { mutableStateOf(employee?.hariKerja ?: "Senin,Selasa,Rabu,Kamis,Jumat") }
+    var hariKerja by remember { mutableStateOf(employee?.hariKerja ?: "Senin sampai Sabtu") }
     var jamMasuk by remember { mutableStateOf(employee?.jamMasukKerja ?: "08:00") }
     var jamKeluar by remember { mutableStateOf(employee?.jamKeluarKerja ?: "17:00") }
 
@@ -456,12 +456,16 @@ fun EmployeeDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
-                .padding(16.dp),
+                .padding(16.dp)
+                .imePadding(),
             shape = RoundedCornerShape(16.dp),
             color = Color.White,
             shadowElevation = 8.dp
@@ -659,19 +663,47 @@ fun EmployeeDialog(
                     // Hari Kerja
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("Hari Masuk", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
-                        OutlinedTextField(
-                            value = hariKerja,
-                            onValueChange = { hariKerja = it },
-                            placeholder = { Text("Senin,Selasa,Rabu,Kamis,Jumat", color = Color.Gray, fontSize = 14.sp) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedBorderColor = md_theme_light_outlineVariant,
-                                focusedBorderColor = md_theme_light_primaryContainer
-                            ),
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
-                        )
+                        var expandedHari by remember { mutableStateOf(false) }
+                        val hariOptions = listOf("Senin sampai Sabtu", "Senin sampai Jumat")
+                        
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            OutlinedTextField(
+                                value = hariKerja,
+                                onValueChange = {},
+                                readOnly = true,
+                                placeholder = { Text("Pilih Hari Masuk", color = Color.Gray, fontSize = 14.sp) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth().height(52.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                trailingIcon = {
+                                    IconButton(onClick = { expandedHari = !expandedHari }) {
+                                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Dropdown", tint = Color.Gray)
+                                    }
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    unfocusedBorderColor = md_theme_light_outlineVariant,
+                                    focusedBorderColor = md_theme_light_primaryContainer
+                                ),
+                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
+                            )
+                            Box(modifier = Modifier.matchParentSize().clickable { expandedHari = true })
+                            
+                            androidx.compose.material3.DropdownMenu(
+                                expanded = expandedHari,
+                                onDismissRequest = { expandedHari = false },
+                                modifier = Modifier.fillMaxWidth(0.85f).background(Color.White)
+                            ) {
+                                hariOptions.forEach { option ->
+                                    androidx.compose.material3.DropdownMenuItem(
+                                        text = { Text(option) },
+                                        onClick = {
+                                            hariKerja = option
+                                            expandedHari = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                     
                     Row(
