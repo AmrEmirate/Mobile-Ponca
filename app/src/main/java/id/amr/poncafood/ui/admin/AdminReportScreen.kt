@@ -372,8 +372,31 @@ fun AdminReportTab(
                     else -> "Absen"
                 }
                 val initials = log.user.nama.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("")
-                val wMasuk = log.waktuMasuk?.substringAfter("T")?.substring(0, 5) ?: "-"
-                val wKeluar = log.waktuKeluar?.substringAfter("T")?.substring(0, 5) ?: "-"
+                fun parseIsoTimeToLocalTime(isoString: String?): String {
+                    if (isoString == null) return "-"
+                    try {
+                        val formatIn = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.getDefault())
+                        formatIn.timeZone = java.util.TimeZone.getTimeZone("UTC")
+                        val date = formatIn.parse(isoString) ?: return "-"
+                        val formatOut = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+                        formatOut.timeZone = java.util.TimeZone.getDefault()
+                        return formatOut.format(date)
+                    } catch (e: Exception) {
+                        try {
+                            val formatIn2 = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.getDefault())
+                            formatIn2.timeZone = java.util.TimeZone.getTimeZone("UTC")
+                            val date2 = formatIn2.parse(isoString) ?: return "-"
+                            val formatOut2 = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+                            formatOut2.timeZone = java.util.TimeZone.getDefault()
+                            return formatOut2.format(date2)
+                        } catch (ex: Exception) {
+                            return isoString.substringAfter("T").substring(0, 5)
+                        }
+                    }
+                }
+                
+                val wMasuk = parseIsoTimeToLocalTime(log.waktuMasuk)
+                val wKeluar = parseIsoTimeToLocalTime(log.waktuKeluar)
                 val tanggal = log.tanggal.substringBefore("T")
 
                 val shape = if (index == filteredList.lastIndex) RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp) else RoundedCornerShape(0.dp)
@@ -651,6 +674,57 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
         viewModel.fetchSalaryReport(startDateStr, endDateStr)
     }
 
+    var showStartDatePicker by remember { mutableStateOf(false) }
+    var showEndDatePicker by remember { mutableStateOf(false) }
+
+    if (showStartDatePicker) {
+        val datePickerState = rememberDatePickerState()
+        DatePickerDialog(
+            onDismissRequest = { showStartDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val cal = java.util.Calendar.getInstance()
+                        cal.timeInMillis = millis
+                        startDateStr = formatD(cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.DAY_OF_MONTH))
+                    }
+                    showStartDatePicker = false
+                }) {
+                    Text("Pilih")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showStartDatePicker = false }) { Text("Batal") }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+
+    if (showEndDatePicker) {
+        val datePickerState = rememberDatePickerState()
+        DatePickerDialog(
+            onDismissRequest = { showEndDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val cal = java.util.Calendar.getInstance()
+                        cal.timeInMillis = millis
+                        endDateStr = formatD(cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.DAY_OF_MONTH))
+                    }
+                    showEndDatePicker = false
+                }) {
+                    Text("Pilih")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEndDatePicker = false }) { Text("Batal") }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -686,9 +760,15 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                 ) {
                     OutlinedTextField(
                         value = startDateStr,
-                        onValueChange = { startDateStr = it },
+                        onValueChange = {},
                         label = { Text("Dari", style = MaterialTheme.typography.labelSmall) },
                         modifier = Modifier.weight(1f),
+                        readOnly = true,
+                        trailingIcon = {
+                            IconButton(onClick = { showStartDatePicker = true }) {
+                                Text("📅", fontSize = 16.sp)
+                            }
+                        },
                         singleLine = true,
                         shape = RoundedCornerShape(8.dp),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -699,9 +779,15 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                     )
                     OutlinedTextField(
                         value = endDateStr,
-                        onValueChange = { endDateStr = it },
+                        onValueChange = {},
                         label = { Text("Sampai", style = MaterialTheme.typography.labelSmall) },
                         modifier = Modifier.weight(1f),
+                        readOnly = true,
+                        trailingIcon = {
+                            IconButton(onClick = { showEndDatePicker = true }) {
+                                Text("📅", fontSize = 16.sp)
+                            }
+                        },
                         singleLine = true,
                         shape = RoundedCornerShape(8.dp),
                         colors = OutlinedTextFieldDefaults.colors(
