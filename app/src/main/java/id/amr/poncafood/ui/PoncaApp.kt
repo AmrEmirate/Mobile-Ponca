@@ -275,9 +275,7 @@ fun PoncaApp() {
         composable("status_absensi") {
             StatusAbsensiScreen(
                 onNavigateBack = {
-                    navController.navigate("dashboard") {
-                        popUpTo("dashboard") { inclusive = true }
-                    }
+                    navController.popBackStack("dashboard", inclusive = false)
                 }
             )
         }
