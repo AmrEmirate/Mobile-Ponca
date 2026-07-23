@@ -56,6 +56,7 @@ data class EmployeeDto(
     val nama: String,
     val email: String,
     val jabatan: String,
+    val fotoProfil: String? = null,
     val isActive: Boolean = true,
     val gajiPerhari: Int = 0,
     val hariKerja: String = "Senin,Selasa,Rabu,Kamis,Jumat",
@@ -112,7 +113,7 @@ data class CreateEmployeeRequest(val nik: String, val nama: String, val email: S
 data class UpdateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String? = null, val isActive: Boolean = true, val gajiPerhari: Int? = null, val hariKerja: String? = null, val jamMasukKerja: String? = null, val jamKeluarKerja: String? = null)
 data class SimpleMessageResponse(val message: String)
 
-data class ReportUserDto(val nik: String, val nama: String, val jabatan: String?)
+data class ReportUserDto(val nik: String, val nama: String, val jabatan: String?, val fotoProfil: String? = null)
 data class ReportItemDto(
     val id: Int,
     val tanggal: String,
@@ -132,6 +133,7 @@ data class SalaryReportItemDto(
     val nik: String,
     val nama: String,
     val jabatan: String?,
+    val fotoProfil: String? = null,
     val gajiPerhari: Int,
     val totalHadir: Int,
     val totalTelat: Int,

@@ -40,6 +40,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import id.amr.poncafood.data.api.EmployeeDto
 import id.amr.poncafood.ui.theme.*
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 
 @Composable
 fun AdminEmployeeTab(
@@ -310,13 +312,22 @@ fun EmployeeItem(
                                 .background(md_theme_light_primaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = initials,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = md_theme_light_onPrimaryContainer,
-                                fontSize = 13.sp
-                            )
+                            if (employee.fotoProfil != null) {
+                                AsyncImage(
+                                    model = employee.fotoProfil,
+                                    contentDescription = "Foto Profil",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                Text(
+                                    text = initials,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = md_theme_light_onPrimaryContainer,
+                                    fontSize = 13.sp
+                                )
+                            }
                         }
                         Column {
                             Text(
