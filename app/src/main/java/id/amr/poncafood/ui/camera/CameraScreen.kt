@@ -226,6 +226,7 @@ fun CameraScreen(
 
     var isFaceDetected by remember { mutableStateOf(false) }
     var isLivenessVerified by remember { mutableStateOf(false) }
+    var isCapturing by remember { mutableStateOf(false) }
     
     val options = remember {
         FaceDetectorOptions.Builder()
@@ -246,6 +247,43 @@ fun CameraScreen(
     }
 
     val imageCapture = remember { ImageCapture.Builder().build() }
+
+    fun capturePhoto() {
+        val executor = ContextCompat.getMainExecutor(context)
+        imageCapture.takePicture(executor, object : ImageCapture.OnImageCapturedCallback() {
+            override fun onCaptureSuccess(image: ImageProxy) {
+                val base64Photo = imageProxyToBase64(image)
+                image.close()
+                coroutineScope.launch {
+                    try {
+                        val loc = locationTracker.getCurrentLocation()
+                        val lat = loc?.latitude ?: 0.0
+                        val lng = loc?.longitude ?: 0.0
+                        val token = securityManager.getToken() ?: ""
+                        if (actualIsCheckOut) {
+                            viewModel.checkOut(token, lat, lng, base64Photo, targetUserId)
+                        } else {
+                            viewModel.checkIn(token, lat, lng, base64Photo, targetUserId)
+                        }
+                    } catch (e: Exception) {
+                        android.widget.Toast.makeText(context, e.message ?: "Terjadi kesalahan", android.widget.Toast.LENGTH_LONG).show()
+                        isCapturing = false
+                    }
+                }
+            }
+            override fun onError(exception: ImageCaptureException) {
+                Log.e("CameraScreen", "Photo capture failed", exception)
+                isCapturing = false
+            }
+        })
+    }
+
+    LaunchedEffect(isLivenessVerified) {
+        if (isLivenessVerified && !isCapturing && attendanceState !is AttendanceState.Loading) {
+            isCapturing = true
+            capturePhoto()
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -347,7 +385,7 @@ fun CameraScreen(
                 shape = RoundedCornerShape(24.dp)
             ) {
                 Text(
-                    text = if (isLivenessVerified) "Liveness terverifikasi. Silakan ambil foto." 
+                    text = if (isLivenessVerified) "Liveness terverifikasi. Memproses foto otomatis..." 
                            else if (isFaceDetected) "Berkediplah untuk verifikasi liveness!" 
                            else "Arahkan wajah Anda ke kamera",
                     style = MaterialTheme.typography.titleMedium,
@@ -497,33 +535,12 @@ fun CameraScreen(
                         // Take photo button
                         Button(
                             onClick = {
-                                val executor = ContextCompat.getMainExecutor(context)
-                                imageCapture.takePicture(executor, object : ImageCapture.OnImageCapturedCallback() {
-                                    override fun onCaptureSuccess(image: ImageProxy) {
-                                        val base64Photo = imageProxyToBase64(image)
-                                        image.close()
-                                        coroutineScope.launch {
-                                            try {
-                                                val loc = locationTracker.getCurrentLocation()
-                                                val lat = loc?.latitude ?: 0.0
-                                                val lng = loc?.longitude ?: 0.0
-                                                val token = securityManager.getToken() ?: ""
-                                                if (actualIsCheckOut) {
-                                                    viewModel.checkOut(token, lat, lng, base64Photo, targetUserId)
-                                                } else {
-                                                    viewModel.checkIn(token, lat, lng, base64Photo, targetUserId)
-                                                }
-                                            } catch (e: Exception) {
-                                                android.widget.Toast.makeText(context, e.message ?: "Terjadi kesalahan", android.widget.Toast.LENGTH_LONG).show()
-                                            }
-                                        }
-                                    }
-                                    override fun onError(exception: ImageCaptureException) {
-                                        Log.e("CameraScreen", "Photo capture failed", exception)
-                                    }
-                                })
+                                if (!isCapturing) {
+                                    isCapturing = true
+                                    capturePhoto()
+                                }
                             },
-                            enabled = attendanceState !is AttendanceState.Loading && isLivenessVerified,
+                            enabled = attendanceState !is AttendanceState.Loading && isLivenessVerified && !isCapturing,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp),
