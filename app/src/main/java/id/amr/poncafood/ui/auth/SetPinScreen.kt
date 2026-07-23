@@ -27,11 +27,7 @@ fun SetPinScreen(onPinSet: (String) -> Unit) {
             .fillMaxSize()
             .background(bg_base)
     ) {
-        id.amr.poncafood.ui.components.PoncaTopBar(
-            showNotification = false,
-            showProfile = false
-        )
-        HorizontalDivider(color = md_theme_light_outlineVariant, thickness = 1.dp)
+
 
         Column(
             modifier = Modifier

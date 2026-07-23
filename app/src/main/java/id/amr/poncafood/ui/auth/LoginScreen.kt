@@ -91,14 +91,6 @@ fun LoginScreen(
             .fillMaxSize()
             .background(bg_base)
     ) {
-        // Top App Bar
-        id.amr.poncafood.ui.components.PoncaTopBar(
-            showNotification = true,
-            showProfile = true
-        )
-
-        // Divider line
-        HorizontalDivider(color = md_theme_light_outlineVariant, thickness = 1.dp)
 
         // Content
         Column(
