@@ -57,6 +57,18 @@ fun AdminReportScreen(
     val viewModel: AdminReportViewModel = viewModel(
         factory = AdminReportViewModel.Factory(securityManager, context)
     )
+    
+    val dashboardViewModel: id.amr.poncafood.ui.dashboard.DashboardViewModel = viewModel()
+    val profile by dashboardViewModel.profileState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        val token = securityManager.getToken() ?: ""
+        if (token.isNotEmpty()) {
+            if (profile == null) {
+                dashboardViewModel.loadProfile(token)
+            }
+        }
+    }
 
     // Using AdminEmployeeViewModel for the employee tab
     val employeeViewModel: AdminEmployeeViewModel = viewModel(
@@ -73,7 +85,12 @@ fun AdminReportScreen(
 
     Scaffold(
         topBar = {
-            id.amr.poncafood.ui.components.PoncaTopBar(showNotification = true, showProfile = true)
+            id.amr.poncafood.ui.components.PoncaTopBar(
+                showNotification = true, 
+                showProfile = true,
+                onProfileClick = onNavigateToProfil,
+                profilePhotoUrl = profile?.fotoProfil
+            )
         },
         bottomBar = {
             id.amr.poncafood.ui.components.PoncaBottomBar(
