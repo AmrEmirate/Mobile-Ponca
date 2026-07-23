@@ -85,7 +85,8 @@ fun PoncaApp() {
                 onRegistrationSuccess = {
                     securityManager.saveToken(token)
                     securityManager.saveRole(role)
-                    navController.navigate("dashboard") {
+                    val dest = if (role == "ADMIN") "admin_report" else "dashboard"
+                    navController.navigate(dest) {
                         popUpTo("face_registration/{authData}") { inclusive = true }
                     }
                 },
@@ -110,7 +111,8 @@ fun PoncaApp() {
                             popUpTo("set_pin?requireFace={requireFace}&authData={authData}") { inclusive = true }
                         }
                     } else {
-                        val dest = "dashboard"
+                        val role = securityManager.getRole()
+                        val dest = if (role == "ADMIN") "admin_report" else "dashboard"
                         navController.navigate(dest) {
                             popUpTo("set_pin?requireFace={requireFace}&authData={authData}") { inclusive = true }
                         }
@@ -122,7 +124,7 @@ fun PoncaApp() {
             LoginScreen(
                 onNavigateToDashboard = {
                     val role = securityManager.getRole()
-                    val dest = "dashboard"
+                    val dest = if (role == "ADMIN") "admin_report" else "dashboard"
                     navController.navigate(dest) {
                         popUpTo("login") { inclusive = true }
                     }
