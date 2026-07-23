@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import id.amr.poncafood.data.api.CreateEmployeeRequest
 import id.amr.poncafood.data.api.EmployeeDto
+import id.amr.poncafood.data.api.FaceRequestDto
 import id.amr.poncafood.data.api.PoncaApiService
 import id.amr.poncafood.data.api.ApiClient
 import id.amr.poncafood.data.api.UpdateEmployeeRequest
@@ -44,6 +45,9 @@ class AdminEmployeeViewModel(
     private val _successMessage = MutableStateFlow<String?>(null)
     val successMessage: StateFlow<String?> = _successMessage.asStateFlow()
 
+    private val _faceRequests = MutableStateFlow<List<FaceRequestDto>>(emptyList())
+    val faceRequests: StateFlow<List<FaceRequestDto>> = _faceRequests.asStateFlow()
+
     fun fetchEmployees() {
         viewModelScope.launch {
             _isLoading.value = true
@@ -58,7 +62,48 @@ class AdminEmployeeViewModel(
                 }
             } catch (e: Exception) {
                 Log.e("AdminEmployeeVM", "Error fetching employees", e)
-                _errorMessage.value = "Network error: ${e.message}"
+                _errorMessage.value = "An error occurred"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun fetchFaceRequests() {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _errorMessage.value = null
+            try {
+                val token = securityManager.getToken() ?: return@launch
+                val response = apiService.getFaceRequests("Bearer $token")
+                if (response.isSuccessful) {
+                    _faceRequests.value = response.body()?.data ?: emptyList()
+                } else {
+                    _errorMessage.value = "Failed to fetch face requests"
+                }
+            } catch (e: Exception) {
+                Log.e("AdminEmployeeVM", "Error fetching face requests", e)
+                _errorMessage.value = "An error occurred"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun approveFaceRequest(id: Int) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                val token = securityManager.getToken() ?: return@launch
+                val response = apiService.approveFaceRequest("Bearer $token", id)
+                if (response.isSuccessful) {
+                    _successMessage.value = "Permintaan berhasil disetujui"
+                    fetchFaceRequests()
+                } else {
+                    _errorMessage.value = "Gagal menyetujui permintaan"
+                }
+            } catch (e: Exception) {
+                _errorMessage.value = e.message ?: "An error occurred"
             } finally {
                 _isLoading.value = false
             }

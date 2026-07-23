@@ -34,6 +34,7 @@ fun ProfilScreen(
     onNavigateToLocation: () -> Unit = {},
     onNavigateToAdmin: () -> Unit = {},
     onNavigateToSetPin: () -> Unit = {},
+    onNavigateToFaceRegistration: (String) -> Unit = {},
     onLogout: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel()
 ) {
@@ -249,7 +250,20 @@ fun ProfilScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { 
-                                    android.widget.Toast.makeText(context, "Silakan hubungi Admin untuk melakukan verifikasi wajah ulang.", android.widget.Toast.LENGTH_LONG).show()
+                                    val status = profile?.faceReverificationStatus ?: "NONE"
+                                    if (status == "APPROVED") {
+                                        val token = securityManager.getToken() ?: ""
+                                        val role = securityManager.getRole()
+                                        val authData = "$token|$role"
+                                        onNavigateToFaceRegistration(authData)
+                                    } else if (status == "PENDING") {
+                                        android.widget.Toast.makeText(context, "Permintaan sedang menunggu persetujuan admin.", android.widget.Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        val token = securityManager.getToken() ?: ""
+                                        viewModel.requestFaceReverification(token) { success, msg ->
+                                            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
                                 }
                                 .padding(12.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -274,10 +288,16 @@ fun ProfilScreen(
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = FontWeight.Medium
                                     )
+                                    val status = profile?.faceReverificationStatus ?: "NONE"
+                                    val descText = when(status) {
+                                        "PENDING" -> "Menunggu Persetujuan Admin"
+                                        "APPROVED" -> "Disetujui. Ketuk untuk Verifikasi"
+                                        else -> "Ajukan permintaan verifikasi wajah"
+                                    }
                                     Text(
-                                        text = "Perbarui data wajah Anda",
+                                        text = descText,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = md_theme_light_onSurfaceVariant
+                                        color = if (status == "APPROVED") success_color else md_theme_light_onSurfaceVariant
                                     )
                                 }
                             }

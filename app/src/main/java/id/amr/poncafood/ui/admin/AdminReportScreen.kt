@@ -80,8 +80,8 @@ fun AdminReportScreen(
     )
 
     var selectedTabIndex by remember { mutableStateOf(0) }
-    val tabIcons = listOf("📊", "👥", "📝", "💰")
-    val tabLabels = listOf("Rekap", "Karyawan", "Perizinan", "Gaji")
+    val tabIcons = listOf("📊", "👥", "📝", "💰", "📷")
+    val tabLabels = listOf("Rekap", "Karyawan", "Perizinan", "Gaji", "Verifikasi")
 
     Scaffold(
         topBar = {
@@ -181,6 +181,7 @@ fun AdminReportScreen(
                 1 -> AdminEmployeeTab(employeeViewModel)
                 2 -> AdminIzinTab(securityManager.getToken() ?: "", izinViewModel)
                 3 -> AdminSalaryReportTab(reportViewModel)
+                4 -> AdminVerificationTab(employeeViewModel)
             }
         }
     }

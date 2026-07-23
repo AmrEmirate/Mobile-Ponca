@@ -45,6 +45,22 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun requestFaceReverification(token: String, onResult: (Boolean, String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val response = api.requestFaceReverification("Bearer $token")
+                if (response.isSuccessful) {
+                    loadProfile(token)
+                    onResult(true, "Permintaan berhasil dikirim.")
+                } else {
+                    onResult(false, "Gagal mengirim permintaan.")
+                }
+            } catch (e: Exception) {
+                onResult(false, e.message ?: "Terjadi kesalahan jaringan")
+            }
+        }
+    }
+
     fun loadServerTime() {
         viewModelScope.launch {
             try {

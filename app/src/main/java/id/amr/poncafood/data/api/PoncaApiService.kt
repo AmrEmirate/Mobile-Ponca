@@ -36,8 +36,20 @@ data class UserProfileResponse(
     val fotoProfil: String?,
     val jamMasukKerja: String?,
     val jamKeluarKerja: String?,
+    val faceReverificationStatus: String?,
     val createdAt: String?
 )
+
+data class FaceRequestDto(
+    val id: Int,
+    val nik: String,
+    val nama: String,
+    val jabatan: String?,
+    val fotoProfil: String?,
+    val faceReverificationStatus: String
+)
+
+data class FaceRequestsResponse(val data: List<FaceRequestDto>)
 
 data class HistoryItemUser(val nama: String)
 
@@ -233,6 +245,16 @@ interface PoncaApiService {
         @Header("Authorization") token: String
     ): Response<IzinListResponse>
 
+    @GET("api/auth/karyawan")
+    suspend fun getAllKaryawan(
+        @Header("Authorization") token: String
+    ): Response<EmployeeListResponse>
+
+    @POST("api/auth/request-face-reverification")
+    suspend fun requestFaceReverification(
+        @Header("Authorization") token: String
+    ): Response<SimpleMessageResponse>
+
     @PUT("api/izin/{id}/status")
     suspend fun updateIzinStatus(
         @Header("Authorization") token: String,
@@ -281,4 +303,15 @@ interface PoncaApiService {
     suspend fun getAnalytics(
         @Header("Authorization") token: String
     ): Response<AnalyticsResponse>
+
+    @GET("api/admin/face-requests")
+    suspend fun getFaceRequests(
+        @Header("Authorization") token: String
+    ): Response<FaceRequestsResponse>
+
+    @PUT("api/admin/face-requests/{id}/approve")
+    suspend fun approveFaceRequest(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): Response<SimpleMessageResponse>
 }

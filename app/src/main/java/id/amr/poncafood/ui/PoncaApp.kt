@@ -239,6 +239,7 @@ fun PoncaApp() {
                 },
                 onNavigateToAdmin = { navController.navigateBottomTab("admin_report") },
                 onNavigateToSetPin = { navController.navigate("set_pin?requireFace=false") },
+                onNavigateToFaceRegistration = { authData -> navController.navigate("face_registration/${android.net.Uri.encode(authData)}") },
                 onLogout = {
                     navController.navigate("login") {
                         popUpTo(0) { inclusive = true }
