@@ -33,6 +33,7 @@ fun ProfilScreen(
     onNavigateToCamera: () -> Unit = {},
     onNavigateToLocation: () -> Unit = {},
     onNavigateToAdmin: () -> Unit = {},
+    onNavigateToSetPin: () -> Unit = {},
     onLogout: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel()
 ) {
@@ -207,7 +208,7 @@ fun ProfilScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { }
+                                .clickable { onNavigateToSetPin() }
                                 .padding(12.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
@@ -243,11 +244,13 @@ fun ProfilScreen(
 
                         HorizontalDivider(color = md_theme_light_outlineVariant)
 
-                        // Biometrics Toggle
-                        var biometricEnabled by remember { mutableStateOf(true) }
+                        // Verifikasi Wajah Ulang
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clickable { 
+                                    android.widget.Toast.makeText(context, "Silakan hubungi Admin untuk melakukan verifikasi wajah ulang.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                                 .padding(12.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
@@ -267,25 +270,18 @@ fun ProfilScreen(
                                 }
                                 Column {
                                     Text(
-                                        text = "Login Biometrik",
+                                        text = "Verifikasi Wajah Ulang",
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = FontWeight.Medium
                                     )
                                     Text(
-                                        text = "Gunakan wajah untuk absensi",
+                                        text = "Perbarui data wajah Anda",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = md_theme_light_onSurfaceVariant
                                     )
                                 }
                             }
-                            Switch(
-                                checked = biometricEnabled,
-                                onCheckedChange = { biometricEnabled = it },
-                                colors = SwitchDefaults.colors(
-                                    checkedTrackColor = success_color,
-                                    checkedThumbColor = surface_container_lowest
-                                )
-                            )
+                            Text("›", fontSize = 24.sp, color = md_theme_light_onSurfaceVariant)
                         }
                     }
                 }

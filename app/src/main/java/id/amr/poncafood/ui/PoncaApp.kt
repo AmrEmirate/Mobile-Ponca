@@ -238,6 +238,7 @@ fun PoncaApp() {
                     else navController.navigateBottomTab("izin?targetUserId=-1") 
                 },
                 onNavigateToAdmin = { navController.navigateBottomTab("admin_report") },
+                onNavigateToSetPin = { navController.navigate("set_pin?requireFace=false") },
                 onLogout = {
                     navController.navigate("login") {
                         popUpTo(0) { inclusive = true }
