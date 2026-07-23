@@ -148,12 +148,13 @@ fun CameraScreen(
     
     val profile by viewModel.profileState.collectAsState()
     
-    LaunchedEffect(profile) {
-        if (profile == null) {
-            val token = securityManager.getToken()
-            if (!token.isNullOrEmpty()) {
+    LaunchedEffect(Unit) {
+        val token = securityManager.getToken()
+        if (!token.isNullOrEmpty()) {
+            if (profile == null) {
                 viewModel.loadProfile(token)
             }
+            viewModel.loadHistory(token)
         }
     }
 

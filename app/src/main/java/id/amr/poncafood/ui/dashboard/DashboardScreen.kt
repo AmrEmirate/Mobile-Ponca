@@ -154,7 +154,10 @@ fun DashboardScreen(
                     when (route) {
                         "riwayat" -> onNavigateToRiwayat()
                         "profil" -> onNavigateToProfil()
-                        "camera" -> onNavigateToCamera(false)
+                        "camera" -> {
+                            val isCheckOut = todayHistory?.waktuMasuk != null && todayHistory?.waktuKeluar == null
+                            onNavigateToCamera(isCheckOut)
+                        }
                         "izin" -> onNavigateToLocation()
                         "admin_report" -> onNavigateToAdmin()
                     }
