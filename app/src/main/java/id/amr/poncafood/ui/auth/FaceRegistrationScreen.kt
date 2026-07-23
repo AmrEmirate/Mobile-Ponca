@@ -16,7 +16,6 @@ import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.Canvas
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -176,8 +175,8 @@ fun FaceRegistrationScreen(
                                                     val smileProb = face.smilingProbability ?: 0f
 
                                                     when (livenessStep) {
-                                                        0 -> if (rotY < -15f) livenessStep = 1
-                                                        1 -> if (rotY > 15f) livenessStep = 2
+                                                        0 -> if (rotY > 15f) livenessStep = 1
+                                                        1 -> if (rotY < -15f) livenessStep = 2
                                                         2 -> if (rotY > -10f && rotY < 10f && rotX > -10f && rotX < 10f && smileProb > 0.3f) {
                                                             livenessStep = 3
                                                         }
@@ -217,39 +216,6 @@ fun FaceRegistrationScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text("Izin kamera diperlukan", color = Color.White)
-            }
-        }
-        
-        // Liveness Overlay (Oval)
-        if (hasCameraPermission) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val canvasWidth = size.width
-                val canvasHeight = size.height
-                val ovalWidth = canvasWidth * 0.7f
-                val ovalHeight = ovalWidth * 1.35f
-                
-                val path = androidx.compose.ui.graphics.Path().apply {
-                    addRect(androidx.compose.ui.geometry.Rect(0f, 0f, canvasWidth, canvasHeight))
-                    addOval(androidx.compose.ui.geometry.Rect(
-                        offset = androidx.compose.ui.geometry.Offset((canvasWidth - ovalWidth) / 2, (canvasHeight - ovalHeight) / 2 - 50.dp.toPx()),
-                        size = androidx.compose.ui.geometry.Size(ovalWidth, ovalHeight)
-                    ))
-                    fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
-                }
-                
-                drawPath(path, Color.Black.copy(alpha = 0.65f))
-                
-                drawOval(
-                    color = if (livenessStep >= 3) success_color else Color.White,
-                    topLeft = androidx.compose.ui.geometry.Offset(
-                        (canvasWidth - ovalWidth) / 2, 
-                        (canvasHeight - ovalHeight) / 2 - 50.dp.toPx()
-                    ),
-                    size = androidx.compose.ui.geometry.Size(ovalWidth, ovalHeight),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(
-                        width = if (livenessStep >= 3) 12f else 6f
-                    )
-                )
             }
         }
 

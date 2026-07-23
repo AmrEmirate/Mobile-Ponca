@@ -38,13 +38,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.remember
 import id.amr.poncafood.ui.components.PoncaTopBar
 import id.amr.poncafood.ui.theme.*
-import co.yml.charts.ui.piechart.charts.PieChart
-import co.yml.charts.ui.piechart.models.PieChartConfig
-import co.yml.charts.ui.piechart.models.PieChartData
-import co.yml.charts.common.model.PlotType
 
 @Composable
 fun AdminReportScreen(
@@ -205,10 +200,10 @@ fun AdminReportTab(
     ) {
         item {
             // Summary statistics
-            val totalHadir = reportList.count { it.status == "TEPAT_WAKTU" || it.status == "TERLAMBAT" }
-            val totalTerlambat = reportList.count { it.status == "TERLAMBAT" }
-            val totalAlpa = reportList.count { it.status == "ALPA" }
-            val totalRecords = if (reportList.isEmpty()) 1 else reportList.size
+            val analytics by viewModel.analytics.collectAsState()
+            val totalHadir = analytics?.totalHadir ?: 0
+            val totalTerlambat = analytics?.totalTerlambat ?: 0
+            val totalAlpa = analytics?.totalAlpa ?: 0
             
             // Stats row - 3 mini cards
             Row(
@@ -236,55 +231,6 @@ fun AdminReportTab(
                     color = md_theme_light_error,
                     modifier = Modifier.weight(1f)
                 )
-            }
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            // Pie Chart for Attendance Summary
-            if (reportList.isNotEmpty()) {
-                val trueHadir = totalHadir - totalTerlambat // TEPAT_WAKTU only
-                val pieChartData = PieChartData(
-                    slices = listOf(
-                        PieChartData.Slice("Tepat Waktu", trueHadir.toFloat(), success_color),
-                        PieChartData.Slice("Terlambat", totalTerlambat.toFloat(), warning_color),
-                        PieChartData.Slice("Absen", totalAlpa.toFloat(), md_theme_light_error)
-                    ).filter { it.value > 0f },
-                    plotType = PlotType.Pie
-                )
-                val pieChartConfig = PieChartConfig(
-                    isAnimationEnable = true,
-                    showSliceLabels = true,
-                    animationDuration = 1000,
-                    isSumVisible = true,
-                    sumUnit = " Total"
-                )
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = surface_container_lowest,
-                    shadowElevation = 1.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
-                    modifier = Modifier.fillMaxWidth().height(250.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "Distribusi Kehadiran",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                        PieChart(
-                            modifier = Modifier.fillMaxSize(),
-                            pieChartData = pieChartData,
-                            pieChartConfig = pieChartConfig
-                        )
-                    }
-                }
-                
-                Spacer(modifier = Modifier.height(16.dp))
             }
 
             // Filter chips

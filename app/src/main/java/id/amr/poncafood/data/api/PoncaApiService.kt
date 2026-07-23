@@ -10,6 +10,7 @@ import retrofit2.http.DELETE
 import retrofit2.http.Path
 import retrofit2.http.Multipart
 import retrofit2.http.Part
+import retrofit2.http.Query
 import okhttp3.MultipartBody
 
 data class LoginRequest(val email: String, val password: String)
@@ -18,10 +19,10 @@ data class UserDto(val id: Int, val nama: String, val role: String, val fotoRefe
 
 data class RegisterFaceRequest(val fotoWajah: String, val targetUserId: Int? = null)
 
-data class CheckInRequest(val latitude: Double, val longitude: Double, val fotoWajah: String, val targetUserId: Int? = null)
+data class CheckInRequest(val latitude: Double, val longitude: Double, val fotoWajah: String, val targetUserId: Int? = null, val offlineTimestamp: Long? = null)
 data class CheckInResponse(val message: String)
 
-data class CheckOutRequest(val latitude: Double, val longitude: Double, val fotoWajah: String, val targetUserId: Int? = null)
+data class CheckOutRequest(val latitude: Double, val longitude: Double, val fotoWajah: String, val targetUserId: Int? = null, val offlineTimestamp: Long? = null)
 data class CheckOutResponse(val message: String)
 data class UploadFaceRequest(val fotoWajah: String)
 
@@ -137,9 +138,22 @@ data class SalaryReportItemDto(
     val totalGaji: Int
 )
 
+data class AnalyticsDto(
+    val totalHadir: Int,
+    val totalTerlambat: Int,
+    val totalAlpa: Int,
+    val totalKaryawan: Int
+)
+data class AnalyticsResponse(val data: AnalyticsDto)
+
 data class SalaryReportResponse(val data: List<SalaryReportItemDto>)
 
+data class ServerTimeResponse(val serverTime: Long)
+
 interface PoncaApiService {
+    @GET("api/time")
+    suspend fun getServerTime(): Response<ServerTimeResponse>
+
     @POST("api/auth/login")
     suspend fun login(@Body request: LoginRequest): Response<LoginResponse>
     
@@ -170,7 +184,7 @@ interface PoncaApiService {
     @GET("api/attendance/history")
     suspend fun getHistory(
         @Header("Authorization") token: String,
-        @retrofit2.http.Query("userId") userId: Int? = null
+        @Query("userId") userId: Int? = null
     ): Response<List<HistoryItemResponse>>
 
     @GET("api/attendance/geofence")
@@ -209,7 +223,7 @@ interface PoncaApiService {
     @GET("api/izin/me")
     suspend fun getMyIzin(
         @Header("Authorization") token: String,
-        @retrofit2.http.Query("userId") userId: Int? = null
+        @Query("userId") userId: Int? = null
     ): Response<IzinListResponse>
 
     @GET("api/izin/all")
@@ -257,8 +271,12 @@ interface PoncaApiService {
     @GET("api/admin/salary-report")
     suspend fun getSalaryReport(
         @Header("Authorization") token: String,
-        @retrofit2.http.Query("startDate") startDate: String,
-        @retrofit2.http.Query("endDate") endDate: String
+        @Query("startDate") startDate: String,
+        @Query("endDate") endDate: String
     ): Response<SalaryReportResponse>
-}
 
+    @GET("api/admin/analytics")
+    suspend fun getAnalytics(
+        @Header("Authorization") token: String
+    ): Response<AnalyticsResponse>
+}

@@ -23,6 +23,9 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private val _profileState = MutableStateFlow<UserProfileResponse?>(null)
     val profileState: StateFlow<UserProfileResponse?> = _profileState
 
+    private val _serverTimeOffset = MutableStateFlow<Long>(0L)
+    val serverTimeOffset: StateFlow<Long> = _serverTimeOffset
+
     private val _historyState = MutableStateFlow<List<HistoryItemResponse>>(emptyList())
     val historyState: StateFlow<List<HistoryItemResponse>> = _historyState
 
@@ -38,6 +41,21 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 }
             } catch (e: Exception) {
                 // Handle error silently or show a message
+            }
+        }
+    }
+
+    fun loadServerTime() {
+        viewModelScope.launch {
+            try {
+                val response = api.getServerTime()
+                if (response.isSuccessful) {
+                    val serverTime = response.body()?.serverTime ?: return@launch
+                    val localTime = System.currentTimeMillis()
+                    _serverTimeOffset.value = serverTime - localTime
+                }
+            } catch (e: Exception) {
+                // Ignore error, fallback to 0 offset (local time)
             }
         }
     }
@@ -89,13 +107,10 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                     _attendanceState.value = AttendanceState.Error("Gagal absen: $errorMessage")
                 }
             } catch (e: Exception) {
-                // Offline fallback
-                saveOfflineAbsensi("CHECK_IN", token, lat, lng, base64Photo, targetUserId)
-                _attendanceState.value = AttendanceState.Success("Koneksi gagal. Absen masuk disimpan Offline!")
+                saveOfflineAbsen(token, true, lat, lng, base64Photo, targetUserId)
             }
         }
     }
-    
     fun checkOut(token: String, lat: Double, lng: Double, base64Photo: String, targetUserId: Int? = null) {
         viewModelScope.launch {
             _attendanceState.value = AttendanceState.Loading
@@ -117,34 +132,38 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                     _attendanceState.value = AttendanceState.Error("Gagal absen: $errorMessage")
                 }
             } catch (e: Exception) {
-                // Offline fallback
-                saveOfflineAbsensi("CHECK_OUT", token, lat, lng, base64Photo, targetUserId)
-                _attendanceState.value = AttendanceState.Success("Koneksi gagal. Absen keluar disimpan Offline!")
+                saveOfflineAbsen(token, false, lat, lng, base64Photo, targetUserId)
             }
         }
     }
 
-    private fun saveOfflineAbsensi(type: String, token: String, lat: Double, lng: Double, base64Photo: String, targetUserId: Int?) {
+    private fun saveOfflineAbsen(token: String, isCheckIn: Boolean, lat: Double, lng: Double, base64Photo: String, targetUserId: Int?) {
         viewModelScope.launch {
-            val db = id.amr.poncafood.data.local.room.AppDatabase.getDatabase(getApplication())
-            val absensi = id.amr.poncafood.data.local.room.OfflineAbsensi(
-                type = type,
-                lat = lat,
-                lng = lng,
-                base64Photo = base64Photo,
-                token = token,
-                targetUserId = targetUserId
-            )
-            db.absensiDao().insert(absensi)
-            
-            // Schedule sync worker
-            val constraints = androidx.work.Constraints.Builder()
-                .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED)
-                .build()
-            val workRequest = androidx.work.OneTimeWorkRequestBuilder<id.amr.poncafood.worker.SyncWorker>()
-                .setConstraints(constraints)
-                .build()
-            androidx.work.WorkManager.getInstance(getApplication()).enqueue(workRequest)
+            try {
+                val db = id.amr.poncafood.data.local.room.AppDatabase.getDatabase(getApplication())
+                val entity = id.amr.poncafood.data.local.room.OfflineAbsenEntity(
+                    isCheckIn = isCheckIn,
+                    latitude = lat,
+                    longitude = lng,
+                    base64Photo = base64Photo,
+                    targetUserId = targetUserId,
+                    token = token
+                )
+                db.offlineAbsenDao().insertAbsen(entity)
+
+                val workRequest = androidx.work.OneTimeWorkRequestBuilder<id.amr.poncafood.worker.SyncWorker>()
+                    .setConstraints(
+                        androidx.work.Constraints.Builder()
+                            .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED)
+                            .build()
+                    )
+                    .build()
+                androidx.work.WorkManager.getInstance(getApplication()).enqueue(workRequest)
+
+                _attendanceState.value = AttendanceState.Success("Absen disimpan offline dan akan disinkronisasi nanti.")
+            } catch (e: Exception) {
+                _attendanceState.value = AttendanceState.Error("Kesalahan saat menyimpan offline: ${e.message}")
+            }
         }
     }
 

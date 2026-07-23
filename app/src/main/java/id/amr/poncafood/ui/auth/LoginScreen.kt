@@ -266,11 +266,14 @@ fun LoginScreen(
             ) {
                 // TextButton for login again with email
                 TextButton(
-                    onClick = { onNavigateToInitialLogin() },
+                    onClick = { 
+                        securityManager.clearAll()
+                        onNavigateToInitialLogin() 
+                    },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Login kembali pakai email dan password",
+                        text = "Lupa PIN? Login ulang dengan Email",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium

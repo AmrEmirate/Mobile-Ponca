@@ -17,14 +17,19 @@ class LocationTracker(context: Context) {
             val priority = com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY
             val location = fusedLocationClient.getCurrentLocation(priority, null).await()
             
-            if (location != null && location.isFromMockProvider) {
-                throw SecurityException("Terdeteksi menggunakan Fake GPS!")
+            if (location != null) {
+                val isMock = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                    location.isMock
+                } else {
+                    location.isFromMockProvider
+                }
+                if (isMock) {
+                    throw Exception("Fake GPS Terdeteksi")
+                }
             }
-            
             location
-        } catch (e: SecurityException) {
-            throw e // Re-throw to be handled by caller
         } catch (e: Exception) {
+            if (e.message == "Fake GPS Terdeteksi") throw e
             null
         }
     }
