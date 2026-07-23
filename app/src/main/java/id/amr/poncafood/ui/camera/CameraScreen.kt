@@ -197,7 +197,20 @@ fun CameraScreen(
     val todayString = remember { java.time.LocalDate.now().format(todayFormatter) }
     val todayHistory = history.find { it.tanggal == todayString }
     
-    val actualIsCheckOut = isCheckOut || (todayHistory?.waktuMasuk != null && todayHistory?.waktuKeluar == null)
+    val hasCheckedIn = todayHistory?.waktuMasuk != null
+    val hasCheckedOut = todayHistory?.waktuKeluar != null
+    
+    LaunchedEffect(hasCheckedIn, hasCheckedOut, currentTime.hour) {
+        if (hasCheckedIn && hasCheckedOut) {
+            android.widget.Toast.makeText(context, "Absensi hari ini sudah selesai.", android.widget.Toast.LENGTH_SHORT).show()
+            onPhotoTaken()
+        } else if (!hasCheckedIn && currentTime.hour < 5) {
+            android.widget.Toast.makeText(context, "Absen masuk baru bisa dilakukan setelah jam 05:00.", android.widget.Toast.LENGTH_SHORT).show()
+            onPhotoTaken()
+        }
+    }
+    
+    val actualIsCheckOut = isCheckOut || (hasCheckedIn && !hasCheckedOut)
 
     val statusText: String
     val statusColor: Color
