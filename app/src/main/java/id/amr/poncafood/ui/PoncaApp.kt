@@ -213,9 +213,9 @@ fun PoncaApp() {
                 targetUserName = targetUserName,
                 onNavigateToDashboard = { navController.navigateBottomTab("dashboard") },
                 onNavigateToProfil = { navController.navigateBottomTab("profil") },
-                onNavigateToCamera = { 
+                onNavigateToCamera = { isCheckOut ->
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
-                    else navController.navigate("camera?isCheckOut=false&targetUserId=-1") 
+                    else navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
                 },
                 onNavigateToLocation = { 
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/izin")
@@ -231,9 +231,9 @@ fun PoncaApp() {
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/riwayat")
                     else navController.navigateBottomTab("riwayat?targetUserId=-1") 
                 },
-                onNavigateToCamera = { 
+                onNavigateToCamera = { isCheckOut ->
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
-                    else navController.navigate("camera?isCheckOut=false&targetUserId=-1") 
+                    else navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
                 },
                 onNavigateToLocation = { 
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/izin")
@@ -327,9 +327,9 @@ fun PoncaApp() {
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/riwayat")
                     else navController.navigateBottomTab("riwayat?targetUserId=-1") 
                 },
-                onNavigateToCamera = { 
+                onNavigateToCamera = { isCheckOut ->
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
-                    else navController.navigate("camera?isCheckOut=false&targetUserId=-1") 
+                    else navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
                 },
                 onNavigateToProfil = { navController.navigateBottomTab("profil") },
                 onNavigateToAdmin = { navController.navigateBottomTab("admin_report") }

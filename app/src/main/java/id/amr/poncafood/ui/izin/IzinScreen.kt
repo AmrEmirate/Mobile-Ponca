@@ -45,7 +45,7 @@ fun IzinScreen(
     targetUserName: String? = null,
     onNavigateToDashboard: () -> Unit = {},
     onNavigateToRiwayat: () -> Unit = {},
-    onNavigateToCamera: () -> Unit = {},
+    onNavigateToCamera: (Boolean) -> Unit = {},
     onNavigateToProfil: () -> Unit = {},
     onNavigateToAdmin: () -> Unit = {},
     dashboardViewModel: DashboardViewModel = viewModel(),
@@ -84,7 +84,11 @@ fun IzinScreen(
                     when (route) {
                         "dashboard" -> onNavigateToDashboard()
                         "riwayat" -> onNavigateToRiwayat()
-                        "camera" -> onNavigateToCamera()
+                        "camera" -> {
+                            dashboardViewModel.handleCameraNavigation(context) { isCheckOut ->
+                                onNavigateToCamera(isCheckOut)
+                            }
+                        }
                         "profil" -> onNavigateToProfil()
                         "admin_report" -> onNavigateToAdmin()
                     }

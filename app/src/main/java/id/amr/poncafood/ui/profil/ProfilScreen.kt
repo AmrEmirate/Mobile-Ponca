@@ -30,7 +30,7 @@ import id.amr.poncafood.ui.dashboard.DashboardViewModel
 fun ProfilScreen(
     onNavigateToDashboard: () -> Unit = {},
     onNavigateToRiwayat: () -> Unit = {},
-    onNavigateToCamera: () -> Unit = {},
+    onNavigateToCamera: (Boolean) -> Unit = {},
     onNavigateToLocation: () -> Unit = {},
     onNavigateToAdmin: () -> Unit = {},
     onNavigateToSetPin: () -> Unit = {},
@@ -65,7 +65,11 @@ fun ProfilScreen(
                     when (route) {
                         "dashboard" -> onNavigateToDashboard()
                         "riwayat" -> onNavigateToRiwayat()
-                        "camera" -> onNavigateToCamera()
+                        "camera" -> {
+                            viewModel.handleCameraNavigation(context) { isCheckOut ->
+                                onNavigateToCamera(isCheckOut)
+                            }
+                        }
                         "izin" -> onNavigateToLocation()
                         "admin_report" -> onNavigateToAdmin()
                     }

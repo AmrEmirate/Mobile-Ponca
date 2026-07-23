@@ -186,6 +186,30 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     fun resetAttendanceState() {
         _attendanceState.value = AttendanceState.Idle
     }
+
+    fun handleCameraNavigation(context: android.content.Context, onNavigate: (Boolean) -> Unit) {
+        val todayStr = java.time.Instant.ofEpochMilli(System.currentTimeMillis() + _serverTimeOffset.value)
+            .atZone(java.time.ZoneId.of("Asia/Jakarta"))
+            .toLocalDateTime()
+            .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+        val todayHistory = _historyState.value.firstOrNull { it.tanggal.startsWith(todayStr) }
+        
+        val hasCheckedIn = todayHistory?.waktuMasuk != null
+        val hasCheckedOut = todayHistory?.waktuKeluar != null
+        
+        val currentHour = java.time.Instant.ofEpochMilli(System.currentTimeMillis() + _serverTimeOffset.value)
+            .atZone(java.time.ZoneId.of("Asia/Jakarta"))
+            .toLocalDateTime().hour
+            
+        if (hasCheckedIn && hasCheckedOut) {
+            android.widget.Toast.makeText(context, "Absensi hari ini sudah selesai.", android.widget.Toast.LENGTH_SHORT).show()
+        } else if (!hasCheckedIn && currentHour < 5) {
+            android.widget.Toast.makeText(context, "Absen masuk baru bisa dilakukan setelah jam 05:00.", android.widget.Toast.LENGTH_SHORT).show()
+        } else {
+            val isCheckOut = hasCheckedIn && !hasCheckedOut
+            onNavigate(isCheckOut)
+        }
+    }
 }
 
 sealed class AttendanceState {

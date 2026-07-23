@@ -39,7 +39,7 @@ fun RiwayatScreen(
     targetUserName: String? = null,
     onNavigateToDashboard: () -> Unit = {},
     onNavigateToProfil: () -> Unit = {},
-    onNavigateToCamera: () -> Unit = {},
+    onNavigateToCamera: (Boolean) -> Unit = {},
     onNavigateToLocation: () -> Unit = {},
     onNavigateToAdmin: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel()
@@ -74,7 +74,11 @@ fun RiwayatScreen(
                     when (route) {
                         "dashboard" -> onNavigateToDashboard()
                         "profil" -> onNavigateToProfil()
-                        "camera" -> onNavigateToCamera()
+                        "camera" -> {
+                            viewModel.handleCameraNavigation(context) { isCheckOut ->
+                                onNavigateToCamera(isCheckOut)
+                            }
+                        }
                         "izin" -> onNavigateToLocation()
                         "admin_report" -> onNavigateToAdmin()
                     }

@@ -102,7 +102,11 @@ fun AdminReportScreen(
                         "riwayat" -> onNavigateToRiwayat()
                         "profil" -> onNavigateToProfil()
                         "izin" -> onNavigateToLocation()
-                        "camera" -> onNavigateToCamera(false)
+                        "camera" -> {
+                            dashboardViewModel.handleCameraNavigation(context) { isCheckOut ->
+                                onNavigateToCamera(isCheckOut)
+                            }
+                        }
                     }
                 }
             )

@@ -155,14 +155,7 @@ fun DashboardScreen(
                         "riwayat" -> onNavigateToRiwayat()
                         "profil" -> onNavigateToProfil()
                         "camera" -> {
-                            val hasCheckedIn = todayHistory?.waktuMasuk != null
-                            val hasCheckedOut = todayHistory?.waktuKeluar != null
-                            if (hasCheckedIn && hasCheckedOut) {
-                                android.widget.Toast.makeText(context, "Absensi hari ini sudah selesai.", android.widget.Toast.LENGTH_SHORT).show()
-                            } else if (!hasCheckedIn && currentTime.hour < 5) {
-                                android.widget.Toast.makeText(context, "Absen masuk baru bisa dilakukan setelah jam 05:00.", android.widget.Toast.LENGTH_SHORT).show()
-                            } else {
-                                val isCheckOut = hasCheckedIn && !hasCheckedOut
+                            viewModel.handleCameraNavigation(context) { isCheckOut ->
                                 onNavigateToCamera(isCheckOut)
                             }
                         }
