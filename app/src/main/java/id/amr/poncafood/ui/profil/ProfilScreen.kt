@@ -65,11 +65,7 @@ fun ProfilScreen(
                     when (route) {
                         "dashboard" -> onNavigateToDashboard()
                         "riwayat" -> onNavigateToRiwayat()
-                        "camera" -> {
-                            viewModel.handleCameraNavigation(context) { isCheckOut ->
-                                onNavigateToCamera(isCheckOut)
-                            }
-                        }
+                        "camera" -> onNavigateToCamera(false)
                         "izin" -> onNavigateToLocation()
                         "admin_report" -> onNavigateToAdmin()
                     }
@@ -241,67 +237,6 @@ fun ProfilScreen(
                                         text = "Perbarui PIN 6 digit Anda",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = md_theme_light_onSurfaceVariant
-                                    )
-                                }
-                            }
-                            Text("›", fontSize = 24.sp, color = md_theme_light_onSurfaceVariant)
-                        }
-
-                        HorizontalDivider(color = md_theme_light_outlineVariant)
-
-                        // Verifikasi Wajah Ulang
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { 
-                                    val status = profile?.faceReverificationStatus ?: "NONE"
-                                    if (status == "APPROVED") {
-                                        val token = securityManager.getToken() ?: ""
-                                        val role = securityManager.getRole()
-                                        val authData = "$token|$role"
-                                        onNavigateToFaceRegistration(authData)
-                                    } else if (status == "PENDING") {
-                                        android.widget.Toast.makeText(context, "Permintaan sedang menunggu persetujuan admin.", android.widget.Toast.LENGTH_SHORT).show()
-                                    } else {
-                                        val token = securityManager.getToken() ?: ""
-                                        viewModel.requestFaceReverification(token) { success, msg ->
-                                            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                                }
-                                .padding(12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                        .background(surface_container_high),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text("😊", fontSize = 16.sp)
-                                }
-                                Column {
-                                    Text(
-                                        text = "Verifikasi Wajah Ulang",
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                    val status = profile?.faceReverificationStatus ?: "NONE"
-                                    val descText = when(status) {
-                                        "PENDING" -> "Menunggu Persetujuan Admin"
-                                        "APPROVED" -> "Disetujui. Ketuk untuk Verifikasi"
-                                        else -> "Ajukan permintaan verifikasi wajah"
-                                    }
-                                    Text(
-                                        text = descText,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = if (status == "APPROVED") success_color else md_theme_light_onSurfaceVariant
                                     )
                                 }
                             }

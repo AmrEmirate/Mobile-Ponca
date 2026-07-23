@@ -74,11 +74,7 @@ fun RiwayatScreen(
                     when (route) {
                         "dashboard" -> onNavigateToDashboard()
                         "profil" -> onNavigateToProfil()
-                        "camera" -> {
-                            viewModel.handleCameraNavigation(context) { isCheckOut ->
-                                onNavigateToCamera(isCheckOut)
-                            }
-                        }
+                        "camera" -> onNavigateToCamera(false)
                         "izin" -> onNavigateToLocation()
                         "admin_report" -> onNavigateToAdmin()
                     }

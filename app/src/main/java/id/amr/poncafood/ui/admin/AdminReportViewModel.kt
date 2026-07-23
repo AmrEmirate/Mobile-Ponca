@@ -23,9 +23,6 @@ class AdminReportViewModel(
     private val _reportList = MutableStateFlow<List<ReportItemDto>>(emptyList())
     val reportList: StateFlow<List<ReportItemDto>> = _reportList.asStateFlow()
 
-    private val _analytics = MutableStateFlow<AnalyticsDto?>(null)
-    val analytics: StateFlow<AnalyticsDto?> = _analytics.asStateFlow()
-
     private val _salaryReportList = MutableStateFlow<List<SalaryReportItemDto>>(emptyList())
     val salaryReportList: StateFlow<List<SalaryReportItemDto>> = _salaryReportList.asStateFlow()
 
@@ -49,11 +46,6 @@ class AdminReportViewModel(
                     _reportList.value = response.body()?.data ?: emptyList()
                 } else {
                     _error.value = "Failed to fetch report"
-                }
-                
-                val analyticsResponse = api.getAnalytics("Bearer $token")
-                if (analyticsResponse.isSuccessful) {
-                    _analytics.value = analyticsResponse.body()?.data
                 }
             } catch (e: Exception) {
                 _error.value = e.message

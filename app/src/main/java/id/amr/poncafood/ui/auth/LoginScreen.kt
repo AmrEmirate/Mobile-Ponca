@@ -91,10 +91,13 @@ fun LoginScreen(
             .fillMaxSize()
             .background(bg_base)
     ) {
+        // Top App Bar
         id.amr.poncafood.ui.components.PoncaTopBar(
-            showNotification = false,
-            showProfile = false
+            showNotification = true,
+            showProfile = true
         )
+
+        // Divider line
         HorizontalDivider(color = md_theme_light_outlineVariant, thickness = 1.dp)
 
         // Content
@@ -263,14 +266,11 @@ fun LoginScreen(
             ) {
                 // TextButton for login again with email
                 TextButton(
-                    onClick = { 
-                        securityManager.clearAll()
-                        onNavigateToInitialLogin() 
-                    },
+                    onClick = { onNavigateToInitialLogin() },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Lupa PIN? Login ulang dengan Email",
+                        text = "Login kembali pakai email dan password",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium

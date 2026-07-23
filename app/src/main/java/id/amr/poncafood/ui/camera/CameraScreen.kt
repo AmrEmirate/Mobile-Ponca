@@ -65,7 +65,6 @@ fun CameraScreen(
     isCheckOut: Boolean = false,
     targetUserId: Int? = null,
     onPhotoTaken: () -> Unit = {},
-    onNavigateBack: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -149,24 +148,19 @@ fun CameraScreen(
     
     val profile by viewModel.profileState.collectAsState()
     
-    LaunchedEffect(Unit) {
-        val token = securityManager.getToken()
-        if (!token.isNullOrEmpty()) {
-            if (profile == null) {
+    LaunchedEffect(profile) {
+        if (profile == null) {
+            val token = securityManager.getToken()
+            if (!token.isNullOrEmpty()) {
                 viewModel.loadProfile(token)
             }
-            viewModel.loadHistory(token)
         }
     }
 
-    val serverTimeOffset by viewModel.serverTimeOffset.collectAsState()
     var currentTime by remember { mutableStateOf(LocalTime.now()) }
-    LaunchedEffect(serverTimeOffset) {
+    LaunchedEffect(Unit) {
         while (true) {
-            val adjustedMillis = System.currentTimeMillis() + serverTimeOffset
-            currentTime = java.time.Instant.ofEpochMilli(adjustedMillis)
-                .atZone(java.time.ZoneId.of("Asia/Jakarta"))
-                .toLocalTime()
+            currentTime = LocalTime.now()
             delay(1000L) // Update setiap detik
         }
     }
@@ -198,20 +192,7 @@ fun CameraScreen(
     val todayString = remember { java.time.LocalDate.now().format(todayFormatter) }
     val todayHistory = history.find { it.tanggal == todayString }
     
-    val hasCheckedIn = todayHistory?.waktuMasuk != null
-    val hasCheckedOut = todayHistory?.waktuKeluar != null
-    
-    LaunchedEffect(hasCheckedIn, hasCheckedOut, currentTime.hour) {
-        if (hasCheckedIn && hasCheckedOut) {
-            android.widget.Toast.makeText(context, "Absensi hari ini sudah selesai.", android.widget.Toast.LENGTH_SHORT).show()
-            onNavigateBack()
-        } else if (!hasCheckedIn && currentTime.hour < 5) {
-            android.widget.Toast.makeText(context, "Absen masuk baru bisa dilakukan setelah jam 05:00.", android.widget.Toast.LENGTH_SHORT).show()
-            onNavigateBack()
-        }
-    }
-    
-    val actualIsCheckOut = isCheckOut || (hasCheckedIn && !hasCheckedOut)
+    val actualIsCheckOut = isCheckOut || (todayHistory?.waktuMasuk != null && todayHistory?.waktuKeluar == null)
 
     val statusText: String
     val statusColor: Color
@@ -241,7 +222,6 @@ fun CameraScreen(
 
     var isFaceDetected by remember { mutableStateOf(false) }
     var isLivenessVerified by remember { mutableStateOf(false) }
-    var isCapturing by remember { mutableStateOf(false) }
     
     val options = remember {
         FaceDetectorOptions.Builder()
@@ -262,43 +242,6 @@ fun CameraScreen(
     }
 
     val imageCapture = remember { ImageCapture.Builder().build() }
-
-    fun capturePhoto() {
-        val executor = ContextCompat.getMainExecutor(context)
-        imageCapture.takePicture(executor, object : ImageCapture.OnImageCapturedCallback() {
-            override fun onCaptureSuccess(image: ImageProxy) {
-                val base64Photo = imageProxyToBase64(image)
-                image.close()
-                coroutineScope.launch {
-                    try {
-                        val loc = locationTracker.getCurrentLocation()
-                        val lat = loc?.latitude ?: 0.0
-                        val lng = loc?.longitude ?: 0.0
-                        val token = securityManager.getToken() ?: ""
-                        if (actualIsCheckOut) {
-                            viewModel.checkOut(token, lat, lng, base64Photo, targetUserId)
-                        } else {
-                            viewModel.checkIn(token, lat, lng, base64Photo, targetUserId)
-                        }
-                    } catch (e: Exception) {
-                        android.widget.Toast.makeText(context, e.message ?: "Terjadi kesalahan", android.widget.Toast.LENGTH_LONG).show()
-                        isCapturing = false
-                    }
-                }
-            }
-            override fun onError(exception: ImageCaptureException) {
-                Log.e("CameraScreen", "Photo capture failed", exception)
-                isCapturing = false
-            }
-        })
-    }
-
-    LaunchedEffect(isLivenessVerified) {
-        if (isLivenessVerified && !isCapturing && attendanceState !is AttendanceState.Loading) {
-            isCapturing = true
-            capturePhoto()
-        }
-    }
 
     Box(
         modifier = Modifier
@@ -400,7 +343,7 @@ fun CameraScreen(
                 shape = RoundedCornerShape(24.dp)
             ) {
                 Text(
-                    text = if (isLivenessVerified) "Liveness terverifikasi. Memproses foto otomatis..." 
+                    text = if (isLivenessVerified) "Liveness terverifikasi. Silakan ambil foto." 
                            else if (isFaceDetected) "Berkediplah untuk verifikasi liveness!" 
                            else "Arahkan wajah Anda ke kamera",
                     style = MaterialTheme.typography.titleMedium,
@@ -550,12 +493,29 @@ fun CameraScreen(
                         // Take photo button
                         Button(
                             onClick = {
-                                if (!isCapturing) {
-                                    isCapturing = true
-                                    capturePhoto()
-                                }
+                                val executor = ContextCompat.getMainExecutor(context)
+                                imageCapture.takePicture(executor, object : ImageCapture.OnImageCapturedCallback() {
+                                    override fun onCaptureSuccess(image: ImageProxy) {
+                                        val base64Photo = imageProxyToBase64(image)
+                                        image.close()
+                                        coroutineScope.launch {
+                                            val loc = locationTracker.getCurrentLocation()
+                                            val lat = loc?.latitude ?: 0.0
+                                            val lng = loc?.longitude ?: 0.0
+                                            val token = securityManager.getToken() ?: ""
+                                            if (actualIsCheckOut) {
+                                                viewModel.checkOut(token, lat, lng, base64Photo, targetUserId)
+                                            } else {
+                                                viewModel.checkIn(token, lat, lng, base64Photo, targetUserId)
+                                            }
+                                        }
+                                    }
+                                    override fun onError(exception: ImageCaptureException) {
+                                        Log.e("CameraScreen", "Photo capture failed", exception)
+                                    }
+                                })
                             },
-                            enabled = attendanceState !is AttendanceState.Loading && isLivenessVerified && !isCapturing,
+                            enabled = attendanceState !is AttendanceState.Loading && isLivenessVerified,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp),

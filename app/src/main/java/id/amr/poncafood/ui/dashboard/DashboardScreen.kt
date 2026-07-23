@@ -52,14 +52,10 @@ fun DashboardScreen(
     val profile by viewModel.profileState.collectAsState()
     val history by viewModel.historyState.collectAsState()
     val geofence by viewModel.geofenceState.collectAsState()
-    val serverTimeOffset by viewModel.serverTimeOffset.collectAsState()
     var currentTime by remember { mutableStateOf(java.time.LocalDateTime.now()) }
-    LaunchedEffect(serverTimeOffset) {
+    LaunchedEffect(Unit) {
         while (true) {
-            val adjustedMillis = System.currentTimeMillis() + serverTimeOffset
-            currentTime = java.time.Instant.ofEpochMilli(adjustedMillis)
-                .atZone(java.time.ZoneId.of("Asia/Jakarta"))
-                .toLocalDateTime()
+            currentTime = java.time.LocalDateTime.now()
             kotlinx.coroutines.delay(1000)
         }
     }
@@ -72,7 +68,6 @@ fun DashboardScreen(
     val timeFormatter = remember { java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss") }
     
     LaunchedEffect(Unit) {
-        viewModel.loadServerTime()
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
             viewModel.loadProfile(token)
@@ -109,11 +104,7 @@ fun DashboardScreen(
     LaunchedEffect(hasLocationPermission) {
         if (hasLocationPermission) {
             while (true) {
-                try {
-                    currentLocation = locationTracker.getCurrentLocation()
-                } catch (e: Exception) {
-                    currentLocation = null
-                }
+                currentLocation = locationTracker.getCurrentLocation()
                 kotlinx.coroutines.delay(10000)
             }
         }
@@ -154,11 +145,7 @@ fun DashboardScreen(
                     when (route) {
                         "riwayat" -> onNavigateToRiwayat()
                         "profil" -> onNavigateToProfil()
-                        "camera" -> {
-                            viewModel.handleCameraNavigation(context) { isCheckOut ->
-                                onNavigateToCamera(isCheckOut)
-                            }
-                        }
+                        "camera" -> onNavigateToCamera(false)
                         "izin" -> onNavigateToLocation()
                         "admin_report" -> onNavigateToAdmin()
                     }
@@ -260,7 +247,7 @@ fun DashboardScreen(
                 } else {
                     val hasCheckedIn = todayHistory?.waktuMasuk != null
                     val hasCheckedOut = todayHistory?.waktuKeluar != null
-                    val isMasukTimeValid = currentTime.hour in 5..16 // 05:00 to 16:59
+                    val isMasukTimeValid = currentTime.hour in 7..16 // 07:00 to 16:59
                     
                     val canCheckIn = !hasCheckedIn && isMasukTimeValid
                     val canCheckOut = hasCheckedIn && !hasCheckedOut

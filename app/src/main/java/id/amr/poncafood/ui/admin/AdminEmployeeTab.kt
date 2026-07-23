@@ -312,22 +312,13 @@ fun EmployeeItem(
                                 .background(md_theme_light_primaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (employee.fotoProfil != null) {
-                                AsyncImage(
-                                    model = employee.fotoProfil,
-                                    contentDescription = "Foto Profil",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                Text(
-                                    text = initials,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = md_theme_light_onPrimaryContainer,
-                                    fontSize = 13.sp
-                                )
-                            }
+                            Text(
+                                text = initials,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = md_theme_light_onPrimaryContainer,
+                                fontSize = 13.sp
+                            )
                         }
                         Column {
                             Text(

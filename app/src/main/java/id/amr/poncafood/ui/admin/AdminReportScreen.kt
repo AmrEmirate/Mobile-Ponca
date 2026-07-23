@@ -29,8 +29,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import id.amr.poncafood.data.api.ApiClient
 import id.amr.poncafood.data.local.SecurityManager
-import coil.compose.AsyncImage
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material3.Tab
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
@@ -57,18 +55,6 @@ fun AdminReportScreen(
     val viewModel: AdminReportViewModel = viewModel(
         factory = AdminReportViewModel.Factory(securityManager, context)
     )
-    
-    val dashboardViewModel: id.amr.poncafood.ui.dashboard.DashboardViewModel = viewModel()
-    val profile by dashboardViewModel.profileState.collectAsState()
-
-    LaunchedEffect(Unit) {
-        val token = securityManager.getToken() ?: ""
-        if (token.isNotEmpty()) {
-            if (profile == null) {
-                dashboardViewModel.loadProfile(token)
-            }
-        }
-    }
 
     // Using AdminEmployeeViewModel for the employee tab
     val employeeViewModel: AdminEmployeeViewModel = viewModel(
@@ -80,17 +66,12 @@ fun AdminReportScreen(
     )
 
     var selectedTabIndex by remember { mutableStateOf(0) }
-    val tabIcons = listOf("📊", "👥", "📝", "💰", "📷")
-    val tabLabels = listOf("Rekap", "Karyawan", "Perizinan", "Gaji", "Verifikasi")
+    val tabIcons = listOf("📊", "👥", "📝", "💰")
+    val tabLabels = listOf("Rekap", "Karyawan", "Perizinan", "Gaji")
 
     Scaffold(
         topBar = {
-            id.amr.poncafood.ui.components.PoncaTopBar(
-                showNotification = true, 
-                showProfile = true,
-                onProfileClick = onNavigateToProfil,
-                profilePhotoUrl = profile?.fotoProfil
-            )
+            id.amr.poncafood.ui.components.PoncaTopBar(showNotification = true, showProfile = true)
         },
         bottomBar = {
             id.amr.poncafood.ui.components.PoncaBottomBar(
@@ -102,11 +83,7 @@ fun AdminReportScreen(
                         "riwayat" -> onNavigateToRiwayat()
                         "profil" -> onNavigateToProfil()
                         "izin" -> onNavigateToLocation()
-                        "camera" -> {
-                            dashboardViewModel.handleCameraNavigation(context) { isCheckOut ->
-                                onNavigateToCamera(isCheckOut)
-                            }
-                        }
+                        "camera" -> onNavigateToCamera(false)
                     }
                 }
             )
@@ -185,7 +162,6 @@ fun AdminReportScreen(
                 1 -> AdminEmployeeTab(employeeViewModel)
                 2 -> AdminIzinTab(securityManager.getToken() ?: "", izinViewModel)
                 3 -> AdminSalaryReportTab(reportViewModel)
-                4 -> AdminVerificationTab(employeeViewModel)
             }
         }
     }
@@ -224,10 +200,10 @@ fun AdminReportTab(
     ) {
         item {
             // Summary statistics
-            val analytics by viewModel.analytics.collectAsState()
-            val totalHadir = analytics?.totalHadir ?: 0
-            val totalTerlambat = analytics?.totalTerlambat ?: 0
-            val totalAlpa = analytics?.totalAlpa ?: 0
+            val totalHadir = reportList.count { it.status == "TEPAT_WAKTU" || it.status == "TERLAMBAT" }
+            val totalTerlambat = reportList.count { it.status == "TERLAMBAT" }
+            val totalAlpa = reportList.count { it.status == "ALPA" }
+            val totalRecords = if (reportList.isEmpty()) 1 else reportList.size
             
             // Stats row - 3 mini cards
             Row(
@@ -434,7 +410,7 @@ fun AdminReportTab(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column {
-                        LogItem(initials, log.user.fotoProfil, log.user.nama, tanggal, wMasuk, wKeluar, displayStatus, statusColor)
+                        LogItem(initials, log.user.nama, tanggal, wMasuk, wKeluar, displayStatus, statusColor)
                         if (index < filteredList.lastIndex) {
                             HorizontalDivider(
                                 color = md_theme_light_outlineVariant.copy(alpha = 0.3f),
@@ -538,7 +514,6 @@ private fun MiniStatCard(
 @Composable
 private fun LogItem(
     initials: String,
-    fotoProfil: String?,
     name: String,
     date: String,
     checkIn: String,
@@ -569,22 +544,13 @@ private fun LogItem(
                         .background(md_theme_light_primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (fotoProfil != null) {
-                        AsyncImage(
-                            model = fotoProfil,
-                            contentDescription = "Foto Profil",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        Text(
-                            text = initials,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = md_theme_light_onPrimaryContainer,
-                            fontSize = 12.sp
-                        )
-                    }
+                    Text(
+                        text = initials,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = md_theme_light_onPrimaryContainer,
+                        fontSize = 12.sp
+                    )
                 }
                 Column {
                     Text(
@@ -944,22 +910,13 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                                 .background(md_theme_light_primaryContainer),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            if (item.fotoProfil != null) {
-                                                AsyncImage(
-                                                    model = item.fotoProfil,
-                                                    contentDescription = "Foto Profil",
-                                                    contentScale = ContentScale.Crop,
-                                                    modifier = Modifier.fillMaxSize()
-                                                )
-                                            } else {
-                                                Text(
-                                                    initials,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = md_theme_light_onPrimaryContainer,
-                                                    fontSize = 12.sp
-                                                )
-                                            }
+                                            Text(
+                                                initials,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = md_theme_light_onPrimaryContainer,
+                                                fontSize = 12.sp
+                                            )
                                         }
                                         Column {
                                             Text(item.nama, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
