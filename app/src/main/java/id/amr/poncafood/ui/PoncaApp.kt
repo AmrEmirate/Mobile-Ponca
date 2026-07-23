@@ -270,7 +270,8 @@ fun PoncaApp() {
                     navController.navigate("status_absensi") {
                         popUpTo("camera?isCheckOut={isCheckOut}&targetUserId={targetUserId}") { inclusive = true }
                     }
-                }
+                },
+                onNavigateBack = { navController.popBackStack() }
             )
         }
         composable("status_absensi") {

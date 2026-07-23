@@ -65,6 +65,7 @@ fun CameraScreen(
     isCheckOut: Boolean = false,
     targetUserId: Int? = null,
     onPhotoTaken: () -> Unit = {},
+    onNavigateBack: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -203,10 +204,10 @@ fun CameraScreen(
     LaunchedEffect(hasCheckedIn, hasCheckedOut, currentTime.hour) {
         if (hasCheckedIn && hasCheckedOut) {
             android.widget.Toast.makeText(context, "Absensi hari ini sudah selesai.", android.widget.Toast.LENGTH_SHORT).show()
-            onPhotoTaken()
+            onNavigateBack()
         } else if (!hasCheckedIn && currentTime.hour < 5) {
             android.widget.Toast.makeText(context, "Absen masuk baru bisa dilakukan setelah jam 05:00.", android.widget.Toast.LENGTH_SHORT).show()
-            onPhotoTaken()
+            onNavigateBack()
         }
     }
     
