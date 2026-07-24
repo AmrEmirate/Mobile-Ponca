@@ -17,6 +17,7 @@ import id.amr.poncafood.data.api.GeofenceDto
 
 class DashboardViewModel(application: Application) : AndroidViewModel(application) {
     private val api = ApiClient.getClient(application)
+    private val securityManager = id.amr.poncafood.data.local.SecurityManager(application)
     private val _attendanceState = MutableStateFlow<AttendanceState>(AttendanceState.Idle)
     val attendanceState: StateFlow<AttendanceState> = _attendanceState
 
@@ -70,7 +71,20 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             try {
                 val response = api.getHistory("Bearer $token", targetUserId)
                 if (response.isSuccessful) {
-                    _historyState.value = response.body() ?: emptyList()
+                    val historyList = response.body() ?: emptyList()
+                    _historyState.value = historyList
+                    
+                    if (targetUserId == null) {
+                        val now = java.time.LocalDateTime.now()
+                        val shiftDate = if (now.hour < 5) now.minusDays(1) else now
+                        val dateFormatterStr = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")
+                        val todayStr = shiftDate.format(dateFormatterStr)
+                        
+                        val todayHistory = historyList.firstOrNull { it.tanggal.startsWith(todayStr) }
+                        if (todayHistory?.waktuMasuk != null && todayHistory?.waktuKeluar != null) {
+                            securityManager.setLastCompletedAttendanceDate(todayStr)
+                        }
+                    }
                 }
             } catch (e: Exception) {
                 // Handle error

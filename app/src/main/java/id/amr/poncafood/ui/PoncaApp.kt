@@ -191,8 +191,18 @@ fun PoncaApp() {
                 },
                 onNavigateToProfil = { navController.navigateBottomTab("profil") },
                 onNavigateToCamera = { isCheckOut -> 
-                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
-                    else navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
+                    if (securityManager.getRole() == "SCANNER") {
+                        navController.navigate("employee_selection/camera")
+                    } else {
+                        val now = java.time.LocalDateTime.now()
+                        val shiftDate = if (now.hour < 5) now.minusDays(1) else now
+                        val todayStr = shiftDate.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                        if (securityManager.getLastCompletedAttendanceDate() == todayStr) {
+                            android.widget.Toast.makeText(context, "Anda sudah absen masuk dan keluar hari ini.", android.widget.Toast.LENGTH_LONG).show()
+                        } else {
+                            navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
+                        }
+                    }
                 },
                 onNavigateToLocation = { 
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/izin")
@@ -217,8 +227,18 @@ fun PoncaApp() {
                 onNavigateToDashboard = { navController.navigateBottomTab("dashboard") },
                 onNavigateToProfil = { navController.navigateBottomTab("profil") },
                 onNavigateToCamera = { isCheckOut ->
-                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
-                    else navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
+                    if (securityManager.getRole() == "SCANNER") {
+                        navController.navigate("employee_selection/camera")
+                    } else {
+                        val now = java.time.LocalDateTime.now()
+                        val shiftDate = if (now.hour < 5) now.minusDays(1) else now
+                        val todayStr = shiftDate.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                        if (securityManager.getLastCompletedAttendanceDate() == todayStr) {
+                            android.widget.Toast.makeText(context, "Anda sudah absen masuk dan keluar hari ini.", android.widget.Toast.LENGTH_LONG).show()
+                        } else {
+                            navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
+                        }
+                    }
                 },
                 onNavigateToLocation = { 
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/izin")
@@ -235,8 +255,18 @@ fun PoncaApp() {
                     else navController.navigateBottomTab("riwayat?targetUserId=-1") 
                 },
                 onNavigateToCamera = { isCheckOut ->
-                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
-                    else navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
+                    if (securityManager.getRole() == "SCANNER") {
+                        navController.navigate("employee_selection/camera")
+                    } else {
+                        val now = java.time.LocalDateTime.now()
+                        val shiftDate = if (now.hour < 5) now.minusDays(1) else now
+                        val todayStr = shiftDate.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                        if (securityManager.getLastCompletedAttendanceDate() == todayStr) {
+                            android.widget.Toast.makeText(context, "Anda sudah absen masuk dan keluar hari ini.", android.widget.Toast.LENGTH_LONG).show()
+                        } else {
+                            navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
+                        }
+                    }
                 },
                 onNavigateToLocation = { 
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/izin")
@@ -299,8 +329,18 @@ fun PoncaApp() {
                 },
                 onNavigateToProfil = { navController.navigateBottomTab("profil") },
                 onNavigateToCamera = { isCheckOut -> 
-                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
-                    else navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
+                    if (securityManager.getRole() == "SCANNER") {
+                        navController.navigate("employee_selection/camera")
+                    } else {
+                        val now = java.time.LocalDateTime.now()
+                        val shiftDate = if (now.hour < 5) now.minusDays(1) else now
+                        val todayStr = shiftDate.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                        if (securityManager.getLastCompletedAttendanceDate() == todayStr) {
+                            android.widget.Toast.makeText(context, "Anda sudah absen masuk dan keluar hari ini.", android.widget.Toast.LENGTH_LONG).show()
+                        } else {
+                            navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
+                        }
+                    }
                 },
                 onNavigateToLocation = { 
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/izin")
@@ -333,8 +373,18 @@ fun PoncaApp() {
                     else navController.navigateBottomTab("riwayat?targetUserId=-1") 
                 },
                 onNavigateToCamera = { isCheckOut ->
-                    if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/camera")
-                    else navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
+                    if (securityManager.getRole() == "SCANNER") {
+                        navController.navigate("employee_selection/camera")
+                    } else {
+                        val now = java.time.LocalDateTime.now()
+                        val shiftDate = if (now.hour < 5) now.minusDays(1) else now
+                        val todayStr = shiftDate.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                        if (securityManager.getLastCompletedAttendanceDate() == todayStr) {
+                            android.widget.Toast.makeText(context, "Anda sudah absen masuk dan keluar hari ini.", android.widget.Toast.LENGTH_LONG).show()
+                        } else {
+                            navController.navigate("camera?isCheckOut=$isCheckOut&targetUserId=-1") 
+                        }
+                    }
                 },
                 onNavigateToProfil = { navController.navigateBottomTab("profil") },
                 onNavigateToAdmin = { navController.navigateBottomTab("admin_report") }

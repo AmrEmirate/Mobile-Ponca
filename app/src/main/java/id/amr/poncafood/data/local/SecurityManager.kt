@@ -52,6 +52,18 @@ class SecurityManager(context: Context) {
         return getPin() != null
     }
 
+    fun clearToken() {
+        sharedPreferences.edit().remove(KEY_TOKEN).remove(KEY_ROLE).remove(KEY_PIN).remove(KEY_LAST_COMPLETED_DATE).apply()
+    }
+
+    fun setLastCompletedAttendanceDate(dateStr: String) {
+        sharedPreferences.edit().putString(KEY_LAST_COMPLETED_DATE, dateStr).apply()
+    }
+
+    fun getLastCompletedAttendanceDate(): String? {
+        return sharedPreferences.getString(KEY_LAST_COMPLETED_DATE, null)
+    }
+
     fun clearAll() {
         sharedPreferences.edit().clear().apply()
     }
@@ -71,5 +83,6 @@ class SecurityManager(context: Context) {
         private const val KEY_PIN = "user_pin"
         private const val KEY_ROLE = "user_role"
         private const val KEY_DEVICE_ID = "device_id"
+        private const val KEY_LAST_COMPLETED_DATE = "key_last_completed_date"
     }
 }
