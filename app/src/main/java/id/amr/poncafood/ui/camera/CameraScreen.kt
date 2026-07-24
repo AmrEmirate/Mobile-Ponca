@@ -246,6 +246,51 @@ fun CameraScreen(
 
     var isFaceDetected by remember { mutableStateOf(false) }
     var isLivenessVerified by remember { mutableStateOf(false) }
+    var isProcessing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isLivenessVerified) {
+        if (isLivenessVerified && !isProcessing && attendanceState !is AttendanceState.Loading) {
+            isProcessing = true
+            val executor = ContextCompat.getMainExecutor(context)
+            imageCapture.takePicture(executor, object : ImageCapture.OnImageCapturedCallback() {
+                override fun onCaptureSuccess(image: ImageProxy) {
+                    val base64Photo = imageProxyToBase64(image)
+                    image.close()
+                    coroutineScope.launch {
+                        try {
+                            val loc = locationTracker.getCurrentLocation()
+                            val lat = loc?.latitude ?: 0.0
+                            val lng = loc?.longitude ?: 0.0
+                            val token = securityManager.getToken() ?: ""
+                            if (actualIsCheckOut) {
+                                viewModel.checkOut(token, lat, lng, base64Photo, targetUserId)
+                            } else {
+                                viewModel.checkIn(token, lat, lng, base64Photo, targetUserId)
+                            }
+                        } catch (e: SecurityException) {
+                            if (e.message == "MOCK_LOCATION") {
+                                android.widget.Toast.makeText(context, "Terdeteksi Fake GPS! Mohon matikan aplikasi Fake GPS Anda.", android.widget.Toast.LENGTH_LONG).show()
+                                isProcessing = false
+                                isLivenessVerified = false
+                            }
+                        }
+                    }
+                }
+                override fun onError(exception: ImageCaptureException) {
+                    android.util.Log.e("CameraScreen", "Photo capture failed", exception)
+                    isProcessing = false
+                    isLivenessVerified = false
+                }
+            })
+        }
+    }
+
+    LaunchedEffect(attendanceState) {
+        if (attendanceState is AttendanceState.Error) {
+            isProcessing = false
+            isLivenessVerified = false
+        }
+    }
     
     val options = remember {
         FaceDetectorOptions.Builder()
@@ -367,11 +412,12 @@ fun CameraScreen(
                 shape = RoundedCornerShape(24.dp)
             ) {
                 Text(
-                    text = if (isLivenessVerified) "Liveness terverifikasi. Silakan ambil foto." 
+                    text = if (isProcessing || attendanceState is AttendanceState.Loading) "Memproses absensi..." 
+                           else if (isLivenessVerified) "Liveness terverifikasi. Memproses..." 
                            else if (isFaceDetected) "Berkediplah untuk verifikasi liveness!" 
                            else "Arahkan wajah Anda ke kamera",
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (isLivenessVerified) success_color else Color.White,
+                    color = if (isLivenessVerified || isProcessing) success_color else Color.White,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
                 )
@@ -514,60 +560,17 @@ fun CameraScreen(
                             }
                         }
 
-                        // Take photo button
-                        Button(
-                            onClick = {
-                                val executor = ContextCompat.getMainExecutor(context)
-                                imageCapture.takePicture(executor, object : ImageCapture.OnImageCapturedCallback() {
-                                    override fun onCaptureSuccess(image: ImageProxy) {
-                                        val base64Photo = imageProxyToBase64(image)
-                                        image.close()
-                                        coroutineScope.launch {
-                                            try {
-                                                val loc = locationTracker.getCurrentLocation()
-                                                val lat = loc?.latitude ?: 0.0
-                                                val lng = loc?.longitude ?: 0.0
-                                                val token = securityManager.getToken() ?: ""
-                                                if (actualIsCheckOut) {
-                                                    viewModel.checkOut(token, lat, lng, base64Photo, targetUserId)
-                                                } else {
-                                                    viewModel.checkIn(token, lat, lng, base64Photo, targetUserId)
-                                                }
-                                            } catch (e: SecurityException) {
-                                                if (e.message == "MOCK_LOCATION") {
-                                                    Toast.makeText(context, "Terdeteksi Fake GPS! Mohon matikan aplikasi Fake GPS Anda.", Toast.LENGTH_LONG).show()
-                                                }
-                                            }
-                                        }
-                                    }
-                                    override fun onError(exception: ImageCaptureException) {
-                                        Log.e("CameraScreen", "Photo capture failed", exception)
-                                    }
-                                })
-                            },
-                            enabled = attendanceState !is AttendanceState.Loading && isLivenessVerified,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = md_theme_light_primaryContainer,
-                                contentColor = md_theme_light_onPrimaryContainer
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                        ) {
-                            if (attendanceState is AttendanceState.Loading) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(24.dp),
-                                    color = md_theme_light_onPrimaryContainer
-                                )
-                            } else {
-                                Text("📷", fontSize = 18.sp)
-                                Spacer(modifier = Modifier.width(8.dp))
+                        // Auto Capture state instead of Button
+                        if (isProcessing || attendanceState is AttendanceState.Loading) {
+                            Box(modifier = Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(modifier = Modifier.size(24.dp), color = md_theme_light_primary)
+                            }
+                        } else {
+                            Box(modifier = Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) {
                                 Text(
-                                    text = "Ambil Foto",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = md_theme_light_onPrimaryContainer
+                                    text = "Menunggu verifikasi wajah...",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = md_theme_light_onSurfaceVariant
                                 )
                             }
                         }
