@@ -47,6 +47,8 @@ fun AdminGeofencingScreen(
     )
     val locationTracker = remember { id.amr.poncafood.data.local.LocationTracker(context) }
     val coroutineScope = rememberCoroutineScope()
+    val dashboardViewModel: id.amr.poncafood.ui.dashboard.DashboardViewModel = viewModel()
+    val profile by dashboardViewModel.profileState.collectAsState()
 
     val geofence by viewModel.geofence.collectAsState()
     val error by viewModel.error.collectAsState()
@@ -57,6 +59,10 @@ fun AdminGeofencingScreen(
 
     LaunchedEffect(Unit) {
         viewModel.fetchGeofence()
+        val token = securityManager.getToken() ?: ""
+        if (token.isNotEmpty()) {
+            dashboardViewModel.loadProfile(token)
+        }
     }
 
     LaunchedEffect(error) {
@@ -67,7 +73,11 @@ fun AdminGeofencingScreen(
 
     Scaffold(
         topBar = {
-            PoncaTopBar(showNotification = true, showProfile = true)
+            PoncaTopBar(
+                showNotification = true,
+                showProfile = true,
+                profilePhotoUrl = profile?.fotoProfil
+            )
         }
     ) { paddingValues ->
         Column(

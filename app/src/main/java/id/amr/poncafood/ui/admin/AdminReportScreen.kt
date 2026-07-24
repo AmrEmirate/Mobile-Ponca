@@ -61,6 +61,15 @@ fun AdminReportScreen(
         factory = AdminReportViewModel.Factory(securityManager, context)
     )
     val verifWajahViewModel: AdminVerifWajahViewModel = viewModel()
+    val dashboardViewModel: id.amr.poncafood.ui.dashboard.DashboardViewModel = viewModel()
+    val profile by dashboardViewModel.profileState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        val token = securityManager.getToken() ?: ""
+        if (token.isNotEmpty()) {
+            dashboardViewModel.loadProfile(token)
+        }
+    }
 
     var selectedTabIndex by remember { mutableStateOf(0) }
     val tabIcons = listOf("📊", "👥", "📝", "💰", "📷")
@@ -68,7 +77,12 @@ fun AdminReportScreen(
 
     Scaffold(
         topBar = {
-            id.amr.poncafood.ui.components.PoncaTopBar(showNotification = true, showProfile = true)
+            id.amr.poncafood.ui.components.PoncaTopBar(
+                showNotification = true,
+                showProfile = true,
+                profilePhotoUrl = profile?.fotoProfil,
+                onProfileClick = onNavigateToProfil
+            )
         },
         bottomBar = {
             id.amr.poncafood.ui.components.PoncaBottomBar(
