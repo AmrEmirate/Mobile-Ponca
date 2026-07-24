@@ -26,6 +26,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalContext
 import id.amr.poncafood.data.local.SecurityManager
 import id.amr.poncafood.ui.dashboard.DashboardViewModel
@@ -49,11 +51,15 @@ fun RiwayatScreen(
     val history by viewModel.historyState.collectAsState()
     val profile by viewModel.profileState.collectAsState()
 
-    LaunchedEffect(targetUserId) {
+    var selectedMonth by remember { mutableStateOf(java.time.LocalDate.now().monthValue) }
+    var selectedYear by remember { mutableStateOf(java.time.LocalDate.now().year) }
+    var showMonthPicker by remember { mutableStateOf(false) }
+
+    LaunchedEffect(targetUserId, selectedMonth, selectedYear) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
             viewModel.loadProfile(token)
-            viewModel.loadHistory(token, targetUserId)
+            viewModel.loadHistory(token, targetUserId, selectedMonth, selectedYear)
         }
     }
     Scaffold(
@@ -104,27 +110,47 @@ fun RiwayatScreen(
                         modifier = Modifier.weight(1f)
                     )
                     // Month filter button
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = surface_container_lowest,
-                        shadowElevation = 1.dp,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                    Box {
+                        Surface(
+                            onClick = { showMonthPicker = true },
+                            shape = RoundedCornerShape(20.dp),
+                            color = surface_container_lowest,
+                            shadowElevation = 1.dp,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant)
                         ) {
-                            Text("📅", fontSize = 14.sp)
-                            Text(
-                                text = java.time.LocalDate.now().format(
-                                    java.time.format.DateTimeFormatter.ofPattern("MMM yyyy", java.util.Locale.forLanguageTag("id-ID"))
-                                ),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp
-                            )
-                            Text("▼", fontSize = 10.sp)
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("📅", fontSize = 14.sp)
+                                val monthStr = java.time.Month.of(selectedMonth).getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.forLanguageTag("id-ID"))
+                                Text(
+                                    text = "$monthStr $selectedYear",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 11.sp
+                                )
+                                Text("▼", fontSize = 10.sp)
+                            }
+                        }
+
+                        DropdownMenu(
+                            expanded = showMonthPicker,
+                            onDismissRequest = { showMonthPicker = false }
+                        ) {
+                            val currentYear = java.time.LocalDate.now().year
+                            for (month in 1..12) {
+                                val monthName = java.time.Month.of(month).getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.forLanguageTag("id-ID"))
+                                DropdownMenuItem(
+                                    text = { Text("$monthName $currentYear") },
+                                    onClick = {
+                                        selectedMonth = month
+                                        selectedYear = currentYear
+                                        showMonthPicker = false
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -134,23 +160,31 @@ fun RiwayatScreen(
                 // Summary Bento Cards
                 val tepatWaktuCount = history.count { it.status == "TEPAT_WAKTU" }
                 val terlambatCount = history.count { it.status == "TERLAMBAT" }
+                val alphaCount = history.count { it.status == "ALPA" }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     SummaryBentoCard(
                         label = "Tepat Waktu",
                         value = "$tepatWaktuCount",
-                        unit = "hari",
+                        unit = "hr",
                         borderColor = success_color,
                         modifier = Modifier.weight(1f)
                     )
                     SummaryBentoCard(
                         label = "Terlambat",
                         value = "$terlambatCount",
-                        unit = "hari",
+                        unit = "hr",
                         borderColor = md_theme_light_error,
+                        modifier = Modifier.weight(1f)
+                    )
+                    SummaryBentoCard(
+                        label = "Alpha",
+                        value = "$alphaCount",
+                        unit = "hr",
+                        borderColor = md_theme_light_errorContainer,
                         modifier = Modifier.weight(1f)
                     )
                 }

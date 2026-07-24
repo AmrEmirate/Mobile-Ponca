@@ -189,7 +189,9 @@ interface PoncaApiService {
     @GET("api/attendance/history")
     suspend fun getHistory(
         @Header("Authorization") token: String,
-        @retrofit2.http.Query("userId") userId: Int? = null
+        @retrofit2.http.Query("userId") userId: Int? = null,
+        @retrofit2.http.Query("month") month: Int? = null,
+        @retrofit2.http.Query("year") year: Int? = null
     ): Response<List<HistoryItemResponse>>
 
     @GET("api/attendance/geofence")

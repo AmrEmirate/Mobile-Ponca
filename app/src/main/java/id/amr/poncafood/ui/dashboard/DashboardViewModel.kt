@@ -66,10 +66,10 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun loadHistory(token: String, targetUserId: Int? = null) {
+    fun loadHistory(token: String, targetUserId: Int? = null, month: Int? = null, year: Int? = null) {
         viewModelScope.launch {
             try {
-                val response = api.getHistory("Bearer $token", targetUserId)
+                val response = api.getHistory("Bearer $token", targetUserId, month, year)
                 if (response.isSuccessful) {
                     val historyList = response.body() ?: emptyList()
                     _historyState.value = historyList
