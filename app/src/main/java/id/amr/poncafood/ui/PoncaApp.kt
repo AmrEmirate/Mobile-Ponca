@@ -90,6 +90,7 @@ fun PoncaApp() {
                         popUpTo("face_registration/{authData}") { inclusive = true }
                     }
                 },
+                onCancel = { navController.popBackStack() },
                 viewModel = viewModel,
                 token = token
             )
@@ -175,6 +176,7 @@ fun PoncaApp() {
                         popUpTo("face_registration_target?targetUserId={targetUserId}&targetUserName={targetUserName}") { inclusive = true }
                     }
                 },
+                onCancel = { navController.popBackStack() },
                 viewModel = viewModel,
                 token = token,
                 targetUserId = targetUserId

@@ -28,6 +28,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.mlkit.vision.common.InputImage
@@ -41,6 +43,7 @@ import java.util.concurrent.Executors
 @Composable
 fun FaceRegistrationScreen(
     onRegistrationSuccess: () -> Unit,
+    onCancel: () -> Unit = {},
     viewModel: AuthViewModel,
     token: String,
     targetUserId: Int? = null
@@ -219,8 +222,23 @@ fun FaceRegistrationScreen(
             }
         }
 
+        // Tombol Kembali
+        androidx.compose.material3.IconButton(
+            onClick = onCancel,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(top = 40.dp, start = 16.dp)
+                .background(Color.Black.copy(alpha = 0.5f), androidx.compose.foundation.shape.CircleShape)
+        ) {
+            androidx.compose.material3.Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Kembali",
+                tint = Color.White
+            )
+        }
+
         Column(
-            modifier = Modifier.fillMaxSize().padding(top = 80.dp),
+            modifier = Modifier.fillMaxSize().padding(top = 100.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
