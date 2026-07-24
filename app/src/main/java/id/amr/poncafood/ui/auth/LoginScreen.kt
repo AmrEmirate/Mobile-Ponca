@@ -93,8 +93,8 @@ fun LoginScreen(
     ) {
         // Top App Bar
         id.amr.poncafood.ui.components.PoncaTopBar(
-            showNotification = true,
-            showProfile = true
+            showNotification = false,
+            showProfile = false
         )
 
         // Divider line
