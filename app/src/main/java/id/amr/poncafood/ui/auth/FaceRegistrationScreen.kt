@@ -148,7 +148,34 @@ fun FaceRegistrationScreen(
             .fillMaxSize()
             .background(md_theme_light_inverseSurface)
     ) {
-        if (hasCameraPermission) {
+        if (isCapturing || currentState is LoginState.Loading) {
+            // Processing Screen
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(64.dp),
+                    color = md_theme_light_primary,
+                    strokeWidth = 6.dp
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    text = "Sedang Memproses Wajah Anda...",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Tunggu sebentar ya, Anda tidak perlu menatap layar lagi.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.8f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 32.dp)
+                )
+            }
+        } else if (hasCameraPermission) {
             AndroidView(
                 factory = { ctx ->
                     val previewView = PreviewView(ctx)
@@ -223,7 +250,8 @@ fun FaceRegistrationScreen(
             }
         }
 
-        // Tombol Kembali
+        if (!isCapturing && currentState !is LoginState.Loading) {
+            // Tombol Kembali
         androidx.compose.material3.IconButton(
             onClick = onCancel,
             modifier = Modifier
@@ -309,6 +337,7 @@ fun FaceRegistrationScreen(
                     }
                 }
             }
+        }
         }
     }
 }
