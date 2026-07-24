@@ -25,7 +25,7 @@ class JwtAuth
         $token = substr($authHeader, 7);
 
         try {
-            $secret = env('JWT_SECRET', 'YOUR_SUPER_SECRET_JWT_KEY');
+            $secret = config('services.jwt.secret');
             $decoded = JWT::decode($token, new Key($secret, 'HS256'));
 
             // Attach decoded user info to request

@@ -34,7 +34,7 @@ class AuthController extends Controller
             return response()->json(['error' => 'Kredensial tidak valid'], 401);
         }
 
-        $secret = env('JWT_SECRET', 'YOUR_SUPER_SECRET_JWT_KEY');
+        $secret = config('services.jwt.secret');
         $payload = [
             'id' => $user->id,
             'nik' => $user->nik,

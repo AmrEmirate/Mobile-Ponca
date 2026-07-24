@@ -41,4 +41,12 @@ return [
         'api_url' => env('FACEPP_API_URL', 'https://api-us.faceplusplus.com'),
     ],
 
+    'jwt' => [
+        'secret' => env('JWT_SECRET', 'YOUR_SUPER_SECRET_JWT_KEY'),
+    ],
+
+    'cloudinary' => [
+        'url' => env('CLOUDINARY_URL'),
+    ],
+
 ];

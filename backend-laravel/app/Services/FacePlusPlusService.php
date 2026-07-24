@@ -13,9 +13,9 @@ class FacePlusPlusService
 
     public function __construct()
     {
-        $this->apiKey = config('services.facepp.api_key', env('FACEPP_API_KEY', ''));
-        $this->apiSecret = config('services.facepp.api_secret', env('FACEPP_API_SECRET', ''));
-        $this->apiUrl = config('services.facepp.api_url', env('FACEPP_API_URL', 'https://api-us.faceplusplus.com'));
+        $this->apiKey = config('services.facepp.api_key');
+        $this->apiSecret = config('services.facepp.api_secret');
+        $this->apiUrl = config('services.facepp.api_url');
     }
 
     /**
