@@ -8,7 +8,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object ApiClient {
-    const val BASE_URL = "https://ponca-api.vimtk.cloud/"
+    const val BASE_URL = "https://absensi.poncafood.com/"
     private var apiService: PoncaApiService? = null
 
     fun getClient(context: Context): PoncaApiService {
