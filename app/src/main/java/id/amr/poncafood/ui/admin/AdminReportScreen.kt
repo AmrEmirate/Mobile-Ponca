@@ -52,11 +52,7 @@ fun AdminReportScreen(
 ) {
     val context = LocalContext.current
     val securityManager = remember { SecurityManager(context) }
-    val viewModel: AdminReportViewModel = viewModel(
-        factory = AdminReportViewModel.Factory(securityManager, context)
-    )
-
-    // Using AdminEmployeeViewModel for the employee tab
+    
     val employeeViewModel: AdminEmployeeViewModel = viewModel(
         factory = AdminEmployeeViewModel.Factory(securityManager, context)
     )
@@ -64,10 +60,11 @@ fun AdminReportScreen(
     val reportViewModel: AdminReportViewModel = viewModel(
         factory = AdminReportViewModel.Factory(securityManager, context)
     )
+    val verifWajahViewModel: AdminVerifWajahViewModel = viewModel()
 
     var selectedTabIndex by remember { mutableStateOf(0) }
-    val tabIcons = listOf("📊", "👥", "📝", "💰")
-    val tabLabels = listOf("Rekap", "Karyawan", "Perizinan", "Gaji")
+    val tabIcons = listOf("📊", "👥", "📝", "💰", "📷")
+    val tabLabels = listOf("Rekap", "Karyawan", "Perizinan", "Gaji", "Verif Wajah")
 
     Scaffold(
         topBar = {
@@ -162,6 +159,7 @@ fun AdminReportScreen(
                 1 -> AdminEmployeeTab(employeeViewModel)
                 2 -> AdminIzinTab(securityManager.getToken() ?: "", izinViewModel)
                 3 -> AdminSalaryReportTab(reportViewModel)
+                4 -> AdminVerifWajahTab(securityManager.getToken() ?: "", verifWajahViewModel)
             }
         }
     }

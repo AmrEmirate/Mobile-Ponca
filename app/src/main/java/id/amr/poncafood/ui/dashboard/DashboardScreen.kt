@@ -44,6 +44,7 @@ fun DashboardScreen(
     onNavigateToProfil: () -> Unit = {},
     onNavigateToCamera: (Boolean) -> Unit = {},
     onNavigateToLocation: () -> Unit = {},
+    onNavigateToFaceRegistration: (String) -> Unit = {},
     viewModel: DashboardViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -60,8 +61,17 @@ fun DashboardScreen(
         }
     }
 
+    LaunchedEffect(profile) {
+        if (profile?.faceReverificationStatus == "APPROVED") {
+            val token = securityManager.getToken() ?: ""
+            val role = securityManager.getRole()
+            onNavigateToFaceRegistration("$token|$role")
+        }
+    }
+
     val dateFormatterStr = remember { java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd") }
-    val todayStr = currentTime.format(dateFormatterStr)
+    val shiftDate = if (currentTime.hour < 5) currentTime.minusDays(1) else currentTime
+    val todayStr = shiftDate.format(dateFormatterStr)
     val todayHistory = history.firstOrNull { it.tanggal.startsWith(todayStr) }
     
     val dateFormatter = remember { java.time.format.DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", java.util.Locale.forLanguageTag("id-ID")) }

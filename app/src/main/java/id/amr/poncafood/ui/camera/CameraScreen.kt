@@ -9,6 +9,7 @@ import android.graphics.Matrix
 import android.location.Location
 import android.util.Base64
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -81,6 +82,32 @@ fun CameraScreen(
     }
 
     val attendanceState by viewModel.attendanceState.collectAsState()
+    val history by viewModel.historyState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        val token = securityManager.getToken() ?: ""
+        if (token.isNotEmpty()) {
+            viewModel.loadHistory(token, targetUserId)
+        }
+    }
+
+    val now = java.time.LocalDateTime.now()
+    val shiftDate = if (now.hour < 5) now.minusDays(1) else now
+    val dateFormatterStr = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")
+    val todayStr = shiftDate.format(dateFormatterStr)
+    val todayHistory = history.firstOrNull { it.tanggal.startsWith(todayStr) }
+
+    val hasCheckedIn = todayHistory?.waktuMasuk != null
+    val hasCheckedOut = todayHistory?.waktuKeluar != null
+    val isScanner = securityManager.getRole() == "SCANNER"
+
+    if (!isScanner && targetUserId == null && hasCheckedIn && hasCheckedOut) {
+        LaunchedEffect(Unit) {
+            android.widget.Toast.makeText(context, "Anda sudah absen masuk dan keluar hari ini.", android.widget.Toast.LENGTH_LONG).show()
+            onPhotoTaken()
+        }
+        return
+    }
 
     LaunchedEffect(attendanceState) {
         when (attendanceState) {
@@ -187,11 +214,8 @@ fun CameraScreen(
         }
     }
 
-    val history by viewModel.historyState.collectAsState()
-    val todayFormatter = remember { DateTimeFormatter.ofPattern("yyyy-MM-dd") }
-    val todayString = remember { java.time.LocalDate.now().format(todayFormatter) }
-    val todayHistory = history.find { it.tanggal == todayString }
     
+
     val actualIsCheckOut = isCheckOut || (todayHistory?.waktuMasuk != null && todayHistory?.waktuKeluar == null)
 
     val statusText: String
@@ -499,14 +523,20 @@ fun CameraScreen(
                                         val base64Photo = imageProxyToBase64(image)
                                         image.close()
                                         coroutineScope.launch {
-                                            val loc = locationTracker.getCurrentLocation()
-                                            val lat = loc?.latitude ?: 0.0
-                                            val lng = loc?.longitude ?: 0.0
-                                            val token = securityManager.getToken() ?: ""
-                                            if (actualIsCheckOut) {
-                                                viewModel.checkOut(token, lat, lng, base64Photo, targetUserId)
-                                            } else {
-                                                viewModel.checkIn(token, lat, lng, base64Photo, targetUserId)
+                                            try {
+                                                val loc = locationTracker.getCurrentLocation()
+                                                val lat = loc?.latitude ?: 0.0
+                                                val lng = loc?.longitude ?: 0.0
+                                                val token = securityManager.getToken() ?: ""
+                                                if (actualIsCheckOut) {
+                                                    viewModel.checkOut(token, lat, lng, base64Photo, targetUserId)
+                                                } else {
+                                                    viewModel.checkIn(token, lat, lng, base64Photo, targetUserId)
+                                                }
+                                            } catch (e: SecurityException) {
+                                                if (e.message == "MOCK_LOCATION") {
+                                                    Toast.makeText(context, "Terdeteksi Fake GPS! Mohon matikan aplikasi Fake GPS Anda.", Toast.LENGTH_LONG).show()
+                                                }
                                             }
                                         }
                                     }

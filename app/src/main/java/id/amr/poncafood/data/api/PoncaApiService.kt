@@ -35,8 +35,20 @@ data class UserProfileResponse(
     val fotoProfil: String?,
     val jamMasukKerja: String?,
     val jamKeluarKerja: String?,
+    val faceReverificationStatus: String?,
     val createdAt: String?
 )
+
+data class FaceReverificationUserDto(
+    val id: Int,
+    val nik: String,
+    val nama: String,
+    val jabatan: String?,
+    val fotoProfil: String?,
+    val faceReverificationStatus: String
+)
+
+data class FaceReverificationListResponse(val data: List<FaceReverificationUserDto>)
 
 data class HistoryItemUser(val nama: String, val fotoProfil: String? = null)
 
@@ -157,6 +169,11 @@ interface PoncaApiService {
         @Body request: RegisterFaceRequest
     ): Response<SimpleMessageResponse>
 
+    @POST("api/auth/request-face-reverification")
+    suspend fun requestFaceReverification(
+        @Header("Authorization") token: String
+    ): Response<SimpleMessageResponse>
+
     @POST("api/attendance/check-in")
     suspend fun checkIn(
         @Header("Authorization") token: String,
@@ -194,6 +211,29 @@ interface PoncaApiService {
         @Path("id") id: Int,
         @Body request: UpdateEmployeeRequest
     ): Response<EmployeeResponse>
+
+    @GET("api/admin/employees/{id}")
+    suspend fun getEmployeeById(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): Response<EmployeeResponse>
+
+    @GET("api/admin/face-reverifications")
+    suspend fun getPendingFaceReverifications(
+        @Header("Authorization") token: String
+    ): Response<FaceReverificationListResponse>
+
+    @POST("api/admin/face-reverifications/{id}/approve")
+    suspend fun approveFaceReverification(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): Response<SimpleMessageResponse>
+
+    @POST("api/admin/face-reverifications/{id}/reject")
+    suspend fun rejectFaceReverification(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): Response<SimpleMessageResponse>
 
     @DELETE("api/admin/employees/{id}")
     suspend fun deleteEmployee(

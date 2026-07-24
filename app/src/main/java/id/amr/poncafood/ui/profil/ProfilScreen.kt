@@ -41,6 +41,14 @@ fun ProfilScreen(
     val context = LocalContext.current
     val securityManager = remember { SecurityManager(context) }
     val profile by viewModel.profileState.collectAsState()
+    val reverifStatus by viewModel.reverifStatus.collectAsState()
+
+    LaunchedEffect(reverifStatus) {
+        reverifStatus?.let {
+            android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show()
+            viewModel.clearReverifStatus()
+        }
+    }
 
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
@@ -241,6 +249,56 @@ fun ProfilScreen(
                                 }
                             }
                             Text("›", fontSize = 24.sp, color = md_theme_light_onSurfaceVariant)
+                        }
+
+                        HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
+
+                        // Face Reverification
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(enabled = profile?.faceReverificationStatus != "PENDING") {
+                                    val t = securityManager.getToken() ?: ""
+                                    if (t.isNotEmpty()) {
+                                        viewModel.requestFaceReverification(t)
+                                    }
+                                }
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .background(if (profile?.faceReverificationStatus == "PENDING") surface_container_highest else md_theme_light_primaryContainer.copy(alpha = 0.5f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("📷", fontSize = 16.sp)
+                                }
+                                Column {
+                                    Text(
+                                        text = "Verifikasi Wajah Ulang",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                        color = if (profile?.faceReverificationStatus == "PENDING") industrial_gray else MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = if (profile?.faceReverificationStatus == "PENDING") "Menunggu Persetujuan Admin" else "Ajukan pembaruan data wajah",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = if (profile?.faceReverificationStatus == "PENDING") warning_color else md_theme_light_onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (profile?.faceReverificationStatus != "PENDING") {
+                                Text("›", fontSize = 24.sp, color = md_theme_light_onSurfaceVariant)
+                            } else {
+                                Text("⏳", fontSize = 16.sp)
+                            }
                         }
                     }
                 }

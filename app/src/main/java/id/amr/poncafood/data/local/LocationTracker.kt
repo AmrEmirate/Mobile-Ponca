@@ -15,7 +15,21 @@ class LocationTracker(context: Context) {
     suspend fun getCurrentLocation(): Location? {
         return try {
             val priority = com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY
-            fusedLocationClient.getCurrentLocation(priority, null).await()
+            val location = fusedLocationClient.getCurrentLocation(priority, null).await()
+            if (location != null) {
+                val isMock = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                    location.isMock
+                } else {
+                    @Suppress("DEPRECATION")
+                    location.isFromMockProvider
+                }
+                if (isMock) {
+                    throw SecurityException("MOCK_LOCATION")
+                }
+            }
+            location
+        } catch (e: SecurityException) {
+            throw e
         } catch (e: Exception) {
             null
         }

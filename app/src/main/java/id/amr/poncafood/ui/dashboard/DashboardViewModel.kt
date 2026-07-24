@@ -29,6 +29,29 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private val _geofenceState = MutableStateFlow<GeofenceDto?>(null)
     val geofenceState: StateFlow<GeofenceDto?> = _geofenceState
 
+    private val _reverifStatus = MutableStateFlow<String?>(null)
+    val reverifStatus: StateFlow<String?> = _reverifStatus
+
+    fun requestFaceReverification(token: String) {
+        viewModelScope.launch {
+            try {
+                val response = api.requestFaceReverification("Bearer $token")
+                if (response.isSuccessful) {
+                    _reverifStatus.value = "Berhasil diajukan"
+                    loadProfile(token) // Reload profile to get new status
+                } else {
+                    _reverifStatus.value = "Gagal mengajukan"
+                }
+            } catch (e: Exception) {
+                _reverifStatus.value = "Terjadi kesalahan"
+            }
+        }
+    }
+
+    fun clearReverifStatus() {
+        _reverifStatus.value = null
+    }
+
     fun loadProfile(token: String) {
         viewModelScope.launch {
             try {

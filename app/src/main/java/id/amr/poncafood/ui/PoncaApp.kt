@@ -195,7 +195,8 @@ fun PoncaApp() {
                 onNavigateToLocation = { 
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/izin")
                     else navController.navigateBottomTab("izin?targetUserId=-1") 
-                }
+                },
+                onNavigateToFaceRegistration = { authData -> navController.navigate("face_registration/${android.net.Uri.encode(authData)}") }
             )
         }
         composable(
