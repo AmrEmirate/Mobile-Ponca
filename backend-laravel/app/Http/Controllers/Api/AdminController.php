@@ -1,0 +1,589 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Models\Absensi;
+use App\Models\MasterLokasi;
+use App\Services\FacePlusPlusService;
+use App\Services\CloudinaryService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use Carbon\Carbon;
+
+class AdminController extends Controller
+{
+    /**
+     * GET /api/admin/report
+     */
+    public function getReport(Request $request)
+    {
+        $startDate = $request->query('startDate');
+        $endDate = $request->query('endDate');
+
+        $query = Absensi::with(['user:id,nama,nik,jabatan,foto_profil']);
+
+        if ($startDate && $endDate) {
+            $end = Carbon::parse($endDate)->endOfDay();
+            $query->where('tanggal', '>=', $startDate)
+                  ->where('tanggal', '<=', $end->toDateString());
+        }
+
+        $absensi = $query->orderBy('tanggal', 'desc')->get()->map(function ($absen) {
+            return [
+                'id' => $absen->id,
+                'tanggal' => $absen->tanggal->toISOString(),
+                'waktuMasuk' => $absen->waktu_masuk ? $absen->waktu_masuk->toISOString() : null,
+                'waktuKeluar' => $absen->waktu_keluar ? $absen->waktu_keluar->toISOString() : null,
+                'status' => $absen->status,
+                'user' => $absen->user ? [
+                    'nik' => $absen->user->nik,
+                    'nama' => $absen->user->nama,
+                    'jabatan' => $absen->user->jabatan,
+                    'fotoProfil' => $absen->user->foto_profil,
+                ] : null,
+            ];
+        });
+
+        return response()->json(['data' => $absensi]);
+    }
+
+    /**
+     * GET /api/admin/geofence
+     */
+    public function getGeofence()
+    {
+        $masterLokasi = MasterLokasi::first();
+        if (!$masterLokasi) {
+            return response()->json([
+                'data' => [
+                    'latitude' => -6.3351622,
+                    'longitude' => 106.7692376,
+                    'radius' => 5,
+                ]
+            ]);
+        }
+        return response()->json(['data' => $masterLokasi]);
+    }
+
+    /**
+     * POST /api/admin/geofence
+     */
+    public function updateGeofence(Request $request)
+    {
+        $latitude = $request->input('latitude');
+        $longitude = $request->input('longitude');
+        $radius = $request->input('radius');
+
+        if ($latitude === null || $longitude === null || $radius === null) {
+            return response()->json(['error' => 'Data lintang, bujur, dan radius wajib diisi.'], 400);
+        }
+
+        $latFloat = (float) $latitude;
+        $lngFloat = (float) $longitude;
+        $radFloat = (float) $radius;
+
+        if (is_nan($latFloat) || is_nan($lngFloat) || is_nan($radFloat)) {
+            return response()->json(['error' => 'Data lintang, bujur, dan radius harus berupa angka yang valid.'], 400);
+        }
+
+        $masterLokasi = MasterLokasi::first();
+
+        if ($masterLokasi) {
+            $masterLokasi->update([
+                'latitude' => $latFloat,
+                'longitude' => $lngFloat,
+                'radius' => $radFloat,
+            ]);
+        } else {
+            $masterLokasi = MasterLokasi::create([
+                'latitude' => $latFloat,
+                'longitude' => $lngFloat,
+                'radius' => $radFloat,
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'Konfigurasi Geofencing berhasil diperbarui',
+            'data' => $masterLokasi,
+        ]);
+    }
+
+    /**
+     * GET /api/admin/export
+     */
+    public function exportExcel()
+    {
+        $absensi = Absensi::with('user')->orderBy('tanggal', 'desc')->get();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Laporan Absensi');
+
+        // Header
+        $sheet->setCellValue('A1', 'Tanggal');
+        $sheet->setCellValue('B1', 'NIK');
+        $sheet->setCellValue('C1', 'Nama');
+        $sheet->setCellValue('D1', 'Jam Masuk');
+        $sheet->setCellValue('E1', 'Jam Keluar');
+        $sheet->setCellValue('F1', 'Status');
+
+        $row = 2;
+        foreach ($absensi as $absen) {
+            $formatWib = function ($date) {
+                if (!$date) return '-';
+                $wib = Carbon::parse($date)->setTimezone('Asia/Jakarta');
+                return $wib->format('H:i:s');
+            };
+
+            $sheet->setCellValue("A{$row}", $absen->tanggal->format('Y-m-d'));
+            $sheet->setCellValue("B{$row}", $absen->user->nik ?? '');
+            $sheet->setCellValue("C{$row}", $absen->user->nama ?? '');
+            $sheet->setCellValue("D{$row}", $formatWib($absen->waktu_masuk));
+            $sheet->setCellValue("E{$row}", $formatWib($absen->waktu_keluar));
+            $sheet->setCellValue("F{$row}", $absen->status);
+            $row++;
+        }
+
+        $writer = new Xlsx($spreadsheet);
+
+        return response()->streamDownload(function () use ($writer) {
+            $writer->save('php://output');
+        }, 'laporan_absensi.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /**
+     * GET /api/admin/employees
+     */
+    public function getEmployees()
+    {
+        $employees = User::whereIn('role', ['KARYAWAN', 'SCANNER'])
+            ->select('id', 'nik', 'nama', 'email', 'jabatan', 'is_active', 'gaji_perhari', 'hari_kerja', 'jam_masuk_kerja', 'jam_keluar_kerja', 'foto_profil')
+            ->orderBy('nama')
+            ->get()
+            ->map(function ($emp) {
+                return [
+                    'id' => $emp->id,
+                    'nik' => $emp->nik,
+                    'nama' => $emp->nama,
+                    'email' => $emp->email,
+                    'jabatan' => $emp->jabatan,
+                    'isActive' => $emp->is_active,
+                    'gajiPerhari' => $emp->gaji_perhari,
+                    'hariKerja' => $emp->hari_kerja,
+                    'jamMasukKerja' => $emp->jam_masuk_kerja,
+                    'jamKeluarKerja' => $emp->jam_keluar_kerja,
+                    'fotoProfil' => $emp->foto_profil,
+                ];
+            });
+
+        return response()->json(['data' => $employees]);
+    }
+
+    /**
+     * POST /api/admin/employees
+     */
+    public function createEmployee(Request $request)
+    {
+        $nik = $request->input('nik');
+        $nama = $request->input('nama');
+        $email = $request->input('email');
+        $jabatan = $request->input('jabatan');
+        $password = $request->input('password');
+        $gajiPerhari = $request->input('gajiPerhari', 0);
+        $hariKerja = $request->input('hariKerja', 'Senin,Selasa,Rabu,Kamis,Jumat');
+        $jamMasukKerja = $request->input('jamMasukKerja', '08:00');
+        $jamKeluarKerja = $request->input('jamKeluarKerja', '17:00');
+
+        if (!$nik || !$nama || !$email || !$password) {
+            return response()->json(['error' => 'Semua field wajib diisi'], 400);
+        }
+
+        $existing = User::where('email', $email)->orWhere('nik', $nik)->first();
+        if ($existing) {
+            return response()->json(['error' => 'Email atau NIK sudah terdaftar'], 400);
+        }
+
+        $jabatanLower = strtolower($jabatan ?? '');
+        $role = $jabatanLower === 'admin' ? 'ADMIN' : ($jabatanLower === 'scanner' ? 'SCANNER' : 'KARYAWAN');
+
+        $newEmployee = User::create([
+            'nik' => $nik,
+            'nama' => $nama,
+            'email' => $email,
+            'jabatan' => $jabatan,
+            'password' => Hash::make($password),
+            'role' => $role,
+            'gaji_perhari' => (int) $gajiPerhari,
+            'hari_kerja' => $hariKerja,
+            'jam_masuk_kerja' => $jamMasukKerja,
+            'jam_keluar_kerja' => $jamKeluarKerja,
+        ]);
+
+        return response()->json([
+            'message' => 'Karyawan berhasil ditambahkan',
+            'data' => $this->formatEmployee($newEmployee),
+        ]);
+    }
+
+    /**
+     * PUT /api/admin/employees/{id}
+     */
+    public function updateEmployee(Request $request, int $id)
+    {
+        $nik = $request->input('nik');
+        $nama = $request->input('nama');
+        $email = $request->input('email');
+        $jabatan = $request->input('jabatan');
+        $password = $request->input('password');
+        $isActive = $request->input('isActive');
+        $gajiPerhari = $request->input('gajiPerhari');
+        $hariKerja = $request->input('hariKerja');
+        $jamMasukKerja = $request->input('jamMasukKerja');
+        $jamKeluarKerja = $request->input('jamKeluarKerja');
+
+        $existing = User::where(function ($q) use ($email, $nik) {
+            $q->where('email', $email)->orWhere('nik', $nik);
+        })->where('id', '!=', $id)->first();
+
+        if ($existing) {
+            return response()->json(['error' => 'Email atau NIK sudah terdaftar pada pengguna lain'], 400);
+        }
+
+        $jabatanLower = strtolower($jabatan ?? '');
+        $role = $jabatanLower === 'admin' ? 'ADMIN' : ($jabatanLower === 'scanner' ? 'SCANNER' : 'KARYAWAN');
+
+        $data = [
+            'nik' => $nik,
+            'nama' => $nama,
+            'email' => $email,
+            'jabatan' => $jabatan,
+            'role' => $role,
+        ];
+
+        if ($password) {
+            $data['password'] = Hash::make($password);
+        }
+        if ($isActive !== null) {
+            $data['is_active'] = (bool) $isActive;
+        }
+        if ($gajiPerhari !== null) {
+            $data['gaji_perhari'] = (int) $gajiPerhari;
+        }
+        if ($hariKerja !== null) {
+            $data['hari_kerja'] = $hariKerja;
+        }
+        if ($jamMasukKerja !== null) {
+            $data['jam_masuk_kerja'] = $jamMasukKerja;
+        }
+        if ($jamKeluarKerja !== null) {
+            $data['jam_keluar_kerja'] = $jamKeluarKerja;
+        }
+
+        $user = User::findOrFail($id);
+        $user->update($data);
+
+        return response()->json([
+            'message' => 'Karyawan berhasil diperbarui',
+            'data' => $this->formatEmployee($user->fresh()),
+        ]);
+    }
+
+    /**
+     * DELETE /api/admin/employees/{id}
+     */
+    public function deleteEmployee(int $id)
+    {
+        $absensiCount = Absensi::where('user_id', $id)->count();
+        $izinCount = \App\Models\Izin::where('user_id', $id)->count();
+
+        if ($absensiCount > 0 || $izinCount > 0) {
+            User::where('id', $id)->update(['is_active' => false]);
+            return response()->json(['message' => 'Karyawan memiliki riwayat data, sehingga hanya dinonaktifkan (Soft Delete).']);
+        }
+
+        User::destroy($id);
+        return response()->json(['message' => 'Karyawan berhasil dihapus permanen']);
+    }
+
+    /**
+     * POST /api/admin/employees/import
+     */
+    public function importExcelEmployees(Request $request)
+    {
+        if (!$request->hasFile('file')) {
+            return response()->json(['error' => 'File Excel tidak ditemukan'], 400);
+        }
+
+        $file = $request->file('file');
+        $spreadsheet = IOFactory::load($file->getPathname());
+        $sheet = $spreadsheet->getActiveSheet();
+
+        $successCount = 0;
+        foreach ($sheet->getRowIterator(2) as $row) { // Skip header
+            $cells = [];
+            foreach ($row->getCellIterator('A', 'J') as $cell) {
+                $cells[] = $cell->getValue();
+            }
+
+            $nik = (string) ($cells[0] ?? '');
+            $nama = (string) ($cells[1] ?? '');
+            $email = (string) ($cells[2] ?? '');
+            $jabatan = (string) ($cells[3] ?? '');
+            $rawPassword = (string) ($cells[4] ?? '123456');
+            $gajiPerhari = (int) ($cells[5] ?? 0);
+            $hariKerja = (string) ($cells[6] ?? 'Senin,Selasa,Rabu,Kamis,Jumat');
+            $jamMasukKerja = (string) ($cells[7] ?? '08:00');
+            $jamKeluarKerja = (string) ($cells[8] ?? '17:00');
+            $roleInput = strtoupper(trim((string) ($cells[9] ?? '')));
+            $role = in_array($roleInput, ['ADMIN', 'KARYAWAN', 'SCANNER']) ? $roleInput : 'KARYAWAN';
+
+            if (!$nik || !$nama || !$email) continue;
+
+            try {
+                User::updateOrCreate(
+                    ['email' => $email],
+                    [
+                        'nik' => $nik,
+                        'nama' => $nama,
+                        'jabatan' => $jabatan,
+                        'password' => Hash::make($rawPassword),
+                        'gaji_perhari' => $gajiPerhari,
+                        'hari_kerja' => $hariKerja,
+                        'jam_masuk_kerja' => $jamMasukKerja,
+                        'jam_keluar_kerja' => $jamKeluarKerja,
+                        'role' => $role,
+                    ]
+                );
+                $successCount++;
+            } catch (\Exception $e) {
+                \Log::error("Gagal mengimpor karyawan {$email}: " . $e->getMessage());
+            }
+        }
+
+        return response()->json(['message' => "Berhasil mengimpor {$successCount} data karyawan"]);
+    }
+
+    /**
+     * POST /api/admin/employees/{id}/face
+     */
+    public function uploadFaceReference(Request $request, int $id)
+    {
+        $fotoWajah = $request->input('fotoWajah');
+
+        if (!$fotoWajah) {
+            return response()->json(['error' => 'Data foto wajah (base64) wajib dikirim.'], 400);
+        }
+
+        $user = User::find($id);
+        if (!$user) {
+            return response()->json(['error' => 'Karyawan tidak ditemukan'], 404);
+        }
+
+        // 1. Validasi wajah dengan Face++ Detect
+        try {
+            $faceService = new FacePlusPlusService();
+            $faceDetected = $faceService->detectFace($fotoWajah);
+            if (!$faceDetected) {
+                return response()->json(['error' => 'Wajah tidak terdeteksi pada foto.'], 400);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage() ?: 'Gagal mendeteksi wajah'], 400);
+        }
+
+        // 2. Upload ke Cloudinary
+        try {
+            $cloudinary = new CloudinaryService();
+            $fileUrl = $cloudinary->uploadBase64($fotoWajah, 'faces');
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Gagal menyimpan foto wajah ke cloud'], 500);
+        }
+
+        // 3. Simpan URL sebagai foto referensi
+        $user->update([
+            'foto_referensi' => $fileUrl,
+            'foto_profil' => $fileUrl,
+        ]);
+
+        return response()->json(['message' => 'Foto referensi berhasil diperbarui', 'fileUrl' => $fileUrl]);
+    }
+
+    /**
+     * GET /api/admin/salary-report
+     */
+    public function getSalaryReport(Request $request)
+    {
+        $startDate = $request->query('startDate');
+        $endDate = $request->query('endDate');
+
+        if (!$startDate || !$endDate) {
+            return response()->json(['error' => 'startDate dan endDate wajib diisi'], 400);
+        }
+
+        $end = Carbon::parse($endDate)->endOfDay();
+
+        $users = User::where('role', 'KARYAWAN')
+            ->with(['absensi' => function ($q) use ($startDate, $end) {
+                $q->where('tanggal', '>=', $startDate)
+                  ->where('tanggal', '<=', $end->toDateString());
+            }])
+            ->get();
+
+        $reportData = $users->map(function ($user) {
+            $totalHadir = 0;
+            $totalTelat = 0;
+
+            foreach ($user->absensi as $absen) {
+                if (in_array($absen->status, ['TEPAT_WAKTU', 'TERLAMBAT'])) {
+                    $totalHadir++;
+                }
+                if ($absen->status === 'TERLAMBAT') {
+                    $totalTelat++;
+                }
+            }
+
+            return [
+                'id' => $user->id,
+                'nik' => $user->nik,
+                'nama' => $user->nama,
+                'fotoProfil' => $user->foto_profil,
+                'jabatan' => $user->jabatan,
+                'gajiPerhari' => $user->gaji_perhari,
+                'totalHadir' => $totalHadir,
+                'totalTelat' => $totalTelat,
+                'totalGaji' => $totalHadir * $user->gaji_perhari,
+            ];
+        });
+
+        return response()->json(['data' => $reportData]);
+    }
+
+    /**
+     * GET /api/admin/export-salary
+     */
+    public function exportSalaryExcel(Request $request)
+    {
+        $startDate = $request->query('startDate');
+        $endDate = $request->query('endDate');
+
+        if (!$startDate || !$endDate) {
+            return response()->json(['error' => 'startDate dan endDate wajib diisi'], 400);
+        }
+
+        $end = Carbon::parse($endDate)->endOfDay();
+
+        $users = User::where('role', 'KARYAWAN')
+            ->with(['absensi' => function ($q) use ($startDate, $end) {
+                $q->where('tanggal', '>=', $startDate)
+                  ->where('tanggal', '<=', $end->toDateString());
+            }])
+            ->get();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Laporan Gaji');
+
+        $sheet->setCellValue('A1', 'NIK');
+        $sheet->setCellValue('B1', 'Nama');
+        $sheet->setCellValue('C1', 'Gaji Perhari');
+        $sheet->setCellValue('D1', 'Total Hadir');
+        $sheet->setCellValue('E1', 'Total Telat');
+        $sheet->setCellValue('F1', 'Total Gaji');
+
+        $row = 2;
+        foreach ($users as $user) {
+            $totalHadir = 0;
+            $totalTelat = 0;
+            foreach ($user->absensi as $absen) {
+                if (in_array($absen->status, ['TEPAT_WAKTU', 'TERLAMBAT'])) {
+                    $totalHadir++;
+                }
+                if ($absen->status === 'TERLAMBAT') {
+                    $totalTelat++;
+                }
+            }
+
+            $sheet->setCellValue("A{$row}", $user->nik);
+            $sheet->setCellValue("B{$row}", $user->nama);
+            $sheet->setCellValue("C{$row}", $user->gaji_perhari);
+            $sheet->setCellValue("D{$row}", $totalHadir);
+            $sheet->setCellValue("E{$row}", $totalTelat);
+            $sheet->setCellValue("F{$row}", $totalHadir * $user->gaji_perhari);
+            $row++;
+        }
+
+        $writer = new Xlsx($spreadsheet);
+
+        return response()->streamDownload(function () use ($writer) {
+            $writer->save('php://output');
+        }, "laporan_gaji_{$startDate}_{$endDate}.xlsx", [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /**
+     * GET /api/admin/face-reverifications
+     */
+    public function getPendingFaceReverifications()
+    {
+        $users = User::where('face_reverification_status', 'PENDING')
+            ->select('id', 'nik', 'nama', 'jabatan', 'foto_profil', 'face_reverification_status')
+            ->get()
+            ->map(function ($user) {
+                return [
+                    'id' => $user->id,
+                    'nik' => $user->nik,
+                    'nama' => $user->nama,
+                    'jabatan' => $user->jabatan,
+                    'fotoProfil' => $user->foto_profil,
+                    'faceReverificationStatus' => $user->face_reverification_status,
+                ];
+            });
+
+        return response()->json(['data' => $users]);
+    }
+
+    /**
+     * POST /api/admin/face-reverifications/{id}/approve
+     */
+    public function approveFaceReverification(int $id)
+    {
+        User::where('id', $id)->update(['face_reverification_status' => 'APPROVED']);
+        return response()->json(['message' => 'Permintaan verifikasi wajah disetujui']);
+    }
+
+    /**
+     * POST /api/admin/face-reverifications/{id}/reject
+     */
+    public function rejectFaceReverification(int $id)
+    {
+        User::where('id', $id)->update(['face_reverification_status' => 'NONE']);
+        return response()->json(['message' => 'Permintaan verifikasi wajah ditolak']);
+    }
+
+    /**
+     * Format employee for JSON response (camelCase keys for Android compatibility)
+     */
+    private function formatEmployee(User $emp): array
+    {
+        return [
+            'id' => $emp->id,
+            'nik' => $emp->nik,
+            'nama' => $emp->nama,
+            'email' => $emp->email,
+            'jabatan' => $emp->jabatan,
+            'isActive' => $emp->is_active,
+            'gajiPerhari' => $emp->gaji_perhari,
+            'hariKerja' => $emp->hari_kerja,
+            'jamMasukKerja' => $emp->jam_masuk_kerja,
+            'jamKeluarKerja' => $emp->jam_keluar_kerja,
+            'fotoProfil' => $emp->foto_profil,
+        ];
+    }
+}

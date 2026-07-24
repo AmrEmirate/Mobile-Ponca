@@ -1,0 +1,190 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\FacePlusPlusService;
+use App\Services\CloudinaryService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Firebase\JWT\JWT;
+
+class AuthController extends Controller
+{
+    /**
+     * POST /api/auth/login
+     */
+    public function login(Request $request)
+    {
+        $email = $request->input('email');
+        $password = $request->input('password');
+
+        if (!$email || !$password) {
+            return response()->json(['error' => 'Email dan password wajib diisi'], 400);
+        }
+
+        $user = User::where('email', $email)->first();
+
+        if (!$user || !$user->is_active) {
+            return response()->json(['error' => 'Kredensial tidak valid atau akun dinonaktifkan'], 401);
+        }
+
+        if (!Hash::check($password, $user->password)) {
+            return response()->json(['error' => 'Kredensial tidak valid'], 401);
+        }
+
+        $secret = env('JWT_SECRET', 'YOUR_SUPER_SECRET_JWT_KEY');
+        $payload = [
+            'id' => $user->id,
+            'nik' => $user->nik,
+            'role' => $user->role,
+            'iat' => time(),
+            'exp' => time() + (7 * 24 * 60 * 60), // 7 days
+        ];
+
+        $token = JWT::encode($payload, $secret, 'HS256');
+
+        return response()->json([
+            'message' => 'Login berhasil',
+            'token' => $token,
+            'user' => [
+                'id' => $user->id,
+                'nama' => $user->nama,
+                'role' => $user->role,
+                'fotoReferensi' => $user->foto_referensi,
+                'fotoProfil' => $user->foto_profil,
+            ],
+        ]);
+    }
+
+    /**
+     * POST /api/auth/verify-pin
+     */
+    public function verifyPin()
+    {
+        return response()->json(['message' => 'Gunakan verifikasi PIN lokal di aplikasi Android.']);
+    }
+
+    /**
+     * GET /api/auth/me
+     */
+    public function getProfile(Request $request)
+    {
+        $jwtUser = $request->attributes->get('user');
+        $user = User::find($jwtUser->id);
+
+        if (!$user) {
+            return response()->json(['error' => 'User tidak ditemukan'], 404);
+        }
+
+        return response()->json([
+            'id' => $user->id,
+            'nik' => $user->nik,
+            'nama' => $user->nama,
+            'email' => $user->email,
+            'jabatan' => $user->jabatan,
+            'role' => $user->role,
+            'fotoProfil' => $user->foto_profil,
+            'jamMasukKerja' => $user->jam_masuk_kerja,
+            'jamKeluarKerja' => $user->jam_keluar_kerja,
+            'faceReverificationStatus' => $user->face_reverification_status,
+            'createdAt' => $user->created_at ? $user->created_at->toISOString() : null,
+        ]);
+    }
+
+    /**
+     * POST /api/auth/register-face
+     * Registrasi wajah menggunakan Face++ Detect + Cloudinary upload
+     */
+    public function registerFace(Request $request)
+    {
+        $jwtUser = $request->attributes->get('user');
+        $userId = $jwtUser->id;
+        $targetUserId = $request->input('targetUserId');
+
+        // Scanner/Admin bisa mendaftarkan wajah orang lain
+        if (in_array($jwtUser->role, ['SCANNER', 'ADMIN']) && $targetUserId) {
+            $userId = (int) $targetUserId;
+        }
+
+        $fotoWajah = $request->input('fotoWajah');
+        if (!$fotoWajah) {
+            return response()->json(['error' => 'Foto wajah tidak boleh kosong'], 400);
+        }
+
+        // 1. Validasi ada wajah menggunakan Face++ Detect API
+        try {
+            $faceService = new FacePlusPlusService();
+            $faceDetected = $faceService->detectFace($fotoWajah);
+            if (!$faceDetected) {
+                return response()->json(['error' => 'Wajah tidak terdeteksi pada foto.'], 400);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage() ?: 'Gagal mendeteksi wajah'], 400);
+        }
+
+        // 2. Upload foto ke Cloudinary
+        try {
+            $cloudinary = new CloudinaryService();
+            $fileUrl = $cloudinary->uploadBase64($fotoWajah, 'faces');
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Gagal menyimpan foto wajah ke cloud'], 500);
+        }
+
+        // 3. Simpan URL foto referensi ke database
+        User::where('id', $userId)->update([
+            'foto_referensi' => $fileUrl, // URL foto (bukan descriptor seperti di Node.js)
+            'foto_profil' => $fileUrl,
+            'face_reverification_status' => 'NONE',
+        ]);
+
+        return response()->json(['message' => 'Wajah berhasil didaftarkan', 'fotoUrl' => $fileUrl]);
+    }
+
+    /**
+     * POST /api/auth/request-face-reverification
+     */
+    public function requestFaceReverification(Request $request)
+    {
+        $jwtUser = $request->attributes->get('user');
+
+        User::where('id', $jwtUser->id)->update([
+            'face_reverification_status' => 'PENDING',
+        ]);
+
+        return response()->json(['message' => 'Pengajuan verifikasi ulang wajah berhasil dikirim']);
+    }
+
+    /**
+     * GET /api/auth/karyawan
+     * List semua karyawan aktif (untuk Scanner/Admin)
+     */
+    public function getAllKaryawan(Request $request)
+    {
+        $jwtUser = $request->attributes->get('user');
+
+        if (!in_array($jwtUser->role, ['SCANNER', 'ADMIN'])) {
+            return response()->json(['error' => 'Akses ditolak.'], 403);
+        }
+
+        $users = User::where('role', 'KARYAWAN')
+            ->where('is_active', true)
+            ->select('id', 'nik', 'nama', 'jabatan', 'foto_profil', 'foto_referensi')
+            ->orderBy('nama')
+            ->get();
+
+        $result = $users->map(function ($user) {
+            return [
+                'id' => $user->id,
+                'nik' => $user->nik,
+                'nama' => $user->nama,
+                'jabatan' => $user->jabatan,
+                'fotoProfil' => $user->foto_profil,
+                'hasFotoReferensi' => !empty($user->foto_referensi),
+            ];
+        });
+
+        return response()->json($result);
+    }
+}

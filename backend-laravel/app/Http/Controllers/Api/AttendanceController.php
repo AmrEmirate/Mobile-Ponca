@@ -1,0 +1,297 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Models\Absensi;
+use App\Models\MasterLokasi;
+use App\Services\FacePlusPlusService;
+use App\Services\GeoService;
+use Illuminate\Http\Request;
+use Carbon\Carbon;
+
+class AttendanceController extends Controller
+{
+    /**
+     * POST /api/attendance/check-in
+     */
+    public function checkIn(Request $request)
+    {
+        $jwtUser = $request->attributes->get('user');
+        $latitude = $request->input('latitude');
+        $longitude = $request->input('longitude');
+        $fotoWajah = $request->input('fotoWajah');
+        $targetUserId = $request->input('targetUserId');
+
+        $userId = $jwtUser->id;
+        $scannerId = null;
+
+        // Validasi Jam Operasional Absensi (Tutup 00:00 - 05:00 WIB)
+        $wibTime = Carbon::now('Asia/Jakarta');
+        $hour = $wibTime->hour;
+        if ($hour >= 0 && $hour < 5) {
+            return response()->json([
+                'error' => 'Sistem absensi sedang ditutup (00:00 - 05:00 WIB). Anda baru bisa absen kembali pada jam 5 pagi.'
+            ], 403);
+        }
+
+        // Jika user adalah SCANNER atau ADMIN, maka dia mengabsenkan orang lain
+        if (in_array($jwtUser->role, ['SCANNER', 'ADMIN']) && $targetUserId) {
+            $parsedTarget = (int) $targetUserId;
+            if ($parsedTarget <= 0) {
+                return response()->json(['error' => 'Format ID Pengguna target tidak valid.'], 400);
+            }
+            $userId = $parsedTarget;
+            $scannerId = $jwtUser->id;
+        }
+
+        // 1. Dapatkan master lokasi geofence
+        $masterLokasi = MasterLokasi::first();
+        if (!$masterLokasi) {
+            return response()->json(['error' => 'Master lokasi belum dikonfigurasi oleh Admin.'], 500);
+        }
+
+        // 2. Lapis 1: Geofencing Validation
+        $distance = GeoService::getDistanceInMeters($latitude, $longitude, $masterLokasi->latitude, $masterLokasi->longitude);
+        if ($distance > $masterLokasi->radius) {
+            return response()->json([
+                'error' => 'Posisi Anda berada di luar radius kantor.',
+                'distance' => round($distance),
+                'allowedRadius' => $masterLokasi->radius,
+            ], 403);
+        }
+
+        // 3. Lapis 3: Facial Recognition Validation
+        if (!$fotoWajah) {
+            return response()->json(['error' => 'Foto live wajah wajib dikirim.'], 400);
+        }
+
+        $user = User::find($userId);
+        if (!$user || !$user->foto_referensi) {
+            return response()->json(['error' => 'User tidak memiliki foto referensi di database.'], 400);
+        }
+
+        try {
+            $faceService = new FacePlusPlusService();
+            $result = $faceService->compareFaces($user->foto_referensi, $fotoWajah);
+
+            if (!$result['isMatch']) {
+                return response()->json([
+                    'error' => 'Wajah tidak cocok dengan data referensi karyawan.',
+                    'similarityScore' => $result['confidence'],
+                ], 403);
+            }
+        } catch (\Exception $e) {
+            if (str_contains($e->getMessage(), 'Wajah tidak terdeteksi')) {
+                return response()->json(['error' => $e->getMessage()], 400);
+            }
+            return response()->json(['error' => 'Terjadi kesalahan pada server'], 500);
+        }
+
+        // 4. Catat Absensi Masuk
+        $startOfDay = $wibTime->copy()->startOfDay()->toDateString();
+
+        // Cek jika sudah absen hari ini
+        $existingAbsen = Absensi::where('user_id', $userId)
+            ->where('tanggal', $startOfDay)
+            ->first();
+
+        if ($existingAbsen) {
+            return response()->json(['error' => 'Anda sudah melakukan absen masuk hari ini.'], 400);
+        }
+
+        // Penentuan status telat secara dinamis berdasarkan jadwal user
+        $batasMasuk = 8 * 60; // fallback 08:00
+        if ($user->jam_masuk_kerja) {
+            $parts = explode(':', $user->jam_masuk_kerja);
+            if (count($parts) >= 2) {
+                $batasMasuk = (int)$parts[0] * 60 + (int)$parts[1];
+            }
+        }
+
+        $jamMasuk = $wibTime->hour * 60 + $wibTime->minute;
+        $status = $jamMasuk > $batasMasuk ? 'TERLAMBAT' : 'TEPAT_WAKTU';
+
+        $absenBaru = Absensi::create([
+            'user_id' => $userId,
+            'scanner_id' => $scannerId,
+            'tanggal' => $startOfDay,
+            'waktu_masuk' => Carbon::now(),
+            'lat_masuk' => $latitude,
+            'lng_masuk' => $longitude,
+            'foto_masuk' => null,
+            'status' => $status,
+        ]);
+
+        return response()->json(['message' => 'Absen Masuk Berhasil', 'data' => $absenBaru]);
+    }
+
+    /**
+     * POST /api/attendance/check-out
+     */
+    public function checkOut(Request $request)
+    {
+        $jwtUser = $request->attributes->get('user');
+        $latitude = $request->input('latitude');
+        $longitude = $request->input('longitude');
+        $fotoWajah = $request->input('fotoWajah');
+        $targetUserId = $request->input('targetUserId');
+
+        $userId = $jwtUser->id;
+
+        // Validasi Jam Operasional
+        $wibTime = Carbon::now('Asia/Jakarta');
+        $hour = $wibTime->hour;
+        if ($hour >= 0 && $hour < 5) {
+            return response()->json([
+                'error' => 'Sistem absensi sedang ditutup (00:00 - 05:00 WIB). Anda baru bisa absen kembali pada jam 5 pagi.'
+            ], 403);
+        }
+
+        if (in_array($jwtUser->role, ['SCANNER', 'ADMIN']) && $targetUserId) {
+            $parsedTarget = (int) $targetUserId;
+            if ($parsedTarget <= 0) {
+                return response()->json(['error' => 'Format ID Pengguna target tidak valid.'], 400);
+            }
+            $userId = $parsedTarget;
+        }
+
+        // 1. Geofencing
+        $masterLokasi = MasterLokasi::first();
+        if (!$masterLokasi) {
+            return response()->json(['error' => 'Master lokasi belum dikonfigurasi oleh Admin.'], 500);
+        }
+
+        $distance = GeoService::getDistanceInMeters($latitude, $longitude, $masterLokasi->latitude, $masterLokasi->longitude);
+        if ($distance > $masterLokasi->radius) {
+            return response()->json([
+                'error' => 'Posisi Anda berada di luar radius kantor.',
+                'distance' => round($distance),
+                'allowedRadius' => $masterLokasi->radius,
+            ], 403);
+        }
+
+        // 2. Face Recognition
+        if (!$fotoWajah) {
+            return response()->json(['error' => 'Foto live wajah wajib dikirim.'], 400);
+        }
+
+        $user = User::find($userId);
+        if (!$user || !$user->foto_referensi) {
+            return response()->json(['error' => 'User tidak memiliki foto referensi di database.'], 400);
+        }
+
+        try {
+            $faceService = new FacePlusPlusService();
+            $result = $faceService->compareFaces($user->foto_referensi, $fotoWajah);
+
+            if (!$result['isMatch']) {
+                return response()->json([
+                    'error' => 'Wajah tidak cocok dengan data referensi karyawan.',
+                    'similarityScore' => $result['confidence'],
+                ], 403);
+            }
+        } catch (\Exception $e) {
+            if (str_contains($e->getMessage(), 'Wajah tidak terdeteksi')) {
+                return response()->json(['error' => $e->getMessage()], 400);
+            }
+            return response()->json(['error' => 'Terjadi kesalahan pada server'], 500);
+        }
+
+        // 3. Cek absen masuk hari ini
+        $startOfDay = $wibTime->copy()->startOfDay()->toDateString();
+
+        $existingAbsen = Absensi::where('user_id', $userId)
+            ->where('tanggal', $startOfDay)
+            ->first();
+
+        if (!$existingAbsen) {
+            return response()->json(['error' => 'Data absen masuk hari ini tidak ditemukan.'], 400);
+        }
+
+        if ($existingAbsen->waktu_keluar) {
+            return response()->json(['error' => 'Anda sudah absen keluar hari ini.'], 400);
+        }
+
+        $absenKeluar = tap($existingAbsen)->update([
+            'waktu_keluar' => Carbon::now(),
+            'foto_keluar' => null,
+        ]);
+
+        return response()->json(['message' => 'Absen Keluar Berhasil', 'data' => $existingAbsen->fresh()]);
+    }
+
+    /**
+     * GET /api/attendance/history
+     */
+    public function getHistory(Request $request)
+    {
+        $jwtUser = $request->attributes->get('user');
+        $targetUserId = $request->query('userId');
+        $month = $request->query('month');
+        $year = $request->query('year');
+
+        $query = Absensi::with(['user:id,nama']);
+
+        // Determine which user's history to fetch
+        if ($targetUserId && in_array($jwtUser->role, ['SCANNER', 'ADMIN'])) {
+            $query->where('user_id', (int) $targetUserId);
+        } elseif ($jwtUser->role === 'SCANNER' && !$targetUserId) {
+            $query->where('scanner_id', $jwtUser->id);
+        } else {
+            $query->where('user_id', $jwtUser->id);
+        }
+
+        // Filter by month/year
+        $limit = 30;
+        if ($month && $year) {
+            $m = (int) $month;
+            $y = (int) $year;
+            $startDate = Carbon::createFromDate($y, $m, 1)->startOfDay();
+            $endDate = $startDate->copy()->addMonth()->startOfDay();
+
+            $query->where('tanggal', '>=', $startDate->toDateString())
+                  ->where('tanggal', '<', $endDate->toDateString());
+            $limit = null;
+        }
+
+        $query->orderBy('tanggal', 'desc');
+
+        if ($limit) {
+            $query->limit($limit);
+        }
+
+        $history = $query->get()->map(function ($absen) {
+            return [
+                'id' => $absen->id,
+                'tanggal' => $absen->tanggal->toISOString(),
+                'waktuMasuk' => $absen->waktu_masuk ? $absen->waktu_masuk->toISOString() : null,
+                'waktuKeluar' => $absen->waktu_keluar ? $absen->waktu_keluar->toISOString() : null,
+                'status' => $absen->status,
+                'user' => $absen->user ? ['nama' => $absen->user->nama] : null,
+            ];
+        });
+
+        return response()->json($history);
+    }
+
+    /**
+     * GET /api/attendance/geofence
+     */
+    public function getGeofence()
+    {
+        $master = MasterLokasi::first();
+        if (!$master) {
+            return response()->json(['error' => 'Master lokasi belum diset'], 404);
+        }
+
+        return response()->json([
+            'data' => [
+                'latitude' => $master->latitude,
+                'longitude' => $master->longitude,
+                'radius' => $master->radius,
+            ]
+        ]);
+    }
+}
