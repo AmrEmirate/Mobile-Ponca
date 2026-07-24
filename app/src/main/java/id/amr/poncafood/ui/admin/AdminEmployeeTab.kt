@@ -314,13 +314,22 @@ fun EmployeeItem(
                                 .background(md_theme_light_primaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = initials,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = md_theme_light_onPrimaryContainer,
-                                fontSize = 13.sp
-                            )
+                            if (!employee.fotoProfil.isNullOrEmpty()) {
+                                coil.compose.AsyncImage(
+                                    model = if (employee.fotoProfil.startsWith("http")) employee.fotoProfil else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + employee.fotoProfil,
+                                    contentDescription = "Profile",
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else {
+                                Text(
+                                    text = initials,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = md_theme_light_onPrimaryContainer,
+                                    fontSize = 13.sp
+                                )
+                            }
                         }
                         Column {
                             Text(
