@@ -136,6 +136,7 @@ fun FaceRegistrationScreen(
                 instructionText = "Verifikasi Berhasil! Memproses foto..."
                 if (!isCapturing) {
                     isCapturing = true
+                    kotlinx.coroutines.delay(1500)
                     capturePhoto()
                 }
             }
