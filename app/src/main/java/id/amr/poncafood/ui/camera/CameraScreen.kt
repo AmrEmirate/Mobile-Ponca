@@ -66,6 +66,7 @@ fun CameraScreen(
     isCheckOut: Boolean = false,
     targetUserId: Int? = null,
     onPhotoTaken: () -> Unit = {},
+    onNavigateBack: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -104,7 +105,7 @@ fun CameraScreen(
     if (!isScanner && targetUserId == null && hasCheckedIn && hasCheckedOut) {
         LaunchedEffect(Unit) {
             android.widget.Toast.makeText(context, "Anda sudah absen masuk dan keluar hari ini.", android.widget.Toast.LENGTH_LONG).show()
-            onPhotoTaken()
+            onNavigateBack()
         }
         return
     }
@@ -248,6 +249,27 @@ fun CameraScreen(
     var isLivenessVerified by remember { mutableStateOf(false) }
     var isProcessing by remember { mutableStateOf(false) }
 
+
+    val options = remember {
+        FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
+            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+            .build()
+    }
+    
+    val faceDetector = remember { FaceDetection.getClient(options) }
+    val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            cameraExecutor.shutdown()
+            faceDetector.close()
+        }
+    }
+
+    val imageCapture = remember { ImageCapture.Builder().build() }
+
     LaunchedEffect(isLivenessVerified) {
         if (isLivenessVerified && !isProcessing && attendanceState !is AttendanceState.Loading) {
             isProcessing = true
@@ -291,26 +313,6 @@ fun CameraScreen(
             isLivenessVerified = false
         }
     }
-    
-    val options = remember {
-        FaceDetectorOptions.Builder()
-            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
-            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
-            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
-            .build()
-    }
-    
-    val faceDetector = remember { FaceDetection.getClient(options) }
-    val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            cameraExecutor.shutdown()
-            faceDetector.close()
-        }
-    }
-
-    val imageCapture = remember { ImageCapture.Builder().build() }
 
     Box(
         modifier = Modifier
