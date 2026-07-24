@@ -228,7 +228,8 @@ fun AdminEmployeeTab(
         EmployeeDialog(
             onDismiss = { showAddDialog = false },
             onSave = { nik, nama, email, jabatan, pwd, gaji, hari, jMasuk, jKeluar ->
-                viewModel.createEmployee(nik, nama, email, jabatan, gaji, hari, jMasuk, jKeluar)
+                val finalPwd = if (pwd.isNullOrBlank()) "123456" else pwd!!
+                viewModel.createEmployee(nik, nama, email, jabatan, finalPwd, gaji, hari, jMasuk, jKeluar)
                 showAddDialog = false
             }
         )
@@ -239,7 +240,8 @@ fun AdminEmployeeTab(
             employee = employeeToEdit,
             onDismiss = { employeeToEdit = null },
             onSave = { nik, nama, email, jabatan, pwd, gaji, hari, jMasuk, jKeluar ->
-                viewModel.updateEmployee(employeeToEdit!!.id, nik, nama, email, jabatan, employeeToEdit!!.isActive, pwd, gaji, hari, jMasuk, jKeluar)
+                val finalPwd = if (pwd.isNullOrBlank()) null else pwd
+                viewModel.updateEmployee(employeeToEdit!!.id, nik, nama, email, jabatan, employeeToEdit!!.isActive, finalPwd, gaji, hari, jMasuk, jKeluar)
                 employeeToEdit = null
             }
         )
@@ -767,9 +769,8 @@ fun EmployeeDialog(
                         }
                         Button(
                             onClick = {
-                                val finalPassword = if (password.isBlank()) "PoncaAbsensi2026" else password
                                 val gajiInt = gajiPerhari.toIntOrNull() ?: 0
-                                onSave(nik, nama, email, jabatan, finalPassword, gajiInt, hariKerja, jamMasuk, jamKeluar)
+                                onSave(nik, nama, email, jabatan, password, gajiInt, hariKerja, jamMasuk, jamKeluar)
                             },
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(12.dp),

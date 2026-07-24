@@ -69,12 +69,12 @@ class AdminEmployeeViewModel(
 
 
 
-    fun createEmployee(nik: String, nama: String, email: String, jabatan: String, gajiPerhari: Int, hariKerja: String, jamMasuk: String, jamKeluar: String) {
+    fun createEmployee(nik: String, nama: String, email: String, jabatan: String, password: String, gajiPerhari: Int, hariKerja: String, jamMasuk: String, jamKeluar: String) {
         viewModelScope.launch {
             _isLoading.value = true
             try {
                 val token = securityManager.getToken() ?: return@launch
-                val request = CreateEmployeeRequest(nik, nama, email, jabatan, "123456", gajiPerhari, hariKerja, jamMasuk, jamKeluar)
+                val request = CreateEmployeeRequest(nik, nama, email, jabatan, password, gajiPerhari, hariKerja, jamMasuk, jamKeluar)
                 val response = apiService.createEmployee("Bearer $token", request)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Karyawan berhasil ditambahkan"
