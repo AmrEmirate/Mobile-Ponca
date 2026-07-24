@@ -16,11 +16,13 @@ class PoncaSeeder extends Seeder
     {
         $this->command->info('Memulai proses seeding database...');
 
-        // Hapus data lama
+        // Hapus data lama (disable foreign key checks untuk MySQL)
+        \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
         Absensi::truncate();
         Izin::truncate();
         User::truncate();
         MasterLokasi::truncate();
+        \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
 
         // Master Lokasi
         $this->command->info('Membuat Master Lokasi...');
