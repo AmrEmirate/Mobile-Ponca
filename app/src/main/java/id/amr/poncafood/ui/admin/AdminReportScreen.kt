@@ -410,7 +410,7 @@ fun AdminReportTab(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column {
-                        LogItem(initials, log.user.nama, tanggal, wMasuk, wKeluar, displayStatus, statusColor)
+                        LogItem(initials, log.user.nama, tanggal, wMasuk, wKeluar, displayStatus, statusColor, log.user.fotoProfil)
                         if (index < filteredList.lastIndex) {
                             HorizontalDivider(
                                 color = md_theme_light_outlineVariant.copy(alpha = 0.3f),
@@ -519,7 +519,8 @@ private fun LogItem(
     checkIn: String,
     checkOut: String,
     status: String,
-    statusColor: Color
+    statusColor: Color,
+    fotoProfil: String? = null
 ) {
     Column(
         modifier = Modifier
@@ -544,13 +545,22 @@ private fun LogItem(
                         .background(md_theme_light_primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = initials,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = md_theme_light_onPrimaryContainer,
-                        fontSize = 12.sp
-                    )
+                    if (!fotoProfil.isNullOrEmpty()) {
+                        coil.compose.AsyncImage(
+                            model = if (fotoProfil.startsWith("http")) fotoProfil else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + fotoProfil,
+                            contentDescription = "Profile",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                        )
+                    } else {
+                        Text(
+                            text = initials,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = md_theme_light_onPrimaryContainer,
+                            fontSize = 12.sp
+                        )
+                    }
                 }
                 Column {
                     Text(
@@ -910,13 +920,22 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                                 .background(md_theme_light_primaryContainer),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text(
-                                                initials,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                color = md_theme_light_onPrimaryContainer,
-                                                fontSize = 12.sp
-                                            )
+                                            if (!item.fotoProfil.isNullOrEmpty()) {
+                                                coil.compose.AsyncImage(
+                                                    model = if (item.fotoProfil.startsWith("http")) item.fotoProfil else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + item.fotoProfil,
+                                                    contentDescription = "Profile",
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                                                )
+                                            } else {
+                                                Text(
+                                                    initials,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = md_theme_light_onPrimaryContainer,
+                                                    fontSize = 12.sp
+                                                )
+                                            }
                                         }
                                         Column {
                                             Text(item.nama, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)

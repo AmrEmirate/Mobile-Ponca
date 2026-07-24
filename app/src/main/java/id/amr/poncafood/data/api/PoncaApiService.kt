@@ -38,7 +38,7 @@ data class UserProfileResponse(
     val createdAt: String?
 )
 
-data class HistoryItemUser(val nama: String)
+data class HistoryItemUser(val nama: String, val fotoProfil: String? = null)
 
 data class HistoryItemResponse(
     val id: Int,
@@ -112,7 +112,7 @@ data class CreateEmployeeRequest(val nik: String, val nama: String, val email: S
 data class UpdateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String? = null, val isActive: Boolean = true, val gajiPerhari: Int? = null, val hariKerja: String? = null, val jamMasukKerja: String? = null, val jamKeluarKerja: String? = null)
 data class SimpleMessageResponse(val message: String)
 
-data class ReportUserDto(val nik: String, val nama: String, val jabatan: String?)
+data class ReportUserDto(val nik: String, val nama: String, val jabatan: String?, val fotoProfil: String? = null)
 data class ReportItemDto(
     val id: Int,
     val tanggal: String,
@@ -131,6 +131,7 @@ data class SalaryReportItemDto(
     val id: Int,
     val nik: String,
     val nama: String,
+    val fotoProfil: String? = null,
     val jabatan: String?,
     val gajiPerhari: Int,
     val totalHadir: Int,
