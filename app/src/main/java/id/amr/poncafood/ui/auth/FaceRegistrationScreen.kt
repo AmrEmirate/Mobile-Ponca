@@ -308,6 +308,7 @@ fun FaceRegistrationScreen(
                         )
                     )
                 )
+                .navigationBarsPadding()
                 .padding(top = 48.dp)
         ) {
             Surface(
