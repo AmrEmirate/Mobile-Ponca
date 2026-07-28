@@ -133,10 +133,9 @@ fun FaceRegistrationScreen(
             1 -> instructionText = "Geleng Kepala ke Kiri"
             2 -> instructionText = "Tatap Lurus & Tersenyum"
             3 -> {
-                instructionText = "Verifikasi Berhasil! Memproses foto..."
+                instructionText = "Verifikasi Berhasil! Mengambil foto..."
                 if (!isCapturing) {
                     isCapturing = true
-                    kotlinx.coroutines.delay(1500)
                     capturePhoto()
                 }
             }
@@ -148,7 +147,7 @@ fun FaceRegistrationScreen(
             .fillMaxSize()
             .background(md_theme_light_inverseSurface)
     ) {
-        if (isCapturing || currentState is LoginState.Loading) {
+        if (currentState is LoginState.Loading) {
             // Processing Screen
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -250,7 +249,7 @@ fun FaceRegistrationScreen(
             }
         }
 
-        if (!isCapturing && currentState !is LoginState.Loading) {
+        if (currentState !is LoginState.Loading) {
             // Tombol Kembali
         androidx.compose.material3.IconButton(
             onClick = onCancel,

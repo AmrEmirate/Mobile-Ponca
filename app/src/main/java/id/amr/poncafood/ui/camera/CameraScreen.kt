@@ -272,9 +272,6 @@ fun CameraScreen(
 
     LaunchedEffect(isLivenessVerified) {
         if (isLivenessVerified && !isProcessing && attendanceState !is AttendanceState.Loading) {
-            // Beri waktu sejenak (1.5 detik) agar pengguna bisa memposisikan wajah dengan jelas sebelum difoto
-            kotlinx.coroutines.delay(1500)
-            
             isProcessing = true
             val executor = ContextCompat.getMainExecutor(context)
             imageCapture.takePicture(executor, object : ImageCapture.OnImageCapturedCallback() {
