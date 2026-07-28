@@ -478,6 +478,7 @@ fun ImportExcelDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .padding(16.dp)
+                .systemBarsPadding()
                 .imePadding(),
             shape = RoundedCornerShape(16.dp),
             color = Color.White,
@@ -1192,6 +1193,7 @@ fun EmployeeDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .padding(16.dp)
+                .systemBarsPadding()
                 .imePadding(),
             shape = RoundedCornerShape(16.dp),
             color = Color.White,
