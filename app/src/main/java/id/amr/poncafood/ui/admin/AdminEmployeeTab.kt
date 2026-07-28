@@ -654,7 +654,7 @@ private fun ImportStep1Content() {
                     color = Color(0xFF7A5900)
                 )
                 Text(
-                    text = "Pastikan file Excel (.xlsx) Anda sesuai format di bawah ini agar import berhasil.",
+                    text = "Pastikan file Excel (.xlsx) Anda memiliki 3 kolom wajib berikut agar import berhasil.",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFF7A5900),
                     lineHeight = 16.sp
@@ -664,23 +664,16 @@ private fun ImportStep1Content() {
     }
 
     Text(
-        text = "Struktur Kolom yang Diperlukan:",
+        text = "Kolom Wajib Diisi:",
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurface
     )
 
     val columns = listOf(
-        Triple("A", "NIK *", "2023001"),
-        Triple("B", "Nama Lengkap *", "John Doe"),
-        Triple("C", "Email *", "john@mail.com"),
-        Triple("D", "Jabatan", "Karyawan"),
-        Triple("E", "Password", "123456"),
-        Triple("F", "Gaji/Hari", "100000"),
-        Triple("G", "Hari Kerja", "Senin sampai Sabtu"),
-        Triple("H", "Jam Masuk", "08:00"),
-        Triple("I", "Jam Keluar", "17:00"),
-        Triple("J", "Role", "KARYAWAN"),
+        Triple("A", "NIK", "2023001"),
+        Triple("B", "Nama Lengkap", "John Doe"),
+        Triple("C", "Email", "john@mail.com"),
     )
 
     Surface(
@@ -706,7 +699,7 @@ private fun ImportStep1Content() {
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(if (index % 2 == 0) Color.Transparent else bg_base)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
@@ -727,8 +720,8 @@ private fun ImportStep1Content() {
                     Text(
                         text = label,
                         style = MaterialTheme.typography.bodySmall,
-                        fontWeight = if (label.endsWith("*")) FontWeight.Bold else FontWeight.Normal,
-                        color = if (label.endsWith("*")) MaterialTheme.colorScheme.onSurface else industrial_gray,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                         fontSize = 12.sp
                     )
@@ -748,6 +741,51 @@ private fun ImportStep1Content() {
         }
     }
 
+    // Kolom opsional
+    Text(
+        text = "Kolom Opsional (D - J):",
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface
+    )
+
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = bg_base,
+        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.4f))
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            val optionalCols = listOf(
+                "D — Jabatan (default: Karyawan)",
+                "E — Password (default: 123456)",
+                "F — Gaji/Hari (default: 0)",
+                "G — Hari Kerja (default: Senin sampai Jumat)",
+                "H — Jam Masuk (default: 08:00)",
+                "I — Jam Keluar (default: 17:00)",
+                "J — Role (default: KARYAWAN)"
+            )
+            optionalCols.forEach { item ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Text("◦", fontSize = 12.sp, color = industrial_gray)
+                    Text(
+                        text = item,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = industrial_gray,
+                        lineHeight = 16.sp,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+        }
+    }
+
+    // Catatan
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = md_theme_light_primaryContainer.copy(alpha = 0.08f),
@@ -765,9 +803,8 @@ private fun ImportStep1Content() {
             )
             val notes = listOf(
                 "Baris pertama (header) akan dilewati saat import",
-                "Kolom bertanda * wajib diisi",
-                "Password default: 123456 (jika dikosongkan)",
-                "Role: ADMIN / KARYAWAN / SCANNER (default KARYAWAN)",
+                "3 kolom pertama (NIK, Nama, Email) wajib diisi",
+                "Kolom D-J boleh dikosongkan, akan diisi nilai default",
                 "Jika email sudah ada, data akan diperbarui (update)",
                 "Format file harus .xlsx (Excel)"
             )
