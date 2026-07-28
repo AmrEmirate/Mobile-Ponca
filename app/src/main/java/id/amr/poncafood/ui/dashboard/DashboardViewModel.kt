@@ -106,7 +106,10 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun loadGeofence(token: String) {
+    fun loadGeofence(token: String, force: Boolean = false) {
+        if (!force && _geofenceState.value != null) {
+            return
+        }
         viewModelScope.launch {
             try {
                 val response = api.getEmployeeGeofence("Bearer $token")

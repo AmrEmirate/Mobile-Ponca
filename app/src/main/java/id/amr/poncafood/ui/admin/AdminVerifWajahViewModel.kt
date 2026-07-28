@@ -21,13 +21,19 @@ class AdminVerifWajahViewModel(application: Application) : AndroidViewModel(appl
     private val _actionStatus = MutableStateFlow<String?>(null)
     val actionStatus: StateFlow<String?> = _actionStatus
 
-    fun fetchPendingRequests(token: String) {
+    private var hasFetched = false
+
+    fun fetchPendingRequests(token: String, force: Boolean = false) {
+        if (!force && hasFetched) {
+            return
+        }
         viewModelScope.launch {
             _isLoading.value = true
             try {
                 val response = api.getPendingFaceReverifications("Bearer $token")
                 if (response.isSuccessful) {
                     _pendingRequests.value = response.body()?.data ?: emptyList()
+                    hasFetched = true
                 }
             } catch (e: Exception) {
                 // Ignore for now

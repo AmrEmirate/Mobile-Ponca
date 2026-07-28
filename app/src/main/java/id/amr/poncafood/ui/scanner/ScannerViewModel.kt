@@ -21,7 +21,10 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
-    fun loadKaryawanList(token: String) {
+    fun loadKaryawanList(token: String, force: Boolean = false) {
+        if (!force && _karyawanList.value.isNotEmpty()) {
+            return
+        }
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null

@@ -26,7 +26,13 @@ class IzinViewModel(application: Application) : AndroidViewModel(application) {
     private val _submitState = MutableStateFlow<IzinState>(IzinState.Idle)
     val submitState: StateFlow<IzinState> = _submitState
 
-    fun loadMyIzin(token: String, targetUserId: Int? = null) {
+    private var lastTargetUserId: Int? = null
+
+    fun loadMyIzin(token: String, targetUserId: Int? = null, force: Boolean = false) {
+        if (!force && _myIzinList.value.isNotEmpty() && lastTargetUserId == targetUserId) {
+            return
+        }
+        lastTargetUserId = targetUserId
         viewModelScope.launch {
             try {
                 val response = api.getMyIzin("Bearer $token", targetUserId)

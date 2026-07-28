@@ -19,7 +19,10 @@ class AdminIzinViewModel(application: Application) : AndroidViewModel(applicatio
     private val _statusMessage = MutableStateFlow<String?>(null)
     val statusMessage: StateFlow<String?> = _statusMessage
 
-    fun loadAllIzin(token: String) {
+    fun loadAllIzin(token: String, force: Boolean = false) {
+        if (!force && _allIzinList.value.isNotEmpty()) {
+            return
+        }
         viewModelScope.launch {
             try {
                 val response = api.getAllIzin("Bearer $token")

@@ -35,7 +35,12 @@ class AdminReportViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
-    fun fetchReport() {
+    private var hasLoadedGeofence = false
+
+    fun fetchReport(force: Boolean = false) {
+        if (!force && _reportList.value.isNotEmpty()) {
+            return
+        }
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
@@ -75,7 +80,10 @@ class AdminReportViewModel(
         }
     }
 
-    fun fetchGeofence() {
+    fun fetchGeofence(force: Boolean = false) {
+        if (!force && hasLoadedGeofence) {
+            return
+        }
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
@@ -86,6 +94,7 @@ class AdminReportViewModel(
                     val geofenceData = response.body()?.data
                     if (geofenceData != null) {
                         _geofence.value = geofenceData
+                        hasLoadedGeofence = true
                     }
                 } else {
                     _error.value = "Failed to fetch geofence"
