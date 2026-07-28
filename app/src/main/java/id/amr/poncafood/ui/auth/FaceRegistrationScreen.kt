@@ -255,7 +255,8 @@ fun FaceRegistrationScreen(
             onClick = onCancel,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(top = 40.dp, start = 16.dp)
+                .statusBarsPadding()
+                .padding(top = 16.dp, start = 16.dp)
                 .background(Color.Black.copy(alpha = 0.5f), androidx.compose.foundation.shape.CircleShape)
         ) {
             androidx.compose.material3.Icon(
@@ -266,7 +267,7 @@ fun FaceRegistrationScreen(
         }
 
         Column(
-            modifier = Modifier.fillMaxSize().padding(top = 100.dp),
+            modifier = Modifier.fillMaxSize().statusBarsPadding().padding(top = 70.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
@@ -300,6 +301,7 @@ fun FaceRegistrationScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(

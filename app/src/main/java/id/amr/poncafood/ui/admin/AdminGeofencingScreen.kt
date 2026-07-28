@@ -395,7 +395,7 @@ fun AdminGeofencingScreen(
                 // Back button
                 TextButton(
                     onClick = onBack,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().navigationBarsPadding()
                 ) {
                     Text(
                         text = "← Kembali",

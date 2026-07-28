@@ -315,7 +315,14 @@ fun PoncaApp() {
         composable("status_absensi") {
             StatusAbsensiScreen(
                 onNavigateBack = {
-                    navController.popBackStack("dashboard", inclusive = false)
+                    val role = securityManager.getRole()
+                    val homeRoute = if (role == "ADMIN") "admin_report" else "dashboard"
+                    val popped = navController.popBackStack(homeRoute, inclusive = false)
+                    if (!popped) {
+                        navController.navigate(homeRoute) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    }
                 }
             )
         }

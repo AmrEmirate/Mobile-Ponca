@@ -367,7 +367,7 @@ fun PoncaNotificationDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().systemBarsPadding(),
             shape = RoundedCornerShape(16.dp),
             color = Color.White,
             shadowElevation = 8.dp
@@ -477,6 +477,7 @@ fun ImportExcelDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
+                .systemBarsPadding()
                 .padding(16.dp)
                 .imePadding(),
             shape = RoundedCornerShape(16.dp),
@@ -1191,6 +1192,7 @@ fun EmployeeDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
+                .systemBarsPadding()
                 .padding(16.dp)
                 .imePadding(),
             shape = RoundedCornerShape(16.dp),
