@@ -60,7 +60,6 @@ fun InitialLoginScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFF8F9FA)) // bg-base
-            .systemBarsPadding()
             .imePadding(),
         contentAlignment = Alignment.Center
     ) {

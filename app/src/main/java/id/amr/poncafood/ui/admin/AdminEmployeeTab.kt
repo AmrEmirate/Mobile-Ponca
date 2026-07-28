@@ -471,13 +471,15 @@ fun ImportExcelDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = true
+            decorFitsSystemWindows = false
         )
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
-                .padding(16.dp),
+                .systemBarsPadding()
+                .padding(16.dp)
+                .imePadding(),
             shape = RoundedCornerShape(16.dp),
             color = Color.White,
             shadowElevation = 8.dp
@@ -1184,13 +1186,15 @@ fun EmployeeDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = true
+            decorFitsSystemWindows = false
         )
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
-                .padding(16.dp),
+                .systemBarsPadding()
+                .padding(16.dp)
+                .imePadding(),
             shape = RoundedCornerShape(16.dp),
             color = Color.White,
             shadowElevation = 8.dp

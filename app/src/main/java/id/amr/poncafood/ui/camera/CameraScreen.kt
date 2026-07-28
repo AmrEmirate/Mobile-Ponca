@@ -492,7 +492,6 @@ fun CameraScreen(
                         )
                     )
                 )
-                .navigationBarsPadding()
                 .padding(top = 48.dp)
         ) {
             Surface(

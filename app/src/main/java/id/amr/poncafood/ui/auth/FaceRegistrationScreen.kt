@@ -255,8 +255,7 @@ fun FaceRegistrationScreen(
             onClick = onCancel,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .statusBarsPadding()
-                .padding(top = 16.dp, start = 16.dp)
+                .padding(top = 40.dp, start = 16.dp)
                 .background(Color.Black.copy(alpha = 0.5f), androidx.compose.foundation.shape.CircleShape)
         ) {
             androidx.compose.material3.Icon(
@@ -309,7 +308,6 @@ fun FaceRegistrationScreen(
                         )
                     )
                 )
-                .navigationBarsPadding()
                 .padding(top = 48.dp)
         ) {
             Surface(
