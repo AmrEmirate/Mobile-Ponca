@@ -484,6 +484,7 @@ fun CameraScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(

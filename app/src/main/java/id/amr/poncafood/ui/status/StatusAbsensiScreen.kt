@@ -52,8 +52,7 @@ fun StatusAbsensiScreen(
                         bg_base
                     )
                 )
-            )
-            .systemBarsPadding(),
+            ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.weight(0.3f))
