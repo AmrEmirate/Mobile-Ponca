@@ -55,6 +55,7 @@ fun AdminEmployeeTab(
     var showAddDialog by remember { mutableStateOf(false) }
     var employeeToEdit by remember { mutableStateOf<EmployeeDto?>(null) }
     var employeeToUploadFace by remember { mutableStateOf<EmployeeDto?>(null) }
+    var employeeToDelete by remember { mutableStateOf<EmployeeDto?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -212,7 +213,7 @@ fun AdminEmployeeTab(
                         EmployeeItem(
                             employee = employee,
                             onEdit = { employeeToEdit = employee },
-                            onDelete = { viewModel.deleteEmployee(employee.id) },
+                            onDelete = { employeeToDelete = employee },
                             onUploadFace = {
                                 employeeToUploadFace = employee
                                 imagePickerLauncher.launch("image/*")
@@ -250,10 +251,34 @@ fun AdminEmployeeTab(
     if (errorMessage != null) {
         AlertDialog(
             onDismissRequest = { viewModel.clearMessages() },
-            title = { Text("Error", fontWeight = FontWeight.Bold) },
+            title = { Text("Error") },
             text = { Text(errorMessage!!) },
-            confirmButton = { TextButton(onClick = { viewModel.clearMessages() }) { Text("OK") } },
-            shape = RoundedCornerShape(16.dp)
+            confirmButton = {
+                TextButton(onClick = { viewModel.clearMessages() }) {
+                    Text("OK")
+                }
+            }
+        )
+    }
+
+    if (employeeToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { employeeToDelete = null },
+            title = { Text("Konfirmasi Hapus") },
+            text = { Text("Apakah Anda yakin ingin menghapus ${employeeToDelete?.nama}? Tindakan ini tidak dapat dibatalkan (data akan di-soft delete jika memiliki riwayat).") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteEmployee(employeeToDelete!!.id)
+                    employeeToDelete = null
+                }) {
+                    Text("Hapus", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { employeeToDelete = null }) {
+                    Text("Batal")
+                }
+            }
         )
     }
 

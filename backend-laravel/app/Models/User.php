@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Absensi> $absensi
@@ -52,6 +53,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  */
 class User extends Authenticatable
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'nik',
         'nama',
