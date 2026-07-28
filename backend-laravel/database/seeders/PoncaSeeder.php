@@ -26,7 +26,7 @@ class PoncaSeeder extends Seeder
         // Admin
         $this->command->info('1. Seeding 1 Admin User...');
         User::create([
-            'email' => 'admin@poncafood.com',
+            'email' => 'amremirate03@gmail.com',
             'password' => Hash::make('PoncaAbsensi001'),
             'nama' => 'Administrator',
             'role' => 'ADMIN',
@@ -39,7 +39,7 @@ class PoncaSeeder extends Seeder
         $this->command->info('');
         $this->command->info('Proses seeding selesai dengan sukses!');
         $this->command->info('====================================================');
-        $this->command->info('Akun Admin   : admin@poncafood.com | Pass: PoncaAbsensi001');
+        $this->command->info('Akun Admin   : amremirate03@gmail.com | Pass: PoncaAbsensi001');
         $this->command->info('====================================================');
     }
 }
