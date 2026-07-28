@@ -39,7 +39,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val response = api.requestFaceReverification("Bearer $token")
                 if (response.isSuccessful) {
                     _reverifStatus.value = "Berhasil diajukan"
-                    loadProfile(token) // Reload profile to get new status
+                    loadProfile(token, true) // Reload profile to get new status
                 } else {
                     _reverifStatus.value = "Gagal mengajukan"
                 }
@@ -53,7 +53,10 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         _reverifStatus.value = null
     }
 
-    fun loadProfile(token: String) {
+    fun loadProfile(token: String, force: Boolean = false) {
+        if (!force && _profileState.value != null) {
+            return
+        }
         viewModelScope.launch {
             try {
                 val response = api.getProfile("Bearer $token")
@@ -65,8 +68,19 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             }
         }
     }
+    private var lastTargetUserId: Int? = null
+    private var lastMonth: Int? = null
+    private var lastYear: Int? = null
 
-    fun loadHistory(token: String, targetUserId: Int? = null, month: Int? = null, year: Int? = null) {
+    fun loadHistory(token: String, targetUserId: Int? = null, month: Int? = null, year: Int? = null, force: Boolean = false) {
+        if (!force && _historyState.value.isNotEmpty() && lastTargetUserId == targetUserId && lastMonth == month && lastYear == year) {
+            return
+        }
+        
+        lastTargetUserId = targetUserId
+        lastMonth = month
+        lastYear = year
+
         viewModelScope.launch {
             try {
                 val response = api.getHistory("Bearer $token", targetUserId, month, year)

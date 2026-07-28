@@ -46,7 +46,10 @@ class AdminEmployeeViewModel(
     val successMessage: StateFlow<String?> = _successMessage.asStateFlow()
 
 
-    fun fetchEmployees() {
+    fun fetchEmployees(force: Boolean = false) {
+        if (!force && _employees.value.isNotEmpty()) {
+            return
+        }
         viewModelScope.launch {
             _isLoading.value = true
             _errorMessage.value = null
@@ -78,7 +81,7 @@ class AdminEmployeeViewModel(
                 val response = apiService.createEmployee("Bearer $token", request)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Karyawan berhasil ditambahkan"
-                    fetchEmployees()
+                    fetchEmployees(true)
                 } else {
                     _errorMessage.value = "Failed to create employee"
                 }
@@ -100,7 +103,7 @@ class AdminEmployeeViewModel(
                 val response = apiService.updateEmployee("Bearer $token", id, request)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Karyawan berhasil diperbarui"
-                    fetchEmployees()
+                    fetchEmployees(true)
                 } else {
                     _errorMessage.value = "Failed to update employee"
                 }
@@ -120,7 +123,7 @@ class AdminEmployeeViewModel(
                 val response = apiService.deleteEmployee("Bearer $token", id)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Karyawan berhasil dihapus"
-                    fetchEmployees()
+                    fetchEmployees(true)
                 } else {
                     _errorMessage.value = "Failed to delete employee"
                 }
@@ -154,7 +157,7 @@ class AdminEmployeeViewModel(
                 val response = apiService.importEmployees("Bearer $token", body)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Berhasil import"
-                    fetchEmployees()
+                    fetchEmployees(true)
                 } else {
                     _errorMessage.value = "Gagal mengimpor data"
                 }
@@ -177,7 +180,7 @@ class AdminEmployeeViewModel(
                 val response = apiService.uploadFaceReference("Bearer $token", employeeId, request)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Foto master berhasil diupload"
-                    fetchEmployees()
+                    fetchEmployees(true)
                 } else {
                     _errorMessage.value = "Gagal upload foto master"
                 }
