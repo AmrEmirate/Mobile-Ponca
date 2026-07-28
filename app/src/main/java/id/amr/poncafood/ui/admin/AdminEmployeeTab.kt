@@ -367,7 +367,10 @@ fun PoncaNotificationDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            modifier = Modifier.fillMaxWidth().systemBarsPadding(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .systemBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 32.dp),
             shape = RoundedCornerShape(16.dp),
             color = Color.White,
             shadowElevation = 8.dp
@@ -478,7 +481,7 @@ fun ImportExcelDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .systemBarsPadding()
-                .padding(16.dp)
+                .padding(horizontal = 16.dp, vertical = 40.dp)
                 .imePadding(),
             shape = RoundedCornerShape(16.dp),
             color = Color.White,
@@ -559,7 +562,8 @@ fun ImportExcelDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                        .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 24.dp)
+                        .navigationBarsPadding(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (step > 1) {
@@ -1193,7 +1197,7 @@ fun EmployeeDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .systemBarsPadding()
-                .padding(16.dp)
+                .padding(horizontal = 16.dp, vertical = 40.dp)
                 .imePadding(),
             shape = RoundedCornerShape(16.dp),
             color = Color.White,
@@ -1443,7 +1447,10 @@ fun EmployeeDialog(
 
                     // Buttons
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 16.dp)
+                            .navigationBarsPadding(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         OutlinedButton(
