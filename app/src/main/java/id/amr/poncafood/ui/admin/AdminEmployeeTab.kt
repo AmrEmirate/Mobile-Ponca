@@ -42,6 +42,7 @@ import id.amr.poncafood.data.api.EmployeeDto
 import id.amr.poncafood.ui.theme.*
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun AdminEmployeeTab(
@@ -59,10 +60,31 @@ fun AdminEmployeeTab(
     var searchQuery by remember { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current
 
+    // Import Excel state
+    var showImportDialog by remember { mutableStateOf(false) }
+    var importSelectedUri by remember { mutableStateOf<Uri?>(null) }
+    var importSelectedFileName by remember { mutableStateOf<String?>(null) }
+    var importStep by remember { mutableIntStateOf(1) }
+
     val excelPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
-        uri?.let { viewModel.importExcel(it) }
+        uri?.let {
+            importSelectedUri = it
+            val cursor = context.contentResolver.query(it, null, null, null, null)
+            cursor?.use { c ->
+                if (c.moveToFirst()) {
+                    val nameIndex = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                    if (nameIndex >= 0) {
+                        importSelectedFileName = c.getString(nameIndex)
+                    }
+                }
+            }
+            if (importSelectedFileName == null) {
+                importSelectedFileName = it.lastPathSegment ?: "file.xlsx"
+            }
+            importStep = 3
+        }
     }
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
@@ -168,7 +190,12 @@ fun AdminEmployeeTab(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(
-                    onClick = { excelPickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") },
+                    onClick = {
+                        importSelectedUri = null
+                        importSelectedFileName = null
+                        importStep = 1
+                        showImportDialog = true
+                    },
                     modifier = Modifier.weight(1f).height(44.dp),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -249,47 +276,677 @@ fun AdminEmployeeTab(
     }
 
     if (errorMessage != null) {
-        AlertDialog(
-            onDismissRequest = { viewModel.clearMessages() },
-            title = { Text("Error") },
-            text = { Text(errorMessage!!) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.clearMessages() }) {
-                    Text("OK")
-                }
-            }
+        PoncaNotificationDialog(
+            type = NotifDialogType.ERROR,
+            title = "Terjadi Kesalahan",
+            message = errorMessage!!,
+            confirmText = "Mengerti",
+            onConfirm = { viewModel.clearMessages() },
+            onDismiss = { viewModel.clearMessages() }
         )
     }
 
     if (employeeToDelete != null) {
-        AlertDialog(
-            onDismissRequest = { employeeToDelete = null },
-            title = { Text("Konfirmasi Hapus") },
-            text = { Text("Apakah Anda yakin ingin menghapus ${employeeToDelete?.nama}? Tindakan ini tidak dapat dibatalkan (data akan di-soft delete jika memiliki riwayat).") },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.deleteEmployee(employeeToDelete!!.id)
-                    employeeToDelete = null
-                }) {
-                    Text("Hapus", color = MaterialTheme.colorScheme.error)
-                }
+        PoncaNotificationDialog(
+            type = NotifDialogType.WARNING,
+            title = "Konfirmasi Hapus",
+            message = "Apakah Anda yakin ingin menghapus ${employeeToDelete?.nama}?\n\nTindakan ini tidak dapat dibatalkan (data akan di-soft delete jika memiliki riwayat).",
+            confirmText = "Hapus",
+            dismissText = "Batal",
+            onConfirm = {
+                viewModel.deleteEmployee(employeeToDelete!!.id)
+                employeeToDelete = null
             },
-            dismissButton = {
-                TextButton(onClick = { employeeToDelete = null }) {
-                    Text("Batal")
-                }
-            }
+            onDismiss = { employeeToDelete = null }
         )
     }
 
     if (successMessage != null) {
-        AlertDialog(
-            onDismissRequest = { viewModel.clearMessages() },
-            title = { Text("Sukses ✅", fontWeight = FontWeight.Bold) },
-            text = { Text(successMessage!!) },
-            confirmButton = { TextButton(onClick = { viewModel.clearMessages() }) { Text("OK") } },
-            shape = RoundedCornerShape(16.dp)
+        PoncaNotificationDialog(
+            type = NotifDialogType.SUCCESS,
+            title = "Berhasil",
+            message = successMessage!!,
+            confirmText = "OK",
+            onConfirm = { viewModel.clearMessages() },
+            onDismiss = { viewModel.clearMessages() }
         )
+    }
+
+    if (showImportDialog) {
+        ImportExcelDialog(
+            step = importStep,
+            selectedFileName = importSelectedFileName,
+            onPickFile = {
+                excelPickerLauncher.launch("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+            },
+            onNextStep = { importStep = it },
+            onImport = {
+                importSelectedUri?.let { viewModel.importExcel(it) }
+                showImportDialog = false
+                importSelectedUri = null
+                importSelectedFileName = null
+                importStep = 1
+            },
+            onDismiss = {
+                showImportDialog = false
+                importSelectedUri = null
+                importSelectedFileName = null
+                importStep = 1
+            }
+        )
+    }
+}
+
+enum class NotifDialogType { SUCCESS, ERROR, WARNING }
+
+@Composable
+fun PoncaNotificationDialog(
+    type: NotifDialogType,
+    title: String,
+    message: String,
+    confirmText: String,
+    dismissText: String? = null,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val accentColor = when (type) {
+        NotifDialogType.SUCCESS -> success_color
+        NotifDialogType.ERROR -> md_theme_light_error
+        NotifDialogType.WARNING -> warning_color
+    }
+    val icon = when (type) {
+        NotifDialogType.SUCCESS -> "✅"
+        NotifDialogType.ERROR -> "❌"
+        NotifDialogType.WARNING -> "⚠️"
+    }
+    val iconBgColor = when (type) {
+        NotifDialogType.SUCCESS -> success_color.copy(alpha = 0.1f)
+        NotifDialogType.ERROR -> md_theme_light_error.copy(alpha = 0.1f)
+        NotifDialogType.WARNING -> warning_color.copy(alpha = 0.1f)
+    }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = Color.White,
+            shadowElevation = 8.dp
+        ) {
+            Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(5.dp)
+                        .background(accentColor)
+                )
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(CircleShape)
+                            .background(iconBgColor),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(icon, fontSize = 28.sp)
+                    }
+
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = industrial_gray,
+                        lineHeight = 20.sp,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    if (dismissText != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = onDismiss,
+                                modifier = Modifier.weight(1f).height(46.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = industrial_gray)
+                            ) {
+                                Text(dismissText, fontWeight = FontWeight.Bold)
+                            }
+                            Button(
+                                onClick = onConfirm,
+                                modifier = Modifier.weight(1f).height(46.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (type == NotifDialogType.WARNING) md_theme_light_error else md_theme_light_primaryContainer,
+                                    contentColor = if (type == NotifDialogType.WARNING) Color.White else md_theme_light_onPrimaryContainer
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                            ) {
+                                Text(confirmText, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    } else {
+                        Button(
+                            onClick = onConfirm,
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = md_theme_light_primaryContainer,
+                                contentColor = md_theme_light_onPrimaryContainer
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                        ) {
+                            Text(confirmText, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ImportExcelDialog(
+    step: Int,
+    selectedFileName: String?,
+    onPickFile: () -> Unit,
+    onNextStep: (Int) -> Unit,
+    onImport: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.95f)
+                .padding(16.dp)
+                .imePadding(),
+            shape = RoundedCornerShape(16.dp),
+            color = Color.White,
+            shadowElevation = 8.dp
+        ) {
+            Column {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(md_theme_light_primaryContainer.copy(alpha = 0.2f))
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("📥", fontSize = 22.sp)
+                        Column {
+                            Text(
+                                text = "Import Data Excel",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.Black
+                            )
+                            Text(
+                                text = "Langkah $step dari 3",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = industrial_gray
+                            )
+                        }
+                    }
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
+                        Icon(Icons.Default.Close, contentDescription = "Tutup", tint = Color.Black)
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    for (i in 1..3) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(4.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(
+                                    if (i <= step) md_theme_light_primaryContainer
+                                    else md_theme_light_outlineVariant.copy(alpha = 0.5f)
+                                )
+                        )
+                    }
+                }
+
+                HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
+
+                val scrollState = rememberScrollState()
+                Column(
+                    modifier = Modifier
+                        .padding(24.dp)
+                        .weight(1f, fill = false)
+                        .verticalScroll(scrollState),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    when (step) {
+                        1 -> ImportStep1Content()
+                        2 -> ImportStep2Content(onPickFile = onPickFile)
+                        3 -> ImportStep3Content(fileName = selectedFileName ?: "file.xlsx")
+                    }
+                }
+
+                HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (step > 1) {
+                        OutlinedButton(
+                            onClick = { onNextStep(step - 1) },
+                            modifier = Modifier.weight(1f).height(46.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Black)
+                        ) {
+                            Text("← Kembali", fontWeight = FontWeight.Bold)
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.weight(1f).height(46.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Black)
+                        ) {
+                            Text("Batal", fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    when (step) {
+                        1 -> {
+                            Button(
+                                onClick = { onNextStep(2) },
+                                modifier = Modifier.weight(1f).height(46.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = md_theme_light_primaryContainer,
+                                    contentColor = md_theme_light_onPrimaryContainer
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                            ) {
+                                Text("Lanjut →", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        2 -> {
+                            Button(
+                                onClick = onPickFile,
+                                modifier = Modifier.weight(1f).height(46.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = md_theme_light_primaryContainer,
+                                    contentColor = md_theme_light_onPrimaryContainer
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                            ) {
+                                Text("📂 Pilih File", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        3 -> {
+                            Button(
+                                onClick = onImport,
+                                modifier = Modifier.weight(1f).height(46.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = success_color,
+                                    contentColor = Color.White
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                            ) {
+                                Text("📥 Import Sekarang", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ImportStep1Content() {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = warning_color.copy(alpha = 0.08f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, warning_color.copy(alpha = 0.3f))
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Text("⚠️", fontSize = 18.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Perhatikan Format Excel",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF7A5900)
+                )
+                Text(
+                    text = "Pastikan file Excel (.xlsx) Anda sesuai format di bawah ini agar import berhasil.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFF7A5900),
+                    lineHeight = 16.sp
+                )
+            }
+        }
+    }
+
+    Text(
+        text = "Struktur Kolom yang Diperlukan:",
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface
+    )
+
+    val columns = listOf(
+        Triple("A", "NIK *", "2023001"),
+        Triple("B", "Nama Lengkap *", "John Doe"),
+        Triple("C", "Email *", "john@mail.com"),
+        Triple("D", "Jabatan", "Karyawan"),
+        Triple("E", "Password", "123456"),
+        Triple("F", "Gaji/Hari", "100000"),
+        Triple("G", "Hari Kerja", "Senin sampai Sabtu"),
+        Triple("H", "Jam Masuk", "08:00"),
+        Triple("I", "Jam Keluar", "17:00"),
+        Triple("J", "Role", "KARYAWAN"),
+    )
+
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = surface_container_lowest,
+        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.6f))
+    ) {
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(md_theme_light_primaryContainer.copy(alpha = 0.15f))
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+            ) {
+                Text("Kolom", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.width(46.dp), color = industrial_gray)
+                Text("Isi", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), color = industrial_gray)
+                Text("Contoh", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), color = industrial_gray)
+            }
+            HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
+
+            columns.forEachIndexed { index, (col, label, example) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(if (index % 2 == 0) Color.Transparent else bg_base)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = md_theme_light_primaryContainer.copy(alpha = 0.3f),
+                        modifier = Modifier.width(30.dp)
+                    ) {
+                        Text(
+                            text = col,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = md_theme_light_onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            fontSize = 11.sp
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = if (label.endsWith("*")) FontWeight.Bold else FontWeight.Normal,
+                        color = if (label.endsWith("*")) MaterialTheme.colorScheme.onSurface else industrial_gray,
+                        modifier = Modifier.weight(1f),
+                        fontSize = 12.sp
+                    )
+                    Text(
+                        text = example,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = md_theme_light_onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Monospace
+                    )
+                }
+                if (index < columns.lastIndex) {
+                    HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.3f))
+                }
+            }
+        }
+    }
+
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = md_theme_light_primaryContainer.copy(alpha = 0.08f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primaryContainer.copy(alpha = 0.3f))
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = "📝 Catatan Penting:",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = md_theme_light_onPrimaryContainer
+            )
+            val notes = listOf(
+                "Baris pertama (header) akan dilewati saat import",
+                "Kolom bertanda * wajib diisi",
+                "Password default: 123456 (jika dikosongkan)",
+                "Role: ADMIN / KARYAWAN / SCANNER (default KARYAWAN)",
+                "Jika email sudah ada, data akan diperbarui (update)",
+                "Format file harus .xlsx (Excel)"
+            )
+            notes.forEach { note ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Text("•", fontSize = 12.sp, color = md_theme_light_onPrimaryContainer)
+                    Text(
+                        text = note,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = industrial_gray,
+                        lineHeight = 16.sp,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ImportStep2Content(onPickFile: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Box(
+            modifier = Modifier
+                .size(80.dp)
+                .clip(CircleShape)
+                .background(md_theme_light_primaryContainer.copy(alpha = 0.15f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("📄", fontSize = 40.sp)
+        }
+
+        Text(
+            text = "Pilih File Excel",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Text(
+            text = "Pilih file .xlsx yang sudah sesuai format pada langkah sebelumnya.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = industrial_gray,
+            lineHeight = 20.sp,
+            modifier = Modifier.padding(horizontal = 16.dp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Surface(
+            onClick = onPickFile,
+            shape = RoundedCornerShape(12.dp),
+            color = bg_base,
+            border = androidx.compose.foundation.BorderStroke(
+                2.dp,
+                md_theme_light_outlineVariant
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("📂", fontSize = 32.sp)
+                Text(
+                    text = "Tap untuk memilih file",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = md_theme_light_onPrimaryContainer
+                )
+                Text(
+                    text = "Format: .xlsx",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = industrial_gray
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun ImportStep3Content(fileName: String) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Box(
+            modifier = Modifier
+                .size(80.dp)
+                .clip(CircleShape)
+                .background(success_color.copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("✅", fontSize = 40.sp)
+        }
+
+        Text(
+            text = "File Siap Diimport",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = surface_container_lowest,
+            border = androidx.compose.foundation.BorderStroke(1.dp, success_color.copy(alpha = 0.3f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(success_color.copy(alpha = 0.1f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("📊", fontSize = 22.sp)
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = fileName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "File Excel (.xlsx)",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = industrial_gray
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = success_color.copy(alpha = 0.1f)
+                ) {
+                    Text(
+                        text = "Siap",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = success_color,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+            }
+        }
+
+        Text(
+            text = "Tekan \"Import Sekarang\" untuk memproses data karyawan dari file ini.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = industrial_gray,
+            lineHeight = 20.sp,
+            modifier = Modifier.padding(horizontal = 16.dp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
@@ -310,7 +967,6 @@ fun EmployeeItem(
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-            // Left color bar
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
@@ -321,7 +977,6 @@ fun EmployeeItem(
                 modifier = Modifier.padding(14.dp).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Top row: avatar + info + status badge
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -377,7 +1032,6 @@ fun EmployeeItem(
                         }
                     }
 
-                    // Status badge
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = if (employee.isActive) success_color.copy(alpha = 0.1f) else md_theme_light_error.copy(alpha = 0.1f)
@@ -392,7 +1046,6 @@ fun EmployeeItem(
                     }
                 }
 
-                // Work info row
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = bg_base,
@@ -430,7 +1083,6 @@ fun EmployeeItem(
                     }
                 }
 
-                // Action buttons row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -521,23 +1173,38 @@ fun EmployeeDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(if (employee == null) "➕" else "✏️", fontSize = 20.sp)
-                        Text(
-                            text = if (employee == null) "Tambah Karyawan" else "Edit Karyawan",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(md_theme_light_primaryContainer.copy(alpha = 0.4f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(if (employee == null) "➕" else "✏️", fontSize = 20.sp)
+                        }
+                        Column {
+                            Text(
+                                text = if (employee == null) "Tambah Karyawan" else "Edit Karyawan",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.Black
+                            )
+                            Text(
+                                text = if (employee == null) "Isi data karyawan baru" else "Perbarui data karyawan",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = industrial_gray
+                            )
+                        }
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
                         Icon(Icons.Default.Close, contentDescription = "Tutup", tint = Color.Black)
                     }
                 }
 
-                val scrollState = androidx.compose.foundation.rememberScrollState()
+                val scrollState = rememberScrollState()
                 Column(
                     modifier = Modifier
                         .padding(horizontal = 24.dp, vertical = 16.dp)
@@ -545,67 +1212,19 @@ fun EmployeeDialog(
                         .verticalScroll(scrollState),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // NIK
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Nomor Induk Karyawan (NIK)", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
-                        OutlinedTextField(
-                            value = nik,
-                            onValueChange = { nik = it },
-                            placeholder = { Text("Contoh: 2023001", color = Color.Gray, fontSize = 14.sp) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedBorderColor = md_theme_light_outlineVariant,
-                                focusedBorderColor = md_theme_light_primaryContainer
-                            ),
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
-                        )
-                    }
+                    // Section: Informasi Dasar
+                    SectionHeader(icon = "👤", title = "Informasi Dasar")
 
-                    // Nama Lengkap
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Nama Lengkap", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
-                        OutlinedTextField(
-                            value = nama,
-                            onValueChange = { nama = it },
-                            placeholder = { Text("Masukkan nama lengkap", color = Color.Gray, fontSize = 14.sp) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedBorderColor = md_theme_light_outlineVariant,
-                                focusedBorderColor = md_theme_light_primaryContainer
-                            ),
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
-                        )
-                    }
+                    FormField(label = "Nomor Induk Karyawan (NIK)", value = nik, onValueChange = { nik = it }, placeholder = "Contoh: 2023001")
+                    FormField(label = "Nama Lengkap", value = nama, onValueChange = { nama = it }, placeholder = "Masukkan nama lengkap")
+                    FormField(label = "Email", value = email, onValueChange = { email = it }, placeholder = "nama@gmail.com", keyboardType = KeyboardType.Email)
 
-                    // Email
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Email", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
-                        OutlinedTextField(
-                            value = email,
-                            onValueChange = { email = it },
-                            placeholder = { Text("nama@gmail.com", color = Color.Gray, fontSize = 14.sp) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedBorderColor = md_theme_light_outlineVariant,
-                                focusedBorderColor = md_theme_light_primaryContainer
-                            ),
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
-                        )
-                    }
-
-                    // Jabatan
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    // Jabatan dropdown
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Jabatan", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
                         var expanded by remember { mutableStateOf(false) }
                         val jabatanOptions = listOf("admin", "Karyawan")
-                        
+
                         Box(modifier = Modifier.fillMaxWidth()) {
                             OutlinedTextField(
                                 value = jabatan,
@@ -627,14 +1246,14 @@ fun EmployeeDialog(
                                 textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
                             )
                             Box(modifier = Modifier.matchParentSize().clickable { expanded = true })
-                            
-                            androidx.compose.material3.DropdownMenu(
+
+                            DropdownMenu(
                                 expanded = expanded,
                                 onDismissRequest = { expanded = false },
                                 modifier = Modifier.fillMaxWidth(0.85f).background(Color.White)
                             ) {
                                 jabatanOptions.forEach { option ->
-                                    androidx.compose.material3.DropdownMenuItem(
+                                    DropdownMenuItem(
                                         text = { Text(option) },
                                         onClick = {
                                             jabatan = option
@@ -646,9 +1265,13 @@ fun EmployeeDialog(
                         }
                     }
 
-                    // Password
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Password (Default)", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
+                    HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
+
+                    // Section: Keamanan
+                    SectionHeader(icon = "🔒", title = "Keamanan")
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Password", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
                         OutlinedTextField(
                             value = password,
                             onValueChange = { password = it },
@@ -670,40 +1293,34 @@ fun EmployeeDialog(
                             ),
                             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
                         )
-                        Text(
-                            text = "*Password default dapat diubah oleh karyawan setelah login pertama.",
-                            fontSize = 10.sp,
-                            color = Color(0xFF888888),
-                            lineHeight = 12.sp,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = md_theme_light_primaryContainer.copy(alpha = 0.1f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "💡 Password default dapat diubah oleh karyawan setelah login pertama.",
+                                fontSize = 11.sp,
+                                color = industrial_gray,
+                                lineHeight = 14.sp,
+                                modifier = Modifier.padding(8.dp)
+                            )
+                        }
                     }
 
-                    // Gaji Perhari
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Gaji Perhari (Rp)", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
-                        OutlinedTextField(
-                            value = gajiPerhari,
-                            onValueChange = { gajiPerhari = it },
-                            placeholder = { Text("0", color = Color.Gray, fontSize = 14.sp) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedBorderColor = md_theme_light_outlineVariant,
-                                focusedBorderColor = md_theme_light_primaryContainer
-                            ),
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
-                        )
-                    }
+                    HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
 
-                    // Hari Kerja
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    // Section: Pengaturan Kerja
+                    SectionHeader(icon = "⏰", title = "Pengaturan Kerja")
+
+                    FormField(label = "Gaji Perhari (Rp)", value = gajiPerhari, onValueChange = { gajiPerhari = it }, placeholder = "0", keyboardType = KeyboardType.Number)
+
+                    // Hari Kerja dropdown
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Hari Masuk", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
                         var expandedHari by remember { mutableStateOf(false) }
                         val hariOptions = listOf("Senin sampai Sabtu", "Senin sampai Jumat")
-                        
+
                         Box(modifier = Modifier.fillMaxWidth()) {
                             OutlinedTextField(
                                 value = hariKerja,
@@ -725,14 +1342,14 @@ fun EmployeeDialog(
                                 textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
                             )
                             Box(modifier = Modifier.matchParentSize().clickable { expandedHari = true })
-                            
-                            androidx.compose.material3.DropdownMenu(
+
+                            DropdownMenu(
                                 expanded = expandedHari,
                                 onDismissRequest = { expandedHari = false },
                                 modifier = Modifier.fillMaxWidth(0.85f).background(Color.White)
                             ) {
                                 hariOptions.forEach { option ->
-                                    androidx.compose.material3.DropdownMenuItem(
+                                    DropdownMenuItem(
                                         text = { Text(option) },
                                         onClick = {
                                             hariKerja = option
@@ -743,13 +1360,12 @@ fun EmployeeDialog(
                             }
                         }
                     }
-                    
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        // Jam Masuk
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Jam Masuk", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
                             OutlinedTextField(
                                 value = jamMasuk,
@@ -766,8 +1382,7 @@ fun EmployeeDialog(
                             )
                         }
 
-                        // Jam Keluar
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Jam Keluar", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
                             OutlinedTextField(
                                 value = jamKeluar,
@@ -790,7 +1405,7 @@ fun EmployeeDialog(
                     // Buttons
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         OutlinedButton(
                             onClick = onDismiss,
@@ -820,5 +1435,56 @@ fun EmployeeDialog(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SectionHeader(icon: String, title: String) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(md_theme_light_primaryContainer.copy(alpha = 0.2f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(icon, fontSize = 14.sp)
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+@Composable
+private fun FormField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = { Text(placeholder, color = Color.Gray, fontSize = 14.sp) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(10.dp),
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = md_theme_light_outlineVariant,
+                focusedBorderColor = md_theme_light_primaryContainer
+            ),
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
+        )
     }
 }
