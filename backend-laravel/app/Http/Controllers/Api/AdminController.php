@@ -163,7 +163,7 @@ class AdminController extends Controller
      */
     public function getEmployees()
     {
-        $employees = User::whereIn('role', ['KARYAWAN', 'SCANNER'])
+        $employees = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
             ->select('id', 'nik', 'nama', 'email', 'jabatan', 'is_active', 'gaji_perhari', 'hari_kerja', 'jam_masuk_kerja', 'jam_keluar_kerja', 'foto_profil')
             ->orderBy('nama')
             ->get()
@@ -173,7 +173,7 @@ class AdminController extends Controller
                     'nik' => $emp->nik,
                     'nama' => $emp->nama,
                     'email' => $emp->email,
-                    'jabatan' => $emp->jabatan,
+                    'jabatan' => $emp->jabatan ?? '',
                     'isActive' => $emp->is_active,
                     'gajiPerhari' => $emp->gaji_perhari,
                     'hariKerja' => $emp->hari_kerja,
@@ -287,6 +287,16 @@ class AdminController extends Controller
         }
 
         $user = User::findOrFail($id);
+
+        if ($user->email === 'amremirate03@gmail.com') {
+            if ($role !== 'ADMIN') {
+                return response()->json(['error' => 'Role akun Admin Utama tidak boleh diubah'], 403);
+            }
+            if (isset($data['is_active']) && $data['is_active'] == false) {
+                return response()->json(['error' => 'Akun Admin Utama tidak boleh dinonaktifkan'], 403);
+            }
+        }
+
         $user->update($data);
 
         return response()->json([
@@ -300,15 +310,20 @@ class AdminController extends Controller
      */
     public function deleteEmployee(int $id)
     {
+        $user = User::findOrFail($id);
+        if ($user->email === 'amremirate03@gmail.com') {
+            return response()->json(['error' => 'Akun Admin Utama tidak dapat dihapus'], 403);
+        }
+
         $absensiCount = Absensi::where('user_id', $id)->count();
         $izinCount = \App\Models\Izin::where('user_id', $id)->count();
 
         if ($absensiCount > 0 || $izinCount > 0) {
-            User::where('id', $id)->update(['is_active' => false]);
+            $user->update(['is_active' => false]);
             return response()->json(['message' => 'Karyawan memiliki riwayat data, sehingga hanya dinonaktifkan (Soft Delete).']);
         }
 
-        User::destroy($id);
+        $user->delete();
         return response()->json(['message' => 'Karyawan berhasil dihapus permanen']);
     }
 
@@ -577,7 +592,7 @@ class AdminController extends Controller
             'nik' => $emp->nik,
             'nama' => $emp->nama,
             'email' => $emp->email,
-            'jabatan' => $emp->jabatan,
+            'jabatan' => $emp->jabatan ?? '',
             'isActive' => $emp->is_active,
             'gajiPerhari' => $emp->gaji_perhari,
             'hariKerja' => $emp->hari_kerja,

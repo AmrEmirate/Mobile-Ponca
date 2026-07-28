@@ -156,7 +156,7 @@ fun ProfilScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     ) {
                         Text(
-                            text = profile?.jabatan ?: "Karyawan",
+                            text = if (profile?.role == "ADMIN") "Admin" else "Karyawan",
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelMedium,
                             color = surface_container_lowest
@@ -174,7 +174,7 @@ fun ProfilScreen(
             ) {
                 ProfileInfoCard(icon = "🪪", label = "NIK", value = profile?.nik ?: "-")
                 ProfileInfoCard(icon = "✉️", label = "Email", value = profile?.email ?: "-")
-                ProfileInfoCard(icon = "🏭", label = "Departemen", value = profile?.jabatan ?: "-")
+                ProfileInfoCard(icon = "🏭", label = "Departemen", value = if (profile?.role == "ADMIN") "Admin" else "Karyawan")
                 
                 val joinDate = remember(profile?.createdAt) {
                     if (profile?.createdAt != null) {
