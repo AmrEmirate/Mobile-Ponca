@@ -14,10 +14,16 @@ import kotlinx.coroutines.launch
 import id.amr.poncafood.data.api.UserProfileResponse
 import id.amr.poncafood.data.api.HistoryItemResponse
 import id.amr.poncafood.data.api.GeofenceDto
+import id.amr.poncafood.data.local.OfflineCacheManager
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 
 class DashboardViewModel(application: Application) : AndroidViewModel(application) {
     private val api = ApiClient.getClient(application)
     private val securityManager = id.amr.poncafood.data.local.SecurityManager(application)
+    private val cache = OfflineCacheManager(application)
+    private val gson = Gson()
+
     private val _attendanceState = MutableStateFlow<AttendanceState>(AttendanceState.Idle)
     val attendanceState: StateFlow<AttendanceState> = _attendanceState
 
@@ -57,17 +63,36 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         if (!force && _profileState.value != null) {
             return
         }
+
+        // Load from cache first
+        if (_profileState.value == null) {
+            try {
+                val cached = cache.getJson(OfflineCacheManager.KEY_PROFILE)
+                if (cached != null) {
+                    _profileState.value = gson.fromJson(cached, UserProfileResponse::class.java)
+                }
+            } catch (e: Exception) {
+                // Ignore cache parse errors
+            }
+        }
+
         viewModelScope.launch {
             try {
                 val response = api.getProfile("Bearer $token")
                 if (response.isSuccessful) {
-                    _profileState.value = response.body()
+                    val profile = response.body()
+                    _profileState.value = profile
+                    // Save to cache
+                    if (profile != null) {
+                        cache.saveJson(OfflineCacheManager.KEY_PROFILE, gson.toJson(profile))
+                    }
                 }
             } catch (e: Exception) {
-                // Handle error silently or show a message
+                // Offline — cache sudah di-load di atas, jadi data tetap tampil
             }
         }
     }
+
     private var lastTargetUserId: Int? = null
     private var lastMonth: Int? = null
     private var lastYear: Int? = null
@@ -81,12 +106,32 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         lastMonth = month
         lastYear = year
 
+        val cacheKey = OfflineCacheManager.historyKey(targetUserId, month, year)
+
+        // Load from cache first
+        if (_historyState.value.isEmpty() || force) {
+            try {
+                val cached = cache.getJson(cacheKey)
+                if (cached != null) {
+                    val type = object : TypeToken<List<HistoryItemResponse>>() {}.type
+                    val cachedList: List<HistoryItemResponse> = gson.fromJson(cached, type)
+                    if (cachedList.isNotEmpty()) {
+                        _historyState.value = cachedList
+                    }
+                }
+            } catch (e: Exception) {
+                // Ignore cache parse errors
+            }
+        }
+
         viewModelScope.launch {
             try {
                 val response = api.getHistory("Bearer $token", targetUserId, month, year)
                 if (response.isSuccessful) {
                     val historyList = response.body() ?: emptyList()
                     _historyState.value = historyList
+                    // Save to cache
+                    cache.saveJson(cacheKey, gson.toJson(historyList))
                     
                     if (targetUserId == null) {
                         val now = java.time.LocalDateTime.now()
@@ -101,7 +146,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                     }
                 }
             } catch (e: Exception) {
-                // Handle error
+                // Offline — cache sudah di-load di atas
             }
         }
     }
@@ -110,14 +155,32 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         if (!force && _geofenceState.value != null) {
             return
         }
+
+        // Load from cache first
+        if (_geofenceState.value == null) {
+            try {
+                val cached = cache.getJson(OfflineCacheManager.KEY_GEOFENCE)
+                if (cached != null) {
+                    _geofenceState.value = gson.fromJson(cached, GeofenceDto::class.java)
+                }
+            } catch (e: Exception) {
+                // Ignore cache parse errors
+            }
+        }
+
         viewModelScope.launch {
             try {
                 val response = api.getEmployeeGeofence("Bearer $token")
                 if (response.isSuccessful) {
-                    _geofenceState.value = response.body()?.data
+                    val geofence = response.body()?.data
+                    _geofenceState.value = geofence
+                    // Save to cache
+                    if (geofence != null) {
+                        cache.saveJson(OfflineCacheManager.KEY_GEOFENCE, gson.toJson(geofence))
+                    }
                 }
             } catch (e: Exception) {
-                // Handle error
+                // Offline — cache sudah di-load di atas
             }
         }
     }

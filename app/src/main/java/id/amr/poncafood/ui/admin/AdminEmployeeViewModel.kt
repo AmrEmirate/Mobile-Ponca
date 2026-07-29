@@ -13,6 +13,9 @@ import id.amr.poncafood.data.api.PoncaApiService
 import id.amr.poncafood.data.api.ApiClient
 import id.amr.poncafood.data.api.UpdateEmployeeRequest
 import id.amr.poncafood.data.local.SecurityManager
+import id.amr.poncafood.data.local.OfflineCacheManager
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,8 +24,6 @@ import okhttp3.MultipartBody
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.asRequestBody
 
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import java.io.File
 import java.io.FileOutputStream
 
@@ -32,6 +33,8 @@ class AdminEmployeeViewModel(
 ) : ViewModel() {
 
     private val apiService = ApiClient.getClient(context)
+    private val cache = OfflineCacheManager(context)
+    private val gson = Gson()
 
     private val _employees = MutableStateFlow<List<EmployeeDto>>(emptyList())
     val employees: StateFlow<List<EmployeeDto>> = _employees.asStateFlow()
@@ -67,6 +70,23 @@ class AdminEmployeeViewModel(
         if (!force && _employees.value.isNotEmpty()) {
             return
         }
+
+        // Load from cache first
+        if (_employees.value.isEmpty()) {
+            try {
+                val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_EMPLOYEES)
+                if (cached != null) {
+                    val type = object : TypeToken<List<EmployeeDto>>() {}.type
+                    val cachedList: List<EmployeeDto> = gson.fromJson(cached, type)
+                    if (cachedList.isNotEmpty()) {
+                        _employees.value = cachedList
+                    }
+                }
+            } catch (e: Exception) {
+                // Ignore cache parse errors
+            }
+        }
+
         viewModelScope.launch {
             _isLoading.value = true
             _errorMessage.value = null
@@ -74,13 +94,19 @@ class AdminEmployeeViewModel(
                 val token = securityManager.getToken() ?: return@launch
                 val response = apiService.getEmployees("Bearer $token")
                 if (response.isSuccessful) {
-                    _employees.value = response.body()?.data ?: emptyList()
+                    val list = response.body()?.data ?: emptyList()
+                    _employees.value = list
+                    cache.saveJson(OfflineCacheManager.KEY_ADMIN_EMPLOYEES, gson.toJson(list))
                 } else {
-                    _errorMessage.value = "Failed to fetch employees"
+                    if (_employees.value.isEmpty()) {
+                        _errorMessage.value = "Failed to fetch employees"
+                    }
                 }
             } catch (e: Exception) {
                 Log.e("AdminEmployeeVM", "Error fetching employees", e)
-                _errorMessage.value = "An error occurred"
+                if (_employees.value.isEmpty()) {
+                    _errorMessage.value = "An error occurred"
+                }
             } finally {
                 _isLoading.value = false
             }

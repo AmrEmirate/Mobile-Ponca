@@ -6,12 +6,17 @@ import androidx.lifecycle.viewModelScope
 import id.amr.poncafood.data.api.ApiClient
 import id.amr.poncafood.data.api.IzinItemResponse
 import id.amr.poncafood.data.api.StatusRequest
+import id.amr.poncafood.data.local.OfflineCacheManager
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class AdminIzinViewModel(application: Application) : AndroidViewModel(application) {
     private val api = ApiClient.getClient(application)
+    private val cache = OfflineCacheManager(application)
+    private val gson = Gson()
 
     private val _allIzinList = MutableStateFlow<List<IzinItemResponse>>(emptyList())
     val allIzinList: StateFlow<List<IzinItemResponse>> = _allIzinList
@@ -23,14 +28,33 @@ class AdminIzinViewModel(application: Application) : AndroidViewModel(applicatio
         if (!force && _allIzinList.value.isNotEmpty()) {
             return
         }
+
+        // Load from cache first
+        if (_allIzinList.value.isEmpty()) {
+            try {
+                val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_IZIN_ALL)
+                if (cached != null) {
+                    val type = object : TypeToken<List<IzinItemResponse>>() {}.type
+                    val cachedList: List<IzinItemResponse> = gson.fromJson(cached, type)
+                    if (cachedList.isNotEmpty()) {
+                        _allIzinList.value = cachedList
+                    }
+                }
+            } catch (e: Exception) {
+                // Ignore cache parse errors
+            }
+        }
+
         viewModelScope.launch {
             try {
                 val response = api.getAllIzin("Bearer $token")
                 if (response.isSuccessful) {
-                    _allIzinList.value = response.body()?.data ?: emptyList()
+                    val list = response.body()?.data ?: emptyList()
+                    _allIzinList.value = list
+                    cache.saveJson(OfflineCacheManager.KEY_ADMIN_IZIN_ALL, gson.toJson(list))
                 }
             } catch (e: Exception) {
-                // Ignore for now
+                // Offline — cache sudah di-load di atas
             }
         }
     }
@@ -42,7 +66,7 @@ class AdminIzinViewModel(application: Application) : AndroidViewModel(applicatio
                 val response = api.updateIzinStatus("Bearer $token", id, request)
                 if (response.isSuccessful) {
                     _statusMessage.value = "Berhasil mengubah status izin."
-                    loadAllIzin(token)
+                    loadAllIzin(token, force = true)
                 } else {
                     _statusMessage.value = "Gagal mengubah status."
                 }

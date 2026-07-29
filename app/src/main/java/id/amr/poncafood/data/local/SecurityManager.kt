@@ -9,6 +9,7 @@ class SecurityManager(context: Context) {
         PREFS_NAME,
         Context.MODE_PRIVATE
     )
+    private val offlineCache = OfflineCacheManager(context)
 
     init {
         // Migrasi: hapus file encrypted prefs lama yang bisa menyebabkan crash
@@ -54,6 +55,7 @@ class SecurityManager(context: Context) {
 
     fun clearToken() {
         sharedPreferences.edit().remove(KEY_TOKEN).remove(KEY_ROLE).remove(KEY_PIN).remove(KEY_LAST_COMPLETED_DATE).apply()
+        offlineCache.clearAll()
     }
 
     fun setLastCompletedAttendanceDate(dateStr: String) {
@@ -66,6 +68,7 @@ class SecurityManager(context: Context) {
 
     fun clearAll() {
         sharedPreferences.edit().clear().apply()
+        offlineCache.clearAll()
     }
 
     fun getDeviceId(): String {

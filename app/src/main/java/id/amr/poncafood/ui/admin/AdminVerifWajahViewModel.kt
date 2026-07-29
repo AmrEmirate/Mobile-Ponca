@@ -5,12 +5,17 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import id.amr.poncafood.data.api.ApiClient
 import id.amr.poncafood.data.api.FaceReverificationUserDto
+import id.amr.poncafood.data.local.OfflineCacheManager
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class AdminVerifWajahViewModel(application: Application) : AndroidViewModel(application) {
     private val api = ApiClient.getClient(application)
+    private val cache = OfflineCacheManager(application)
+    private val gson = Gson()
 
     private val _pendingRequests = MutableStateFlow<List<FaceReverificationUserDto>>(emptyList())
     val pendingRequests: StateFlow<List<FaceReverificationUserDto>> = _pendingRequests
@@ -27,16 +32,34 @@ class AdminVerifWajahViewModel(application: Application) : AndroidViewModel(appl
         if (!force && hasFetched) {
             return
         }
+
+        // Load from cache first
+        if (!hasFetched) {
+            try {
+                val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_FACE_VERIF)
+                if (cached != null) {
+                    val type = object : TypeToken<List<FaceReverificationUserDto>>() {}.type
+                    val cachedList: List<FaceReverificationUserDto> = gson.fromJson(cached, type)
+                    _pendingRequests.value = cachedList
+                    hasFetched = true
+                }
+            } catch (e: Exception) {
+                // Ignore cache parse errors
+            }
+        }
+
         viewModelScope.launch {
             _isLoading.value = true
             try {
                 val response = api.getPendingFaceReverifications("Bearer $token")
                 if (response.isSuccessful) {
-                    _pendingRequests.value = response.body()?.data ?: emptyList()
+                    val list = response.body()?.data ?: emptyList()
+                    _pendingRequests.value = list
                     hasFetched = true
+                    cache.saveJson(OfflineCacheManager.KEY_ADMIN_FACE_VERIF, gson.toJson(list))
                 }
             } catch (e: Exception) {
-                // Ignore for now
+                // Offline — cache sudah di-load di atas
             } finally {
                 _isLoading.value = false
             }
@@ -49,7 +72,7 @@ class AdminVerifWajahViewModel(application: Application) : AndroidViewModel(appl
                 val response = api.approveFaceReverification("Bearer $token", userId)
                 if (response.isSuccessful) {
                     _actionStatus.value = "Disetujui"
-                    fetchPendingRequests(token)
+                    fetchPendingRequests(token, force = true)
                 } else {
                     _actionStatus.value = "Gagal menyetujui"
                 }
@@ -65,7 +88,7 @@ class AdminVerifWajahViewModel(application: Application) : AndroidViewModel(appl
                 val response = api.rejectFaceReverification("Bearer $token", userId)
                 if (response.isSuccessful) {
                     _actionStatus.value = "Ditolak"
-                    fetchPendingRequests(token)
+                    fetchPendingRequests(token, force = true)
                 } else {
                     _actionStatus.value = "Gagal menolak"
                 }

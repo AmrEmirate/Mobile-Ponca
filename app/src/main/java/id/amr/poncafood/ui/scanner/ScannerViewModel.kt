@@ -5,12 +5,17 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import id.amr.poncafood.data.api.ApiClient
 import id.amr.poncafood.data.api.KaryawanDto
+import id.amr.poncafood.data.local.OfflineCacheManager
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class ScannerViewModel(application: Application) : AndroidViewModel(application) {
     private val api = ApiClient.getClient(application)
+    private val cache = OfflineCacheManager(application)
+    private val gson = Gson()
 
     private val _karyawanList = MutableStateFlow<List<KaryawanDto>>(emptyList())
     val karyawanList: StateFlow<List<KaryawanDto>> = _karyawanList
@@ -25,18 +30,43 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
         if (!force && _karyawanList.value.isNotEmpty()) {
             return
         }
+
+        // Load from cache first
+        if (_karyawanList.value.isEmpty()) {
+            try {
+                val cached = cache.getJson(OfflineCacheManager.KEY_KARYAWAN_LIST)
+                if (cached != null) {
+                    val type = object : TypeToken<List<KaryawanDto>>() {}.type
+                    val cachedList: List<KaryawanDto> = gson.fromJson(cached, type)
+                    if (cachedList.isNotEmpty()) {
+                        _karyawanList.value = cachedList
+                    }
+                }
+            } catch (e: Exception) {
+                // Ignore cache parse errors
+            }
+        }
+
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
             try {
                 val response = api.getKaryawanList("Bearer $token")
                 if (response.isSuccessful && response.body() != null) {
-                    _karyawanList.value = response.body()!!
+                    val list = response.body()!!
+                    _karyawanList.value = list
+                    // Save to cache
+                    cache.saveJson(OfflineCacheManager.KEY_KARYAWAN_LIST, gson.toJson(list))
                 } else {
-                    _error.value = "Gagal memuat daftar karyawan"
+                    if (_karyawanList.value.isEmpty()) {
+                        _error.value = "Gagal memuat daftar karyawan"
+                    }
                 }
             } catch (e: Exception) {
-                _error.value = e.message ?: "Terjadi kesalahan jaringan"
+                if (_karyawanList.value.isEmpty()) {
+                    _error.value = e.message ?: "Terjadi kesalahan jaringan"
+                }
+                // Jika sudah ada data cache, tidak perlu tampilkan error
             } finally {
                 _isLoading.value = false
             }

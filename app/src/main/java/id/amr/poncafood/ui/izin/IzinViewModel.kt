@@ -6,6 +6,9 @@ import androidx.lifecycle.viewModelScope
 import id.amr.poncafood.data.api.ApiClient
 import id.amr.poncafood.data.api.IzinItemResponse
 import id.amr.poncafood.data.api.IzinRequest
+import id.amr.poncafood.data.local.OfflineCacheManager
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -19,6 +22,8 @@ sealed class IzinState {
 
 class IzinViewModel(application: Application) : AndroidViewModel(application) {
     private val api = ApiClient.getClient(application)
+    private val cache = OfflineCacheManager(application)
+    private val gson = Gson()
 
     private val _myIzinList = MutableStateFlow<List<IzinItemResponse>>(emptyList())
     val myIzinList: StateFlow<List<IzinItemResponse>> = _myIzinList
@@ -33,14 +38,36 @@ class IzinViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         lastTargetUserId = targetUserId
+
+        val cacheKey = OfflineCacheManager.izinKey(targetUserId)
+
+        // Load from cache first
+        if (_myIzinList.value.isEmpty()) {
+            try {
+                val cached = cache.getJson(cacheKey)
+                if (cached != null) {
+                    val type = object : TypeToken<List<IzinItemResponse>>() {}.type
+                    val cachedList: List<IzinItemResponse> = gson.fromJson(cached, type)
+                    if (cachedList.isNotEmpty()) {
+                        _myIzinList.value = cachedList
+                    }
+                }
+            } catch (e: Exception) {
+                // Ignore cache parse errors
+            }
+        }
+
         viewModelScope.launch {
             try {
                 val response = api.getMyIzin("Bearer $token", targetUserId)
                 if (response.isSuccessful) {
-                    _myIzinList.value = response.body()?.data ?: emptyList()
+                    val list = response.body()?.data ?: emptyList()
+                    _myIzinList.value = list
+                    // Save to cache
+                    cache.saveJson(cacheKey, gson.toJson(list))
                 }
             } catch (e: Exception) {
-                // handle error silently for list
+                // Offline — cache sudah di-load di atas
             }
         }
     }
@@ -53,7 +80,7 @@ class IzinViewModel(application: Application) : AndroidViewModel(application) {
                 val response = api.createIzin("Bearer $token", request)
                 if (response.isSuccessful) {
                     _submitState.value = IzinState.Success(response.body()?.message ?: "Pengajuan izin berhasil dikirim")
-                    loadMyIzin(token, targetUserId) // reload list
+                    loadMyIzin(token, targetUserId, force = true) // reload list
                 } else {
                     _submitState.value = IzinState.Error("Gagal mengirim pengajuan izin")
                 }

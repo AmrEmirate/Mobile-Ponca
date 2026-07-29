@@ -6,12 +6,13 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import id.amr.poncafood.data.api.*
 import id.amr.poncafood.data.local.SecurityManager
+import id.amr.poncafood.data.local.OfflineCacheManager
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 
 class AdminReportViewModel(
     private val securityManager: SecurityManager,
@@ -19,6 +20,8 @@ class AdminReportViewModel(
 ) : ViewModel() {
 
     private val api = ApiClient.getClient(context)
+    private val cache = OfflineCacheManager(context)
+    private val gson = Gson()
 
     private val _reportList = MutableStateFlow<List<ReportItemDto>>(emptyList())
     val reportList: StateFlow<List<ReportItemDto>> = _reportList.asStateFlow()
@@ -41,6 +44,23 @@ class AdminReportViewModel(
         if (!force && _reportList.value.isNotEmpty()) {
             return
         }
+
+        // Load from cache first
+        if (_reportList.value.isEmpty()) {
+            try {
+                val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_REPORT)
+                if (cached != null) {
+                    val type = object : TypeToken<List<ReportItemDto>>() {}.type
+                    val cachedList: List<ReportItemDto> = gson.fromJson(cached, type)
+                    if (cachedList.isNotEmpty()) {
+                        _reportList.value = cachedList
+                    }
+                }
+            } catch (e: Exception) {
+                // Ignore cache parse errors
+            }
+        }
+
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
@@ -48,12 +68,18 @@ class AdminReportViewModel(
                 val token = securityManager.getToken() ?: ""
                 val response = api.getReport("Bearer $token")
                 if (response.isSuccessful) {
-                    _reportList.value = response.body()?.data ?: emptyList()
+                    val list = response.body()?.data ?: emptyList()
+                    _reportList.value = list
+                    cache.saveJson(OfflineCacheManager.KEY_ADMIN_REPORT, gson.toJson(list))
                 } else {
-                    _error.value = "Failed to fetch report"
+                    if (_reportList.value.isEmpty()) {
+                        _error.value = "Failed to fetch report"
+                    }
                 }
             } catch (e: Exception) {
-                _error.value = e.message
+                if (_reportList.value.isEmpty()) {
+                    _error.value = e.message
+                }
             } finally {
                 _isLoading.value = false
             }
@@ -61,6 +87,22 @@ class AdminReportViewModel(
     }
 
     fun fetchSalaryReport(startDate: String, endDate: String) {
+        val cacheKey = OfflineCacheManager.salaryKey(startDate, endDate)
+
+        // Load from cache first
+        try {
+            val cached = cache.getJson(cacheKey)
+            if (cached != null) {
+                val type = object : TypeToken<List<SalaryReportItemDto>>() {}.type
+                val cachedList: List<SalaryReportItemDto> = gson.fromJson(cached, type)
+                if (cachedList.isNotEmpty()) {
+                    _salaryReportList.value = cachedList
+                }
+            }
+        } catch (e: Exception) {
+            // Ignore cache parse errors
+        }
+
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
@@ -68,12 +110,18 @@ class AdminReportViewModel(
                 val token = securityManager.getToken() ?: ""
                 val response = api.getSalaryReport("Bearer $token", startDate, endDate)
                 if (response.isSuccessful) {
-                    _salaryReportList.value = response.body()?.data ?: emptyList()
+                    val list = response.body()?.data ?: emptyList()
+                    _salaryReportList.value = list
+                    cache.saveJson(cacheKey, gson.toJson(list))
                 } else {
-                    _error.value = "Failed to fetch salary report"
+                    if (_salaryReportList.value.isEmpty()) {
+                        _error.value = "Failed to fetch salary report"
+                    }
                 }
             } catch (e: Exception) {
-                _error.value = e.message
+                if (_salaryReportList.value.isEmpty()) {
+                    _error.value = e.message
+                }
             } finally {
                 _isLoading.value = false
             }
@@ -84,6 +132,20 @@ class AdminReportViewModel(
         if (!force && hasLoadedGeofence) {
             return
         }
+
+        // Load from cache first
+        if (!hasLoadedGeofence) {
+            try {
+                val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_GEOFENCE)
+                if (cached != null) {
+                    _geofence.value = gson.fromJson(cached, GeofenceDto::class.java)
+                    hasLoadedGeofence = true
+                }
+            } catch (e: Exception) {
+                // Ignore cache parse errors
+            }
+        }
+
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
@@ -95,12 +157,17 @@ class AdminReportViewModel(
                     if (geofenceData != null) {
                         _geofence.value = geofenceData
                         hasLoadedGeofence = true
+                        cache.saveJson(OfflineCacheManager.KEY_ADMIN_GEOFENCE, gson.toJson(geofenceData))
                     }
                 } else {
-                    _error.value = "Failed to fetch geofence"
+                    if (!hasLoadedGeofence) {
+                        _error.value = "Failed to fetch geofence"
+                    }
                 }
             } catch (e: Exception) {
-                _error.value = e.message
+                if (!hasLoadedGeofence) {
+                    _error.value = e.message
+                }
             } finally {
                 _isLoading.value = false
             }
@@ -116,7 +183,9 @@ class AdminReportViewModel(
                 val request = UpdateGeofenceRequest(latitude, longitude, radius)
                 val response = api.updateGeofence("Bearer $token", request)
                 if (response.isSuccessful) {
-                    _geofence.value = GeofenceDto(latitude, longitude, radius)
+                    val newGeofence = GeofenceDto(latitude, longitude, radius)
+                    _geofence.value = newGeofence
+                    cache.saveJson(OfflineCacheManager.KEY_ADMIN_GEOFENCE, gson.toJson(newGeofence))
                     onSuccess.invoke()
                 } else {
                     _error.value = "Failed to update geofence"
