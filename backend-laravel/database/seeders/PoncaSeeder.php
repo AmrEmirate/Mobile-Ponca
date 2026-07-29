@@ -13,12 +13,16 @@ class PoncaSeeder extends Seeder
      */
     public function run(): void
     {
+        $now = \Carbon\Carbon::now('Asia/Jakarta');
+        $prefix = $now->format('my');
+        $adminNik = $prefix . '001';
+
         // Admin
         User::create([
-            'nik' => 'ADMIN001',
-            'nama' => 'Administrator',
+            'nik' => $adminNik,
+            'nama' => 'Amr Emirate Abdurahman',
             'email' => 'amremirate03@gmail.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make('PoncaAbsensi001'),
             'role' => 'admin',
             'is_active' => true,
             'gaji_perhari' => 0,
