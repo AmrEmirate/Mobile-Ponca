@@ -163,8 +163,8 @@ class AdminController extends Controller
      */
     public function getEmployees()
     {
-        $employees = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
-            ->select('id', 'nik', 'nama', 'email', 'jabatan', 'is_active', 'gaji_perhari', 'hari_kerja', 'jam_masuk_kerja', 'jam_keluar_kerja', 'foto_profil')
+        $employees = User::whereIn('role', ['ADMIN', 'KARYAWAN'])
+            ->select('id', 'nik', 'nama', 'email', 'jabatan', 'is_active', 'gaji_perhari', 'hari_kerja', 'jam_masuk_kerja', 'jam_keluar_kerja', 'foto_profil', 'role')
             ->orderBy('nama')
             ->get()
             ->map(function ($emp) {
@@ -180,6 +180,7 @@ class AdminController extends Controller
                     'jamMasukKerja' => $emp->jam_masuk_kerja,
                     'jamKeluarKerja' => $emp->jam_keluar_kerja,
                     'fotoProfil' => $emp->foto_profil,
+                    'role' => $emp->role,
                 ];
             });
 
@@ -458,7 +459,7 @@ class AdminController extends Controller
 
         $end = Carbon::parse($endDate)->endOfDay();
 
-        $users = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
+        $users = User::whereIn('role', ['ADMIN', 'KARYAWAN'])
             ->with(['absensi' => function ($q) use ($startDate, $end) {
                 $q->where('tanggal', '>=', $startDate)
                   ->where('tanggal', '<=', $end->toDateString());
@@ -489,6 +490,7 @@ class AdminController extends Controller
                 'totalHadir' => $totalHadir,
                 'totalTelat' => $totalTelat,
                 'totalGaji' => $totalHadir * $user->gaji_perhari,
+                'role' => $user->role,
             ];
         });
 
@@ -509,7 +511,7 @@ class AdminController extends Controller
 
         $end = Carbon::parse($endDate)->endOfDay();
 
-        $users = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
+        $users = User::whereIn('role', ['ADMIN', 'KARYAWAN'])
             ->with(['absensi' => function ($q) use ($startDate, $end) {
                 $q->where('tanggal', '>=', $startDate)
                   ->where('tanggal', '<=', $end->toDateString());
@@ -629,6 +631,7 @@ class AdminController extends Controller
             'jamMasukKerja' => $emp->jam_masuk_kerja,
             'jamKeluarKerja' => $emp->jam_keluar_kerja,
             'fotoProfil' => $emp->foto_profil,
+            'role' => $emp->role,
         ];
     }
 }

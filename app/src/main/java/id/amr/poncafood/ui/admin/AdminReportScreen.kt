@@ -954,7 +954,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                         }
                                         Column {
                                             Text(item.nama, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                                            Text("${item.nik} • ${item.jabatan ?: "Karyawan"}", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
+                                            Text("${item.nik} • ${if (item.role.equals("ADMIN", ignoreCase = true)) "Admin" else "Karyawan"}", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
                                         }
                                     }
                                     Surface(
