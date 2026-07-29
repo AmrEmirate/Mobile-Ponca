@@ -35,7 +35,7 @@ class PoncaSeeder extends Seeder
         // Scanner
         User::create([
             'nik' => 'SCANNER001',
-            'nama' => 'Scanner App',
+            'nama' => '-',
             'email' => 'scanner@ponca.com',
             'password' => Hash::make('password'),
             'role' => 'SCANNER',
