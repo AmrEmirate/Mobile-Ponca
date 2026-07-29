@@ -38,14 +38,16 @@ class AdminReportViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
-    private var hasLoadedGeofence = false
+    private var reportLoaded = false
+    private var geofenceLoaded = false
+    private var lastSalaryKey: String? = null
 
     fun fetchReport(force: Boolean = false) {
-        if (!force && _reportList.value.isNotEmpty()) {
+        if (!force && reportLoaded) {
             return
         }
 
-        // Load from cache first
+        // Load from cache
         if (_reportList.value.isEmpty()) {
             try {
                 val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_REPORT)
@@ -54,13 +56,19 @@ class AdminReportViewModel(
                     val cachedList: List<ReportItemDto> = gson.fromJson(cached, type)
                     if (cachedList.isNotEmpty()) {
                         _reportList.value = cachedList
+                        reportLoaded = true
+                        if (!force) return
                     }
                 }
             } catch (e: Exception) {
                 // Ignore cache parse errors
             }
+        } else if (!force) {
+            reportLoaded = true
+            return
         }
 
+        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
@@ -70,6 +78,7 @@ class AdminReportViewModel(
                 if (response.isSuccessful) {
                     val list = response.body()?.data ?: emptyList()
                     _reportList.value = list
+                    reportLoaded = true
                     cache.saveJson(OfflineCacheManager.KEY_ADMIN_REPORT, gson.toJson(list))
                 } else {
                     if (_reportList.value.isEmpty()) {
@@ -86,10 +95,15 @@ class AdminReportViewModel(
         }
     }
 
-    fun fetchSalaryReport(startDate: String, endDate: String) {
+    fun fetchSalaryReport(startDate: String, endDate: String, force: Boolean = false) {
         val cacheKey = OfflineCacheManager.salaryKey(startDate, endDate)
+        
+        if (!force && lastSalaryKey == cacheKey && _salaryReportList.value.isNotEmpty()) {
+            return
+        }
+        lastSalaryKey = cacheKey
 
-        // Load from cache first
+        // Load from cache
         try {
             val cached = cache.getJson(cacheKey)
             if (cached != null) {
@@ -97,12 +111,14 @@ class AdminReportViewModel(
                 val cachedList: List<SalaryReportItemDto> = gson.fromJson(cached, type)
                 if (cachedList.isNotEmpty()) {
                     _salaryReportList.value = cachedList
+                    if (!force) return
                 }
             }
         } catch (e: Exception) {
             // Ignore cache parse errors
         }
 
+        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
@@ -129,23 +145,23 @@ class AdminReportViewModel(
     }
 
     fun fetchGeofence(force: Boolean = false) {
-        if (!force && hasLoadedGeofence) {
+        if (!force && geofenceLoaded) {
             return
         }
 
-        // Load from cache first
-        if (!hasLoadedGeofence) {
-            try {
-                val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_GEOFENCE)
-                if (cached != null) {
-                    _geofence.value = gson.fromJson(cached, GeofenceDto::class.java)
-                    hasLoadedGeofence = true
-                }
-            } catch (e: Exception) {
-                // Ignore cache parse errors
+        // Load from cache
+        try {
+            val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_GEOFENCE)
+            if (cached != null) {
+                _geofence.value = gson.fromJson(cached, GeofenceDto::class.java)
+                geofenceLoaded = true
+                if (!force) return
             }
+        } catch (e: Exception) {
+            // Ignore cache parse errors
         }
 
+        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
@@ -156,16 +172,16 @@ class AdminReportViewModel(
                     val geofenceData = response.body()?.data
                     if (geofenceData != null) {
                         _geofence.value = geofenceData
-                        hasLoadedGeofence = true
+                        geofenceLoaded = true
                         cache.saveJson(OfflineCacheManager.KEY_ADMIN_GEOFENCE, gson.toJson(geofenceData))
                     }
                 } else {
-                    if (!hasLoadedGeofence) {
+                    if (!geofenceLoaded) {
                         _error.value = "Failed to fetch geofence"
                     }
                 }
             } catch (e: Exception) {
-                if (!hasLoadedGeofence) {
+                if (!geofenceLoaded) {
                     _error.value = e.message
                 }
             } finally {

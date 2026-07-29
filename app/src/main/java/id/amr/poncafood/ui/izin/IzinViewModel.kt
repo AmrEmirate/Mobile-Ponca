@@ -32,38 +32,40 @@ class IzinViewModel(application: Application) : AndroidViewModel(application) {
     val submitState: StateFlow<IzinState> = _submitState
 
     private var lastTargetUserId: Int? = null
+    private var izinLoaded = false
 
     fun loadMyIzin(token: String, targetUserId: Int? = null, force: Boolean = false) {
-        if (!force && _myIzinList.value.isNotEmpty() && lastTargetUserId == targetUserId) {
+        val sameParams = lastTargetUserId == targetUserId
+        
+        if (!force && izinLoaded && sameParams) {
             return
         }
+        
         lastTargetUserId = targetUserId
-
         val cacheKey = OfflineCacheManager.izinKey(targetUserId)
 
-        // Load from cache first
-        if (_myIzinList.value.isEmpty()) {
-            try {
-                val cached = cache.getJson(cacheKey)
-                if (cached != null) {
-                    val type = object : TypeToken<List<IzinItemResponse>>() {}.type
-                    val cachedList: List<IzinItemResponse> = gson.fromJson(cached, type)
-                    if (cachedList.isNotEmpty()) {
-                        _myIzinList.value = cachedList
-                    }
-                }
-            } catch (e: Exception) {
-                // Ignore cache parse errors
+        // Load from cache
+        try {
+            val cached = cache.getJson(cacheKey)
+            if (cached != null) {
+                val type = object : TypeToken<List<IzinItemResponse>>() {}.type
+                val cachedList: List<IzinItemResponse> = gson.fromJson(cached, type)
+                _myIzinList.value = cachedList
+                izinLoaded = true
+                if (!force) return // Cache ada, tidak perlu fetch API
             }
+        } catch (e: Exception) {
+            // Ignore cache parse errors
         }
 
+        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             try {
                 val response = api.getMyIzin("Bearer $token", targetUserId)
                 if (response.isSuccessful) {
                     val list = response.body()?.data ?: emptyList()
                     _myIzinList.value = list
-                    // Save to cache
+                    izinLoaded = true
                     cache.saveJson(cacheKey, gson.toJson(list))
                 }
             } catch (e: Exception) {
@@ -80,7 +82,7 @@ class IzinViewModel(application: Application) : AndroidViewModel(application) {
                 val response = api.createIzin("Bearer $token", request)
                 if (response.isSuccessful) {
                     _submitState.value = IzinState.Success(response.body()?.message ?: "Pengajuan izin berhasil dikirim")
-                    loadMyIzin(token, targetUserId, force = true) // reload list
+                    loadMyIzin(token, targetUserId, force = true) // Force reload setelah submit
                 } else {
                     _submitState.value = IzinState.Error("Gagal mengirim pengajuan izin")
                 }

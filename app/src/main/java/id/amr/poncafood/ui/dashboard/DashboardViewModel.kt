@@ -39,6 +39,10 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private val _reverifStatus = MutableStateFlow<String?>(null)
     val reverifStatus: StateFlow<String?> = _reverifStatus
 
+    // Track apakah data sudah pernah di-load (dari cache atau API)
+    private var profileLoaded = false
+    private var geofenceLoaded = false
+
     fun requestFaceReverification(token: String) {
         viewModelScope.launch {
             try {
@@ -60,7 +64,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun loadProfile(token: String, force: Boolean = false) {
-        if (!force && _profileState.value != null) {
+        if (!force && profileLoaded) {
             return
         }
 
@@ -70,25 +74,31 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val cached = cache.getJson(OfflineCacheManager.KEY_PROFILE)
                 if (cached != null) {
                     _profileState.value = gson.fromJson(cached, UserProfileResponse::class.java)
+                    profileLoaded = true
+                    if (!force) return // Cache ada, tidak perlu fetch API
                 }
             } catch (e: Exception) {
                 // Ignore cache parse errors
             }
+        } else if (!force) {
+            profileLoaded = true
+            return
         }
 
+        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             try {
                 val response = api.getProfile("Bearer $token")
                 if (response.isSuccessful) {
                     val profile = response.body()
                     _profileState.value = profile
-                    // Save to cache
+                    profileLoaded = true
                     if (profile != null) {
                         cache.saveJson(OfflineCacheManager.KEY_PROFILE, gson.toJson(profile))
                     }
                 }
             } catch (e: Exception) {
-                // Offline — cache sudah di-load di atas, jadi data tetap tampil
+                // Offline — cache sudah di-load di atas
             }
         }
     }
@@ -96,41 +106,46 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private var lastTargetUserId: Int? = null
     private var lastMonth: Int? = null
     private var lastYear: Int? = null
+    private var historyLoaded = false
 
     fun loadHistory(token: String, targetUserId: Int? = null, month: Int? = null, year: Int? = null, force: Boolean = false) {
-        if (!force && _historyState.value.isNotEmpty() && lastTargetUserId == targetUserId && lastMonth == month && lastYear == year) {
+        val sameParams = lastTargetUserId == targetUserId && lastMonth == month && lastYear == year
+        
+        if (!force && historyLoaded && sameParams) {
             return
         }
         
+        // Params berubah (beda bulan/user) → perlu load ulang
+        val paramsChanged = !sameParams
         lastTargetUserId = targetUserId
         lastMonth = month
         lastYear = year
 
         val cacheKey = OfflineCacheManager.historyKey(targetUserId, month, year)
 
-        // Load from cache first
-        if (_historyState.value.isEmpty() || force) {
-            try {
-                val cached = cache.getJson(cacheKey)
-                if (cached != null) {
-                    val type = object : TypeToken<List<HistoryItemResponse>>() {}.type
-                    val cachedList: List<HistoryItemResponse> = gson.fromJson(cached, type)
-                    if (cachedList.isNotEmpty()) {
-                        _historyState.value = cachedList
-                    }
-                }
-            } catch (e: Exception) {
-                // Ignore cache parse errors
+        // Load from cache
+        try {
+            val cached = cache.getJson(cacheKey)
+            if (cached != null) {
+                val type = object : TypeToken<List<HistoryItemResponse>>() {}.type
+                val cachedList: List<HistoryItemResponse> = gson.fromJson(cached, type)
+                _historyState.value = cachedList
+                historyLoaded = true
+                if (!force && !paramsChanged) return // Cache ada & bukan force → stop
+                if (!force && paramsChanged) return // Params berubah tapi cache ada → pakai cache
             }
+        } catch (e: Exception) {
+            // Ignore cache parse errors
         }
 
+        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             try {
                 val response = api.getHistory("Bearer $token", targetUserId, month, year)
                 if (response.isSuccessful) {
                     val historyList = response.body() ?: emptyList()
                     _historyState.value = historyList
-                    // Save to cache
+                    historyLoaded = true
                     cache.saveJson(cacheKey, gson.toJson(historyList))
                     
                     if (targetUserId == null) {
@@ -152,7 +167,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun loadGeofence(token: String, force: Boolean = false) {
-        if (!force && _geofenceState.value != null) {
+        if (!force && geofenceLoaded) {
             return
         }
 
@@ -162,19 +177,25 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val cached = cache.getJson(OfflineCacheManager.KEY_GEOFENCE)
                 if (cached != null) {
                     _geofenceState.value = gson.fromJson(cached, GeofenceDto::class.java)
+                    geofenceLoaded = true
+                    if (!force) return // Cache ada, tidak perlu fetch API
                 }
             } catch (e: Exception) {
                 // Ignore cache parse errors
             }
+        } else if (!force) {
+            geofenceLoaded = true
+            return
         }
 
+        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             try {
                 val response = api.getEmployeeGeofence("Bearer $token")
                 if (response.isSuccessful) {
                     val geofence = response.body()?.data
                     _geofenceState.value = geofence
-                    // Save to cache
+                    geofenceLoaded = true
                     if (geofence != null) {
                         cache.saveJson(OfflineCacheManager.KEY_GEOFENCE, gson.toJson(geofence))
                     }
@@ -193,7 +214,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val response = api.checkIn("Bearer $token", req)
                 if (response.isSuccessful) {
                     _attendanceState.value = AttendanceState.Success("Absen Masuk Berhasil!")
-                    loadHistory(token) // Reload history after check-in
+                    loadHistory(token, force = true) // Force reload setelah check-in
                 } else {
                     val errorString = response.errorBody()?.string() ?: ""
                     var errorMessage = errorString
@@ -218,7 +239,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val response = api.checkOut("Bearer $token", req)
                 if (response.isSuccessful) {
                     _attendanceState.value = AttendanceState.Success("Absen Keluar Berhasil!")
-                    loadHistory(token)
+                    loadHistory(token, force = true) // Force reload setelah check-out
                 } else {
                     val errorString = response.errorBody()?.string() ?: ""
                     var errorMessage = errorString

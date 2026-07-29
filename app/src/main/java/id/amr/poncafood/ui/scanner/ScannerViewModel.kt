@@ -26,12 +26,14 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
+    private var karyawanLoaded = false
+
     fun loadKaryawanList(token: String, force: Boolean = false) {
-        if (!force && _karyawanList.value.isNotEmpty()) {
+        if (!force && karyawanLoaded) {
             return
         }
 
-        // Load from cache first
+        // Load from cache
         if (_karyawanList.value.isEmpty()) {
             try {
                 val cached = cache.getJson(OfflineCacheManager.KEY_KARYAWAN_LIST)
@@ -40,13 +42,19 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
                     val cachedList: List<KaryawanDto> = gson.fromJson(cached, type)
                     if (cachedList.isNotEmpty()) {
                         _karyawanList.value = cachedList
+                        karyawanLoaded = true
+                        if (!force) return // Cache ada, tidak perlu fetch API
                     }
                 }
             } catch (e: Exception) {
                 // Ignore cache parse errors
             }
+        } else if (!force) {
+            karyawanLoaded = true
+            return
         }
 
+        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
@@ -55,7 +63,7 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
                 if (response.isSuccessful && response.body() != null) {
                     val list = response.body()!!
                     _karyawanList.value = list
-                    // Save to cache
+                    karyawanLoaded = true
                     cache.saveJson(OfflineCacheManager.KEY_KARYAWAN_LIST, gson.toJson(list))
                 } else {
                     if (_karyawanList.value.isEmpty()) {
@@ -66,7 +74,6 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
                 if (_karyawanList.value.isEmpty()) {
                     _error.value = e.message ?: "Terjadi kesalahan jaringan"
                 }
-                // Jika sudah ada data cache, tidak perlu tampilkan error
             } finally {
                 _isLoading.value = false
             }

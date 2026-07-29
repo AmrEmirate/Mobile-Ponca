@@ -51,6 +51,8 @@ class AdminEmployeeViewModel(
     private val _nextNik = MutableStateFlow<String?>(null)
     val nextNik: StateFlow<String?> = _nextNik.asStateFlow()
 
+    private var employeesLoaded = false
+
     fun fetchNextNik() {
         viewModelScope.launch {
             try {
@@ -65,13 +67,12 @@ class AdminEmployeeViewModel(
         }
     }
 
-
     fun fetchEmployees(force: Boolean = false) {
-        if (!force && _employees.value.isNotEmpty()) {
+        if (!force && employeesLoaded) {
             return
         }
 
-        // Load from cache first
+        // Load from cache
         if (_employees.value.isEmpty()) {
             try {
                 val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_EMPLOYEES)
@@ -80,13 +81,19 @@ class AdminEmployeeViewModel(
                     val cachedList: List<EmployeeDto> = gson.fromJson(cached, type)
                     if (cachedList.isNotEmpty()) {
                         _employees.value = cachedList
+                        employeesLoaded = true
+                        if (!force) return // Cache ada, tidak perlu fetch API
                     }
                 }
             } catch (e: Exception) {
                 // Ignore cache parse errors
             }
+        } else if (!force) {
+            employeesLoaded = true
+            return
         }
 
+        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             _isLoading.value = true
             _errorMessage.value = null
@@ -96,6 +103,7 @@ class AdminEmployeeViewModel(
                 if (response.isSuccessful) {
                     val list = response.body()?.data ?: emptyList()
                     _employees.value = list
+                    employeesLoaded = true
                     cache.saveJson(OfflineCacheManager.KEY_ADMIN_EMPLOYEES, gson.toJson(list))
                 } else {
                     if (_employees.value.isEmpty()) {
@@ -113,8 +121,6 @@ class AdminEmployeeViewModel(
         }
     }
 
-
-
     fun createEmployee(nik: String, nama: String, email: String, jabatan: String, password: String, gajiPerhari: Int, hariKerja: String, jamMasuk: String, jamKeluar: String) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -124,7 +130,7 @@ class AdminEmployeeViewModel(
                 val response = apiService.createEmployee("Bearer $token", request)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Karyawan berhasil ditambahkan"
-                    fetchEmployees(true)
+                    fetchEmployees(true) // Force reload setelah create
                 } else {
                     _errorMessage.value = "Failed to create employee"
                 }
@@ -146,7 +152,7 @@ class AdminEmployeeViewModel(
                 val response = apiService.updateEmployee("Bearer $token", id, request)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Karyawan berhasil diperbarui"
-                    fetchEmployees(true)
+                    fetchEmployees(true) // Force reload setelah update
                 } else {
                     _errorMessage.value = "Failed to update employee"
                 }
@@ -166,7 +172,7 @@ class AdminEmployeeViewModel(
                 val response = apiService.deleteEmployee("Bearer $token", id)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Karyawan berhasil dihapus"
-                    fetchEmployees(true)
+                    fetchEmployees(true) // Force reload setelah delete
                 } else {
                     _errorMessage.value = "Failed to delete employee"
                 }
@@ -200,7 +206,7 @@ class AdminEmployeeViewModel(
                 val response = apiService.importEmployees("Bearer $token", body)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Berhasil import"
-                    fetchEmployees(true)
+                    fetchEmployees(true) // Force reload setelah import
                 } else {
                     _errorMessage.value = "Gagal mengimpor data"
                 }
@@ -223,7 +229,7 @@ class AdminEmployeeViewModel(
                 val response = apiService.uploadFaceReference("Bearer $token", employeeId, request)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Foto master berhasil diupload"
-                    fetchEmployees(true)
+                    fetchEmployees(true) // Force reload setelah upload face
                 } else {
                     _errorMessage.value = "Gagal upload foto master"
                 }

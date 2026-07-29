@@ -42,10 +42,14 @@ class AdminVerifWajahViewModel(application: Application) : AndroidViewModel(appl
                     val cachedList: List<FaceReverificationUserDto> = gson.fromJson(cached, type)
                     _pendingRequests.value = cachedList
                     hasFetched = true
+                    if (!force) return // Cache ada, tidak perlu fetch API
                 }
             } catch (e: Exception) {
                 // Ignore cache parse errors
             }
+        } else if (!force) {
+            hasFetched = true
+            return
         }
 
         viewModelScope.launch {
