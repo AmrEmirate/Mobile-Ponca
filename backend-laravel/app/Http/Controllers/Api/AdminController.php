@@ -203,16 +203,13 @@ class AdminController extends Controller
         $email = $request->input('email');
         $jabatan = $request->input('jabatan');
         $password = $request->input('password');
-        if (!$password) {
-            $password = 'PoncaAbsensi' . substr($nik, -3);
-        }
         $gajiPerhari = $request->input('gajiPerhari', 0);
         $hariKerja = $request->input('hariKerja', 'Senin,Selasa,Rabu,Kamis,Jumat');
         $jamMasukKerja = $request->input('jamMasukKerja', '08:00');
         $jamKeluarKerja = $request->input('jamKeluarKerja', '17:00');
 
-        if (!$nama || !$email) {
-            return response()->json(['error' => 'Nama dan Email wajib diisi'], 400);
+        if (!$nama || !$email || !$password) {
+            return response()->json(['error' => 'Semua field wajib diisi'], 400);
         }
 
         $existing = User::where('email', $email)->orWhere('nik', $nik)->first();
@@ -361,12 +358,7 @@ class AdminController extends Controller
             $nama = (string) ($cells[1] ?? '');
             $email = (string) ($cells[2] ?? '');
             $jabatan = (string) ($cells[3] ?? '');
-            
-            $rawPassword = (string) ($cells[4] ?? '');
-            if (!$rawPassword) {
-                $rawPassword = 'PoncaAbsensi' . substr($nik, -3);
-            }
-
+            $rawPassword = (string) ($cells[4] ?? '123456');
             $gajiPerhari = (int) ($cells[5] ?? 0);
             $hariKerja = (string) ($cells[6] ?? 'Senin,Selasa,Rabu,Kamis,Jumat');
             $jamMasukKerja = (string) ($cells[7] ?? '08:00');
