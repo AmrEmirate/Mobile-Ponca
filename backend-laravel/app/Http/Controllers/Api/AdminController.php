@@ -169,7 +169,7 @@ class AdminController extends Controller
      */
     public function getEmployees()
     {
-        $employees = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
+        $employees = User::whereIn('role', ['ADMIN', 'KARYAWAN'])
             ->select('id', 'nik', 'nama', 'email', 'jabatan', 'is_active', 'gaji_perhari', 'hari_kerja', 'jam_masuk_kerja', 'jam_keluar_kerja', 'foto_profil')
             ->orderBy('nama')
             ->get()
@@ -226,7 +226,7 @@ class AdminController extends Controller
         }
 
         $jabatanLower = strtolower($jabatan ?? '');
-        $role = $jabatanLower === 'admin' ? 'ADMIN' : ($jabatanLower === 'scanner' ? 'SCANNER' : 'KARYAWAN');
+        $role = $jabatanLower === 'admin' ? 'ADMIN' : 'KARYAWAN';
 
         $newEmployee = User::create([
             'nik' => $nik,
@@ -275,7 +275,7 @@ class AdminController extends Controller
         }
 
         $jabatanLower = strtolower($jabatan ?? '');
-        $role = $jabatanLower === 'admin' ? 'ADMIN' : ($jabatanLower === 'scanner' ? 'SCANNER' : 'KARYAWAN');
+        $role = $jabatanLower === 'admin' ? 'ADMIN' : 'KARYAWAN';
 
         $data = [
             'nik' => $nik,
@@ -373,7 +373,7 @@ class AdminController extends Controller
             $jamMasukKerja = (string) ($cells[7] ?? '08:00');
             $jamKeluarKerja = (string) ($cells[8] ?? '17:00');
             $roleInput = strtoupper(trim((string) ($cells[9] ?? '')));
-            $role = in_array($roleInput, ['ADMIN', 'KARYAWAN', 'SCANNER']) ? $roleInput : 'KARYAWAN';
+            $role = in_array($roleInput, ['ADMIN', 'KARYAWAN']) ? $roleInput : 'KARYAWAN';
 
             if (!$nik || !$nama || !$email) continue;
 
@@ -477,7 +477,7 @@ class AdminController extends Controller
             return response()->json(['error' => 'Format startDate atau endDate tidak valid.'], 400);
         }
 
-        $users = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
+        $users = User::whereIn('role', ['ADMIN', 'KARYAWAN'])
             ->with(['absensi' => function ($q) use ($start, $end) {
                 $q->where('tanggal', '>=', $start)
                   ->where('tanggal', '<=', $end);
@@ -533,7 +533,7 @@ class AdminController extends Controller
             return response()->json(['error' => 'Format startDate atau endDate tidak valid.'], 400);
         }
 
-        $users = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
+        $users = User::whereIn('role', ['ADMIN', 'KARYAWAN'])
             ->with(['absensi' => function ($q) use ($start, $end) {
                 $q->where('tanggal', '>=', $start)
                   ->where('tanggal', '<=', $end);
@@ -649,7 +649,7 @@ class AdminController extends Controller
      */
     public function getEmployeeById(int $id)
     {
-        $user = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])->find($id);
+        $user = User::whereIn('role', ['ADMIN', 'KARYAWAN'])->find($id);
         if (!$user) {
             return response()->json(['error' => 'Karyawan tidak ditemukan'], 404);
         }

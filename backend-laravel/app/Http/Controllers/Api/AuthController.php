@@ -103,8 +103,8 @@ class AuthController extends Controller
         $userId = $jwtUser->id;
         $targetUserId = $request->input('targetUserId');
 
-        // Scanner/Admin bisa mendaftarkan wajah orang lain
-        if (in_array($jwtUser->role, ['SCANNER', 'ADMIN']) && $targetUserId) {
+        // Admin bisa mendaftarkan wajah orang lain
+        if ($jwtUser->role === 'ADMIN' && $targetUserId) {
             $userId = (int) $targetUserId;
         }
 
@@ -163,17 +163,17 @@ class AuthController extends Controller
 
     /**
      * GET /api/auth/karyawan
-     * List semua karyawan aktif (untuk Scanner/Admin)
+     * List semua karyawan aktif (untuk Admin)
      */
     public function getAllKaryawan(Request $request)
     {
         $jwtUser = $request->attributes->get('user');
 
-        if (!in_array($jwtUser->role, ['SCANNER', 'ADMIN'])) {
+        if ($jwtUser->role !== 'ADMIN') {
             return response()->json(['error' => 'Akses ditolak.'], 403);
         }
 
-        $users = User::whereIn('role', ['KARYAWAN', 'ADMIN', 'SCANNER'])
+        $users = User::whereIn('role', ['KARYAWAN', 'ADMIN'])
             ->where('is_active', true)
             ->select('id', 'nik', 'nama', 'jabatan', 'foto_profil', 'foto_referensi')
             ->orderBy('nama')

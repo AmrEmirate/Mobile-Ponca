@@ -104,7 +104,7 @@ class PoncaSeeder extends Seeder
             MasterLokasi::create($loc);
         }
 
-        // 2. Seed Users (Admin amremirate03@gmail.com, Admin poncafood, Scanner, & 10 Karyawan)
+        // 2. Seed Users (Admin amremirate03@gmail.com, Admin poncafood, & 10 Karyawan)
         $hashedPassword = Hash::make('password123');
 
         // Main Admin User
@@ -136,22 +136,6 @@ class PoncaSeeder extends Seeder
             'hari_kerja' => 'Senin,Selasa,Rabu,Kamis,Jumat',
             'jam_masuk_kerja' => '08:00',
             'jam_keluar_kerja' => '17:00',
-            'face_reverification_status' => 'NONE',
-        ]);
-
-        // Scanner User
-        $scanner = User::create([
-            'nik' => 'SCN001',
-            'email' => 'scanner@poncafood.com',
-            'nama' => 'Scanner Device',
-            'jabatan' => 'Operator Scanner Absensi',
-            'password' => Hash::make('scanner123'),
-            'role' => 'SCANNER',
-            'is_active' => true,
-            'gaji_perhari' => 100000,
-            'hari_kerja' => 'Senin,Selasa,Rabu,Kamis,Jumat,Sabtu,Minggu',
-            'jam_masuk_kerja' => '07:00',
-            'jam_keluar_kerja' => '18:00',
             'face_reverification_status' => 'NONE',
         ]);
 
@@ -283,7 +267,7 @@ class PoncaSeeder extends Seeder
 
                     Absensi::create([
                         'user_id' => $emp->id,
-                        'scanner_id' => $scanner->id,
+                        'scanner_id' => null,
                         'tanggal' => $tgl->toDateString(),
                         'waktu_masuk' => $waktuMasuk,
                         'waktu_keluar' => $waktuKeluar,

@@ -40,8 +40,8 @@ class AttendanceController extends Controller
             ], 403);
         }
 
-        // Jika user adalah SCANNER atau ADMIN, maka dia mengabsenkan orang lain
-        if (in_array($jwtUser->role, ['SCANNER', 'ADMIN']) && $targetUserId) {
+        // Jika user adalah ADMIN, maka dia mengabsenkan orang lain
+        if ($jwtUser->role === 'ADMIN' && $targetUserId) {
             $parsedTarget = (int) $targetUserId;
             if ($parsedTarget <= 0) {
                 return response()->json(['error' => 'Format ID Pengguna target tidak valid.'], 400);
@@ -163,7 +163,7 @@ class AttendanceController extends Controller
             ], 403);
         }
 
-        if (in_array($jwtUser->role, ['SCANNER', 'ADMIN']) && $targetUserId) {
+        if ($jwtUser->role === 'ADMIN' && $targetUserId) {
             $parsedTarget = (int) $targetUserId;
             if ($parsedTarget <= 0) {
                 return response()->json(['error' => 'Format ID Pengguna target tidak valid.'], 400);
@@ -255,10 +255,8 @@ class AttendanceController extends Controller
         $query = Absensi::with(['user:id,nama']);
 
         // Determine which user's history to fetch
-        if ($targetUserId && in_array($jwtUser->role, ['SCANNER', 'ADMIN'])) {
+        if ($targetUserId && $jwtUser->role === 'ADMIN') {
             $query->where('user_id', (int) $targetUserId);
-        } elseif ($jwtUser->role === 'SCANNER' && !$targetUserId) {
-            $query->where('scanner_id', $jwtUser->id);
         } else {
             $query->where('user_id', $jwtUser->id);
         }
