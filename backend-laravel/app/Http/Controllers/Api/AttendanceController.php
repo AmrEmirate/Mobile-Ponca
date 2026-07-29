@@ -40,8 +40,8 @@ class AttendanceController extends Controller
             ], 403);
         }
 
-        // Jika user adalah ADMIN, maka dia mengabsenkan orang lain
-        if ($jwtUser->role === 'ADMIN' && $targetUserId) {
+        // Jika user adalah ADMIN atau SCANNER, maka dia mengabsenkan orang lain
+        if (($jwtUser->role === 'ADMIN' || $jwtUser->role === 'SCANNER') && $targetUserId) {
             $parsedTarget = (int) $targetUserId;
             if ($parsedTarget <= 0) {
                 return response()->json(['error' => 'Format ID Pengguna target tidak valid.'], 400);
@@ -156,7 +156,7 @@ class AttendanceController extends Controller
 
         $wibTime = Carbon::now('Asia/Jakarta');
 
-        if ($jwtUser->role === 'ADMIN' && $targetUserId) {
+        if (($jwtUser->role === 'ADMIN' || $jwtUser->role === 'SCANNER') && $targetUserId) {
             $parsedTarget = (int) $targetUserId;
             if ($parsedTarget <= 0) {
                 return response()->json(['error' => 'Format ID Pengguna target tidak valid.'], 400);

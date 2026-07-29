@@ -103,8 +103,8 @@ class AuthController extends Controller
         $userId = $jwtUser->id;
         $targetUserId = $request->input('targetUserId');
 
-        // Admin bisa mendaftarkan wajah orang lain
-        if ($jwtUser->role === 'ADMIN' && $targetUserId) {
+        // Admin atau Scanner bisa mendaftarkan wajah orang lain
+        if (($jwtUser->role === 'ADMIN' || $jwtUser->role === 'SCANNER') && $targetUserId) {
             $userId = (int) $targetUserId;
         }
 

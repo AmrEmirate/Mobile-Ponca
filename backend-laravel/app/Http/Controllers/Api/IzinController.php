@@ -19,7 +19,7 @@ class IzinController extends Controller
         $userId = $jwtUser->id;
         $targetUserId = $request->input('targetUserId');
 
-        if ($targetUserId && $jwtUser->role === 'ADMIN') {
+        if ($targetUserId && ($jwtUser->role === 'ADMIN' || $jwtUser->role === 'SCANNER')) {
             $parsedTarget = (int) $targetUserId;
             if ($parsedTarget <= 0) {
                 return response()->json(['error' => 'Format ID Pengguna target tidak valid.'], 400);
