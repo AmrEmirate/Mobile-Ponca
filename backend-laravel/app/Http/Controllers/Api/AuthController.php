@@ -108,6 +108,11 @@ class AuthController extends Controller
             $userId = (int) $targetUserId;
         }
 
+        $user = User::find($userId);
+        if (!$user) {
+            return response()->json(['error' => 'Pengguna target tidak ditemukan'], 404);
+        }
+
         $fotoWajah = $request->input('fotoWajah');
         if (!$fotoWajah) {
             return response()->json(['error' => 'Foto wajah tidak boleh kosong'], 400);
@@ -133,8 +138,8 @@ class AuthController extends Controller
         }
 
         // 3. Simpan URL foto referensi ke database
-        User::where('id', $userId)->update([
-            'foto_referensi' => $fileUrl, // URL foto (bukan descriptor seperti di Node.js)
+        $user->update([
+            'foto_referensi' => $fileUrl,
             'foto_profil' => $fileUrl,
             'face_reverification_status' => 'NONE',
         ]);

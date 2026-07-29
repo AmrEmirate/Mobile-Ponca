@@ -27,6 +27,10 @@ class AttendanceController extends Controller
         $userId = $jwtUser->id;
         $scannerId = null;
 
+        if ($latitude === null || $longitude === null || !is_numeric($latitude) || !is_numeric($longitude)) {
+            return response()->json(['error' => 'Koordinat lokasi (latitude & longitude) wajib dikirim dan bernilai angka.'], 400);
+        }
+
         // Validasi Jam Operasional Absensi (Tutup 00:00 - 05:00 WIB)
         $wibTime = Carbon::now('Asia/Jakarta');
         $hour = $wibTime->hour;
@@ -46,6 +50,17 @@ class AttendanceController extends Controller
             $scannerId = $jwtUser->id;
         }
 
+        $user = User::find($userId);
+        if (!$user) {
+            return response()->json(['error' => 'Pengguna tidak ditemukan.'], 404);
+        }
+        if (!$user->is_active) {
+            return response()->json(['error' => 'Akun pengguna ini telah dinonaktifkan.'], 403);
+        }
+        if (!$user->foto_referensi) {
+            return response()->json(['error' => 'User tidak memiliki foto referensi di database.'], 400);
+        }
+
         // 1. Dapatkan master lokasi geofence
         $masterLokasi = MasterLokasi::first();
         if (!$masterLokasi) {
@@ -53,7 +68,7 @@ class AttendanceController extends Controller
         }
 
         // 2. Lapis 1: Geofencing Validation
-        $distance = GeoService::getDistanceInMeters($latitude, $longitude, $masterLokasi->latitude, $masterLokasi->longitude);
+        $distance = GeoService::getDistanceInMeters((float)$latitude, (float)$longitude, $masterLokasi->latitude, $masterLokasi->longitude);
         if ($distance > $masterLokasi->radius) {
             return response()->json([
                 'error' => 'Posisi Anda berada di luar radius kantor.',
@@ -65,11 +80,6 @@ class AttendanceController extends Controller
         // 3. Lapis 3: Facial Recognition Validation
         if (!$fotoWajah) {
             return response()->json(['error' => 'Foto live wajah wajib dikirim.'], 400);
-        }
-
-        $user = User::find($userId);
-        if (!$user || !$user->foto_referensi) {
-            return response()->json(['error' => 'User tidak memiliki foto referensi di database.'], 400);
         }
 
         try {
@@ -86,7 +96,7 @@ class AttendanceController extends Controller
             if (str_contains($e->getMessage(), 'Wajah tidak terdeteksi')) {
                 return response()->json(['error' => $e->getMessage()], 400);
             }
-            return response()->json(['error' => 'Terjadi kesalahan pada server'], 500);
+            return response()->json(['error' => 'Terjadi kesalahan pada server: ' . $e->getMessage()], 500);
         }
 
         // 4. Catat Absensi Masuk
@@ -118,8 +128,8 @@ class AttendanceController extends Controller
             'scanner_id' => $scannerId,
             'tanggal' => $startOfDay,
             'waktu_masuk' => Carbon::now('Asia/Jakarta'),
-            'lat_masuk' => $latitude,
-            'lng_masuk' => $longitude,
+            'lat_masuk' => (float)$latitude,
+            'lng_masuk' => (float)$longitude,
             'foto_masuk' => null,
             'status' => $status,
         ]);
@@ -140,6 +150,10 @@ class AttendanceController extends Controller
 
         $userId = $jwtUser->id;
 
+        if ($latitude === null || $longitude === null || !is_numeric($latitude) || !is_numeric($longitude)) {
+            return response()->json(['error' => 'Koordinat lokasi (latitude & longitude) wajib dikirim dan bernilai angka.'], 400);
+        }
+
         // Validasi Jam Operasional
         $wibTime = Carbon::now('Asia/Jakarta');
         $hour = $wibTime->hour;
@@ -157,13 +171,24 @@ class AttendanceController extends Controller
             $userId = $parsedTarget;
         }
 
+        $user = User::find($userId);
+        if (!$user) {
+            return response()->json(['error' => 'Pengguna tidak ditemukan.'], 404);
+        }
+        if (!$user->is_active) {
+            return response()->json(['error' => 'Akun pengguna ini telah dinonaktifkan.'], 403);
+        }
+        if (!$user->foto_referensi) {
+            return response()->json(['error' => 'User tidak memiliki foto referensi di database.'], 400);
+        }
+
         // 1. Geofencing
         $masterLokasi = MasterLokasi::first();
         if (!$masterLokasi) {
             return response()->json(['error' => 'Master lokasi belum dikonfigurasi oleh Admin.'], 500);
         }
 
-        $distance = GeoService::getDistanceInMeters($latitude, $longitude, $masterLokasi->latitude, $masterLokasi->longitude);
+        $distance = GeoService::getDistanceInMeters((float)$latitude, (float)$longitude, $masterLokasi->latitude, $masterLokasi->longitude);
         if ($distance > $masterLokasi->radius) {
             return response()->json([
                 'error' => 'Posisi Anda berada di luar radius kantor.',
@@ -175,11 +200,6 @@ class AttendanceController extends Controller
         // 2. Face Recognition
         if (!$fotoWajah) {
             return response()->json(['error' => 'Foto live wajah wajib dikirim.'], 400);
-        }
-
-        $user = User::find($userId);
-        if (!$user || !$user->foto_referensi) {
-            return response()->json(['error' => 'User tidak memiliki foto referensi di database.'], 400);
         }
 
         try {
@@ -196,7 +216,7 @@ class AttendanceController extends Controller
             if (str_contains($e->getMessage(), 'Wajah tidak terdeteksi')) {
                 return response()->json(['error' => $e->getMessage()], 400);
             }
-            return response()->json(['error' => 'Terjadi kesalahan pada server'], 500);
+            return response()->json(['error' => 'Terjadi kesalahan pada server: ' . $e->getMessage()], 500);
         }
 
         // 3. Cek absen masuk hari ini

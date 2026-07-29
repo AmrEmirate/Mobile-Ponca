@@ -581,7 +581,11 @@ class AdminController extends Controller
      */
     public function approveFaceReverification(int $id)
     {
-        User::where('id', $id)->update(['face_reverification_status' => 'APPROVED']);
+        $user = User::find($id);
+        if (!$user) {
+            return response()->json(['error' => 'Pengguna tidak ditemukan.'], 404);
+        }
+        $user->update(['face_reverification_status' => 'APPROVED']);
         return response()->json(['message' => 'Permintaan verifikasi wajah disetujui']);
     }
 
@@ -590,7 +594,11 @@ class AdminController extends Controller
      */
     public function rejectFaceReverification(int $id)
     {
-        User::where('id', $id)->update(['face_reverification_status' => 'NONE']);
+        $user = User::find($id);
+        if (!$user) {
+            return response()->json(['error' => 'Pengguna tidak ditemukan.'], 404);
+        }
+        $user->update(['face_reverification_status' => 'NONE']);
         return response()->json(['message' => 'Permintaan verifikasi wajah ditolak']);
     }
 

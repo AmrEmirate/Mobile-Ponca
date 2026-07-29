@@ -27,6 +27,11 @@ class IzinController extends Controller
             $userId = $parsedTarget;
         }
 
+        $user = \App\Models\User::find($userId);
+        if (!$user) {
+            return response()->json(['error' => 'Pengguna target tidak ditemukan.'], 404);
+        }
+
         $jenisIzin = $request->input('jenisIzin');
         $deskripsi = $request->input('deskripsi');
         $fotoBase64 = $request->input('fotoBase64');
@@ -48,8 +53,12 @@ class IzinController extends Controller
 
         // Determine tanggal
         if ($tanggal) {
-            $dateObj = Carbon::parse($tanggal);
-            $tanggalValue = $dateObj->toDateString();
+            try {
+                $dateObj = Carbon::parse($tanggal);
+                $tanggalValue = $dateObj->toDateString();
+            } catch (\Exception $e) {
+                return response()->json(['error' => 'Format tanggal tidak valid.'], 400);
+            }
         } else {
             $wibTime = Carbon::now('Asia/Jakarta');
             $tanggalValue = $wibTime->toDateString();
