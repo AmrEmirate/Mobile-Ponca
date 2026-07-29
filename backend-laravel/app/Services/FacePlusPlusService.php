@@ -63,7 +63,7 @@ class FacePlusPlusService
     public function compareFaces(string $referenceImageUrl, string $liveImageBase64): array
     {
         $cleanBase64 = $this->stripDataUri($liveImageBase64);
-        $threshold = 80; // Confidence threshold (0-100 scale)
+        $threshold = 72; // Confidence threshold (0-100 scale)
 
         try {
             $response = Http::timeout(30)

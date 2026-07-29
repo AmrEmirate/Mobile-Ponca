@@ -257,9 +257,8 @@ fun DashboardScreen(
                 } else {
                     val hasCheckedIn = todayHistory?.waktuMasuk != null
                     val hasCheckedOut = todayHistory?.waktuKeluar != null
-                    val isMasukTimeValid = currentTime.hour in 7..16 // 07:00 to 16:59
                     
-                    val canCheckIn = !hasCheckedIn && isMasukTimeValid
+                    val canCheckIn = !hasCheckedIn
                     val canCheckOut = hasCheckedIn && !hasCheckedOut
                     
                     Row(
@@ -555,9 +554,15 @@ fun DashboardScreen(
                             }
                         }
 
+                        val shiftText = remember(profile) {
+                            val masuk = profile?.jamMasukKerja?.take(5) ?: "08:00"
+                            val keluar = profile?.jamKeluarKerja?.take(5) ?: "17:00"
+                            "Shift Normal ($masuk - $keluar)"
+                        }
+
                         val statusLembur = "Tidak ada lembur"
 
-                        ShiftInfoRow("Jadwal", "Shift Pagi (08:00 - 17:00)")
+                        ShiftInfoRow("Jadwal", shiftText)
                         HorizontalDivider(color = md_theme_light_surfaceVariant)
                         ShiftInfoRow("Total Jam Kerja", jamKerjaStr)
                         HorizontalDivider(color = md_theme_light_surfaceVariant)

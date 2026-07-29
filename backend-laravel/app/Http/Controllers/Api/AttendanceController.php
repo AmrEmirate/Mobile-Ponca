@@ -154,14 +154,7 @@ class AttendanceController extends Controller
             return response()->json(['error' => 'Koordinat lokasi (latitude & longitude) wajib dikirim dan bernilai angka.'], 400);
         }
 
-        // Validasi Jam Operasional
         $wibTime = Carbon::now('Asia/Jakarta');
-        $hour = $wibTime->hour;
-        if ($hour >= 0 && $hour < 5) {
-            return response()->json([
-                'error' => 'Sistem absensi sedang ditutup (00:00 - 05:00 WIB). Anda baru bisa absen kembali pada jam 5 pagi.'
-            ], 403);
-        }
 
         if ($jwtUser->role === 'ADMIN' && $targetUserId) {
             $parsedTarget = (int) $targetUserId;
@@ -219,7 +212,7 @@ class AttendanceController extends Controller
             return response()->json(['error' => 'Terjadi kesalahan pada server: ' . $e->getMessage()], 500);
         }
 
-        // 3. Cek absen masuk hari ini
+        // 3. Cek absen masuk (hari ini atau kemarin jika overnight shift)
         $startOfDay = $wibTime->copy()->startOfDay()->toDateString();
 
         $existingAbsen = Absensi::where('user_id', $userId)
@@ -227,7 +220,16 @@ class AttendanceController extends Controller
             ->first();
 
         if (!$existingAbsen) {
-            return response()->json(['error' => 'Data absen masuk hari ini tidak ditemukan.'], 400);
+            // Cek absen masuk aktif kemarin (overnight shift)
+            $yesterday = $wibTime->copy()->subDay()->startOfDay()->toDateString();
+            $existingAbsen = Absensi::where('user_id', $userId)
+                ->where('tanggal', $yesterday)
+                ->whereNull('waktu_keluar')
+                ->first();
+        }
+
+        if (!$existingAbsen) {
+            return response()->json(['error' => 'Data absen masuk aktif tidak ditemukan.'], 400);
         }
 
         if ($existingAbsen->waktu_keluar) {

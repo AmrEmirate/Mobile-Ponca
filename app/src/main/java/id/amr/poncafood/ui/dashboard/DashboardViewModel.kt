@@ -64,28 +64,23 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun loadProfile(token: String, force: Boolean = false) {
-        if (!force && profileLoaded) {
-            return
+        if (!force && profileLoaded && _profileState.value != null) {
+            // Sudah ter-load di memori, tapi tetap refresh async dari server
         }
 
-        // Load from cache first
+        // Load from cache first for instant display
         if (_profileState.value == null) {
             try {
                 val cached = cache.getJson(OfflineCacheManager.KEY_PROFILE)
                 if (cached != null) {
                     _profileState.value = gson.fromJson(cached, UserProfileResponse::class.java)
-                    profileLoaded = true
-                    if (!force) return // Cache ada, tidak perlu fetch API
                 }
             } catch (e: Exception) {
                 // Ignore cache parse errors
             }
-        } else if (!force) {
-            profileLoaded = true
-            return
         }
 
-        // Fetch dari API hanya jika cache kosong atau force=true
+        // Fetch dari API di background (SWR - Stale While Revalidate)
         viewModelScope.launch {
             try {
                 val response = api.getProfile("Bearer $token")
@@ -111,34 +106,25 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     fun loadHistory(token: String, targetUserId: Int? = null, month: Int? = null, year: Int? = null, force: Boolean = false) {
         val sameParams = lastTargetUserId == targetUserId && lastMonth == month && lastYear == year
         
-        if (!force && historyLoaded && sameParams) {
-            return
-        }
-        
-        // Params berubah (beda bulan/user) → perlu load ulang
-        val paramsChanged = !sameParams
         lastTargetUserId = targetUserId
         lastMonth = month
         lastYear = year
 
         val cacheKey = OfflineCacheManager.historyKey(targetUserId, month, year)
 
-        // Load from cache
+        // Load from cache first for instant display
         try {
             val cached = cache.getJson(cacheKey)
             if (cached != null) {
                 val type = object : TypeToken<List<HistoryItemResponse>>() {}.type
                 val cachedList: List<HistoryItemResponse> = gson.fromJson(cached, type)
                 _historyState.value = cachedList
-                historyLoaded = true
-                if (!force && !paramsChanged) return // Cache ada & bukan force → stop
-                if (!force && paramsChanged) return // Params berubah tapi cache ada → pakai cache
             }
         } catch (e: Exception) {
             // Ignore cache parse errors
         }
 
-        // Fetch dari API hanya jika cache kosong atau force=true
+        // Fetch dari API di background (SWR - Stale While Revalidate)
         viewModelScope.launch {
             try {
                 val response = api.getHistory("Bearer $token", targetUserId, month, year)
@@ -167,28 +153,19 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun loadGeofence(token: String, force: Boolean = false) {
-        if (!force && geofenceLoaded) {
-            return
-        }
-
-        // Load from cache first
+        // Load from cache first for instant display
         if (_geofenceState.value == null) {
             try {
                 val cached = cache.getJson(OfflineCacheManager.KEY_GEOFENCE)
                 if (cached != null) {
                     _geofenceState.value = gson.fromJson(cached, GeofenceDto::class.java)
-                    geofenceLoaded = true
-                    if (!force) return // Cache ada, tidak perlu fetch API
                 }
             } catch (e: Exception) {
                 // Ignore cache parse errors
             }
-        } else if (!force) {
-            geofenceLoaded = true
-            return
         }
 
-        // Fetch dari API hanya jika cache kosong atau force=true
+        // Fetch dari API di background (SWR - Stale While Revalidate)
         viewModelScope.launch {
             try {
                 val response = api.getEmployeeGeofence("Bearer $token")

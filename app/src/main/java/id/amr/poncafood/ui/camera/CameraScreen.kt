@@ -217,7 +217,7 @@ fun CameraScreen(
 
     
 
-    val actualIsCheckOut = isCheckOut || (todayHistory?.waktuMasuk != null && todayHistory?.waktuKeluar == null)
+    val actualIsCheckOut = isCheckOut
 
     val statusText: String
     val statusColor: Color
@@ -646,6 +646,7 @@ private fun imageProxyToBase64(image: ImageProxy): String {
     val originalBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     val matrix = Matrix()
     matrix.postRotate(image.imageInfo.rotationDegrees.toFloat())
+    matrix.postScale(-1f, 1f) // Un-mirror front camera photo
     val rotatedBitmap = Bitmap.createBitmap(originalBitmap, 0, 0, originalBitmap.width, originalBitmap.height, matrix, true)
     
     // Scale down if image is too large (max 800px on the longest side)
