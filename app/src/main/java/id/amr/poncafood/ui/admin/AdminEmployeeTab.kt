@@ -1063,7 +1063,7 @@ fun EmployeeItem(
                                 fontSize = 14.sp
                             )
                             Text(
-                                "${employee.nik} • ${if (employee.role.equals("ADMIN", ignoreCase = true)) "Admin" else "Karyawan"}",
+                                if (employee.role.equals("SCANNER", ignoreCase = true)) "Scanner" else "${employee.nik} • ${if (employee.role.equals("ADMIN", ignoreCase = true)) "Admin" else "Karyawan"}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = industrial_gray
                             )
@@ -1127,42 +1127,61 @@ fun EmployeeItem(
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onUploadFace,
-                        modifier = Modifier.weight(1f).height(36.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primary.copy(alpha = 0.5f)),
-                        contentPadding = PaddingValues(horizontal = 8.dp)
+                if (!employee.role.equals("SCANNER", ignoreCase = true)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.Person, contentDescription = "Face", modifier = Modifier.size(14.dp), tint = md_theme_light_primary)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Wajah", style = MaterialTheme.typography.labelSmall, color = md_theme_light_primary, fontWeight = FontWeight.Bold)
+                        OutlinedButton(
+                            onClick = onUploadFace,
+                            modifier = Modifier.weight(1f).height(36.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primary.copy(alpha = 0.5f)),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(Icons.Default.Person, contentDescription = "Face", modifier = Modifier.size(14.dp), tint = md_theme_light_primary)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Wajah", style = MaterialTheme.typography.labelSmall, color = md_theme_light_primary, fontWeight = FontWeight.Bold)
+                        }
+                        OutlinedButton(
+                            onClick = onEdit,
+                            modifier = Modifier.weight(1f).height(36.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_secondary.copy(alpha = 0.5f)),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(14.dp), tint = md_theme_light_secondary)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Edit", style = MaterialTheme.typography.labelSmall, color = md_theme_light_secondary, fontWeight = FontWeight.Bold)
+                        }
+                        OutlinedButton(
+                            onClick = onDelete,
+                            modifier = Modifier.weight(1f).height(36.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(14.dp), tint = md_theme_light_error)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Hapus", style = MaterialTheme.typography.labelSmall, color = md_theme_light_error, fontWeight = FontWeight.Bold)
+                        }
                     }
-                    OutlinedButton(
-                        onClick = onEdit,
-                        modifier = Modifier.weight(1f).height(36.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_secondary.copy(alpha = 0.5f)),
-                        contentPadding = PaddingValues(horizontal = 8.dp)
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(14.dp), tint = md_theme_light_secondary)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Edit", style = MaterialTheme.typography.labelSmall, color = md_theme_light_secondary, fontWeight = FontWeight.Bold)
-                    }
-                    OutlinedButton(
-                        onClick = onDelete,
-                        modifier = Modifier.weight(1f).height(36.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
-                        contentPadding = PaddingValues(horizontal = 8.dp)
-                    ) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(14.dp), tint = md_theme_light_error)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Hapus", style = MaterialTheme.typography.labelSmall, color = md_theme_light_error, fontWeight = FontWeight.Bold)
+                        OutlinedButton(
+                            onClick = onEdit,
+                            modifier = Modifier.fillMaxWidth().height(36.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_secondary.copy(alpha = 0.5f)),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(14.dp), tint = md_theme_light_secondary)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Ubah Sandi", style = MaterialTheme.typography.labelSmall, color = md_theme_light_secondary, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -1271,8 +1290,11 @@ fun EmployeeDialog(
                         .verticalScroll(scrollState),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Section: Informasi Dasar
-                    SectionHeader(icon = "👤", title = "Informasi Dasar")
+                    val isScanner = employee?.role?.equals("SCANNER", ignoreCase = true) == true
+
+                    if (!isScanner) {
+                        // Section: Informasi Dasar
+                        SectionHeader(icon = "👤", title = "Informasi Dasar")
 
                     FormField(label = "Nomor Induk Karyawan (NIK)", value = nik, onValueChange = { nik = it }, placeholder = "NIK Otomatis", enabled = false)
                     FormField(label = "Nama Lengkap", value = nama, onValueChange = { nama = it }, placeholder = "Masukkan nama lengkap")
@@ -1323,8 +1345,11 @@ fun EmployeeDialog(
                             }
                         }
                     }
+                    } // close if(!isScanner) for Informasi Dasar
 
-                    HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
+                    if (!isScanner) {
+                        HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
+                    }
 
                     // Section: Keamanan
                     SectionHeader(icon = "🔒", title = "Keamanan")
@@ -1367,10 +1392,11 @@ fun EmployeeDialog(
                         }
                     }
 
-                    HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
+                    if (!isScanner) {
+                        HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
 
-                    // Section: Pengaturan Kerja
-                    SectionHeader(icon = "⏰", title = "Pengaturan Kerja")
+                        // Section: Pengaturan Kerja
+                        SectionHeader(icon = "⏰", title = "Pengaturan Kerja")
 
                     FormField(label = "Gaji Perhari (Rp)", value = gajiPerhari, onValueChange = { gajiPerhari = it }, placeholder = "0", keyboardType = KeyboardType.Number)
 
@@ -1457,6 +1483,7 @@ fun EmployeeDialog(
                                 textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
                             )
                         }
+                    }
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))

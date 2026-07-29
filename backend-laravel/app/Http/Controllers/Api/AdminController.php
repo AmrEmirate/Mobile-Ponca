@@ -163,7 +163,7 @@ class AdminController extends Controller
      */
     public function getEmployees()
     {
-        $employees = User::whereIn('role', ['ADMIN', 'KARYAWAN'])
+        $employees = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
             ->select('id', 'nik', 'nama', 'email', 'jabatan', 'is_active', 'gaji_perhari', 'hari_kerja', 'jam_masuk_kerja', 'jam_keluar_kerja', 'foto_profil', 'role')
             ->orderBy('nama')
             ->get()
