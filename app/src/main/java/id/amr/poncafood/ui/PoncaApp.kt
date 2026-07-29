@@ -23,6 +23,8 @@ import id.amr.poncafood.ui.camera.CameraScreen
 import id.amr.poncafood.data.local.SecurityManager
 import androidx.compose.ui.platform.LocalContext
 import id.amr.poncafood.ui.scanner.KaryawanSelectionScreen
+import id.amr.poncafood.ui.dashboard.DashboardViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 fun NavHostController.navigateBottomTab(route: String) {
     this.navigate(route) {
@@ -40,6 +42,8 @@ fun PoncaApp() {
     val securityManager = SecurityManager(context)
     val loginDestination = if (securityManager.hasPin() && securityManager.getToken() != null) "login" else "initial_login"
     val navController = rememberNavController()
+    // Shared ViewModel: di-scope ke Activity supaya data tidak di-fetch ulang saat pindah halaman
+    val sharedDashboardViewModel: DashboardViewModel = viewModel()
 
     NavHost(
         navController = navController, 
@@ -184,6 +188,7 @@ fun PoncaApp() {
         }
         composable("dashboard") {
             DashboardScreen(
+                viewModel = sharedDashboardViewModel,
                 onNavigateToAdmin = { navController.navigateBottomTab("admin_report") },
                 onNavigateToRiwayat = { 
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/riwayat") 
@@ -222,6 +227,7 @@ fun PoncaApp() {
             val targetUserId = if (targetUserIdStr == "-1") null else targetUserIdStr.toIntOrNull()
             val targetUserName = backStackEntry.arguments?.getString("targetUserName")
             RiwayatScreen(
+                viewModel = sharedDashboardViewModel,
                 targetUserId = targetUserId,
                 targetUserName = targetUserName,
                 onNavigateToDashboard = { navController.navigateBottomTab("dashboard") },
@@ -249,6 +255,7 @@ fun PoncaApp() {
         }
         composable("profil") {
             ProfilScreen(
+                viewModel = sharedDashboardViewModel,
                 onNavigateToDashboard = { navController.navigateBottomTab("dashboard") },
                 onNavigateToRiwayat = { 
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/riwayat")
@@ -372,6 +379,7 @@ fun PoncaApp() {
             val targetUserId = if (targetUserIdStr == "-1") null else targetUserIdStr.toIntOrNull()
             val targetUserName = backStackEntry.arguments?.getString("targetUserName")
             IzinScreen(
+                dashboardViewModel = sharedDashboardViewModel,
                 targetUserId = targetUserId,
                 targetUserName = targetUserName,
                 onNavigateToDashboard = { navController.navigateBottomTab("dashboard") },
