@@ -1068,7 +1068,7 @@ fun EmployeeItem(
                                 color = industrial_gray
                             )
                             Text(
-                                employee.email,
+                                if (employee.role.equals("SCANNER", ignoreCase = true)) "-" else employee.email,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = md_theme_light_primary,
                                 fontSize = 11.sp
@@ -1104,7 +1104,7 @@ fun EmployeeItem(
                         ) {
                             Text("Jam Kerja", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
                             Text(
-                                "${employee.jamMasukKerja} - ${employee.jamKeluarKerja}",
+                                if (employee.role.equals("SCANNER", ignoreCase = true)) "-" else "${employee.jamMasukKerja} - ${employee.jamKeluarKerja}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp
@@ -1117,7 +1117,7 @@ fun EmployeeItem(
                         ) {
                             Text("Gaji/Hari", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
                             Text(
-                                "Rp ${String.format("%,d", employee.gajiPerhari)}",
+                                if (employee.role.equals("SCANNER", ignoreCase = true)) "-" else "Rp ${String.format("%,d", employee.gajiPerhari)}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = success_color,
