@@ -40,11 +40,6 @@ class PoncaSeeder extends Seeder
             'password' => Hash::make('password'),
             'role' => 'scanner',
             'is_active' => true,
-            'gaji_perhari' => 0,
-            'hari_kerja' => 'Senin-Minggu',
-            'jam_masuk_kerja' => '00:00',
-            'jam_keluar_kerja' => '23:59',
-            'face_reverification_status' => 'PENDING'
         ]);
     }
 }
