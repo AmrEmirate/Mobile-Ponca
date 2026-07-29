@@ -39,7 +39,7 @@ class PoncaSeeder extends Seeder
             return 'ADM' . str_pad((string)$counter, 3, '0', STR_PAD_LEFT);
         };
 
-        // 3. Seed User ADMIN (Akun Utama & Pendukung)
+        // 3. Seed User ADMIN (Akun Utama)
         User::create([
             'nik' => $generateNikAdmin(1), // ADM001
             'email' => 'amremirate03@gmail.com',
@@ -49,21 +49,6 @@ class PoncaSeeder extends Seeder
             'role' => 'ADMIN',
             'is_active' => true,
             'gaji_perhari' => 200000,
-            'hari_kerja' => 'Senin,Selasa,Rabu,Kamis,Jumat',
-            'jam_masuk_kerja' => '08:00',
-            'jam_keluar_kerja' => '17:00',
-            'face_reverification_status' => 'NONE',
-        ]);
-
-        User::create([
-            'nik' => $generateNikAdmin(2), // ADM002
-            'email' => 'admin@poncafood.com',
-            'nama' => 'Admin Ponca',
-            'jabatan' => 'Administrator',
-            'password' => Hash::make('admin123'),
-            'role' => 'ADMIN',
-            'is_active' => true,
-            'gaji_perhari' => 150000,
             'hari_kerja' => 'Senin,Selasa,Rabu,Kamis,Jumat',
             'jam_masuk_kerja' => '08:00',
             'jam_keluar_kerja' => '17:00',
