@@ -3,53 +3,44 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use App\Models\User;
-use App\Models\MasterLokasi;
-use App\Models\Absensi;
-use App\Models\Izin;
 use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 
 class PoncaSeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     */
     public function run(): void
     {
-        $this->command->info('Memulai proses seeding database...');
-
         // Admin
-        $this->command->info('1. Seeding Admin User...');
-        User::firstOrCreate(
-            ['email' => 'amremirate03@gmail.com'],
-            [
-                'password' => Hash::make('PoncaAbsensi001'),
-                'nama' => 'Administrator',
-                'role' => 'ADMIN',
-                'nik' => 'ADMIN-001',
-                'jabatan' => 'HRD',
-                'gaji_perhari' => 0,
-                'foto_profil' => 'https://ui-avatars.com/api/?name=Administrator&background=random',
-            ]
-        );
+        User::create([
+            'nik' => 'ADMIN001',
+            'nama' => 'Administrator',
+            'email' => 'amremirate03@gmail.com',
+            'password' => Hash::make('password'),
+            'role' => 'admin',
+            'is_active' => true,
+            'gaji_perhari' => 0,
+            'hari_kerja' => 'Senin-Jumat',
+            'jam_masuk_kerja' => '08:00',
+            'jam_keluar_kerja' => '17:00',
+            'face_reverification_status' => 'PENDING'
+        ]);
 
         // Scanner
-        $this->command->info('2. Seeding Scanner User...');
-        User::firstOrCreate(
-            ['email' => 'scanner@poncafood.com'],
-            [
-                'password' => Hash::make('Scanner001'),
-                'nama' => 'Mesin Scanner',
-                'role' => 'SCANNER',
-                'nik' => 'SCANNER-001',
-                'jabatan' => 'Scanner',
-                'gaji_perhari' => 0,
-                'foto_profil' => 'https://ui-avatars.com/api/?name=Scanner&background=random',
-            ]
-        );
-
-        $this->command->info('');
-        $this->command->info('Proses seeding selesai dengan sukses!');
-        $this->command->info('====================================================');
-        $this->command->info('Akun Admin   : amremirate03@gmail.com | Pass: PoncaAbsensi001');
-        $this->command->info('Akun Scanner : scanner@poncafood.com  | Pass: Scanner001');
-        $this->command->info('====================================================');
+        User::create([
+            'nik' => 'SCANNER001',
+            'nama' => 'Scanner App',
+            'email' => 'scanner@ponca.com',
+            'password' => Hash::make('password'),
+            'role' => 'scanner',
+            'is_active' => true,
+            'gaji_perhari' => 0,
+            'hari_kerja' => 'Senin-Minggu',
+            'jam_masuk_kerja' => '00:00',
+            'jam_keluar_kerja' => '23:59',
+            'face_reverification_status' => 'PENDING'
+        ]);
     }
 }
