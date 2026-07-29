@@ -195,7 +195,7 @@ class AdminController extends Controller
         if (!$nik) {
             $now = Carbon::now('Asia/Jakarta');
             $prefix = $now->format('my');
-            $latestUser = User::where('nik', 'like', $prefix . '%')->whereRaw('LENGTH(nik) = 7')->orderBy('nik', 'desc')->first();
+            $latestUser = User::withTrashed()->where('nik', 'like', $prefix . '%')->whereRaw('LENGTH(nik) = 7')->orderBy('nik', 'desc')->first();
             $nextCounter = $latestUser ? ((int) substr($latestUser->nik, 4)) + 1 : 1;
             $nik = $prefix . str_pad($nextCounter, 3, '0', STR_PAD_LEFT);
         }
@@ -212,9 +212,11 @@ class AdminController extends Controller
             return response()->json(['error' => 'Semua field wajib diisi'], 400);
         }
 
-        $existing = User::where('email', $email)->orWhere('nik', $nik)->first();
+        $existing = User::withTrashed()->where(function ($q) use ($email, $nik) {
+            $q->where('email', $email)->orWhere('nik', $nik);
+        })->first();
         if ($existing) {
-            return response()->json(['error' => 'Email atau NIK sudah terdaftar'], 400);
+            return response()->json(['error' => 'Email atau NIK sudah terdaftar (termasuk pengguna yang dinonaktifkan)'], 400);
         }
 
         $jabatanLower = strtolower($jabatan ?? '');
@@ -244,10 +246,12 @@ class AdminController extends Controller
      */
     public function updateEmployee(Request $request, int $id)
     {
-        $nik = $request->input('nik');
-        $nama = $request->input('nama');
-        $email = $request->input('email');
-        $jabatan = $request->input('jabatan');
+        $user = User::findOrFail($id);
+
+        $nik = $request->input('nik', $user->nik);
+        $nama = $request->input('nama', $user->nama);
+        $email = $request->input('email', $user->email);
+        $jabatan = $request->input('jabatan', $user->jabatan);
         $password = $request->input('password');
         $isActive = $request->input('isActive');
         $gajiPerhari = $request->input('gajiPerhari');
@@ -255,8 +259,9 @@ class AdminController extends Controller
         $jamMasukKerja = $request->input('jamMasukKerja');
         $jamKeluarKerja = $request->input('jamKeluarKerja');
 
-        $existing = User::where(function ($q) use ($email, $nik) {
-            $q->where('email', $email)->orWhere('nik', $nik);
+        $existing = User::withTrashed()->where(function ($q) use ($email, $nik) {
+            if ($email) $q->where('email', $email);
+            if ($nik) $q->orWhere('nik', $nik);
         })->where('id', '!=', $id)->first();
 
         if ($existing) {
@@ -293,9 +298,7 @@ class AdminController extends Controller
             $data['jam_keluar_kerja'] = $jamKeluarKerja;
         }
 
-        $user = User::findOrFail($id);
-
-        if ($user->email === 'amremirate03@gmail.com') {
+        if ($user->email === 'amremirate03@gmail.com' || $user->email === 'admin@poncafood.com') {
             if ($role !== 'ADMIN') {
                 return response()->json(['error' => 'Role akun Admin Utama tidak boleh diubah'], 403);
             }
@@ -598,10 +601,26 @@ class AdminController extends Controller
     {
         $now = Carbon::now('Asia/Jakarta');
         $prefix = $now->format('my');
-        $latestUser = User::where('nik', 'like', $prefix . '%')->whereRaw('LENGTH(nik) = 7')->orderBy('nik', 'desc')->first();
+        $latestUser = User::withTrashed()->where('nik', 'like', $prefix . '%')->whereRaw('LENGTH(nik) = 7')->orderBy('nik', 'desc')->first();
         $nextCounter = $latestUser ? ((int) substr($latestUser->nik, 4)) + 1 : 1;
         $nextNik = $prefix . str_pad($nextCounter, 3, '0', STR_PAD_LEFT);
         return response()->json(['nik' => $nextNik]);
+    }
+
+    /**
+     * GET /api/admin/employees/{id}
+     */
+    public function getEmployeeById(int $id)
+    {
+        $user = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])->find($id);
+        if (!$user) {
+            return response()->json(['error' => 'Karyawan tidak ditemukan'], 404);
+        }
+
+        return response()->json([
+            'message' => 'Detail karyawan berhasil diambil',
+            'data' => $this->formatEmployee($user),
+        ]);
     }
 
     /**

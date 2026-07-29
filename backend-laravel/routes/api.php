@@ -55,6 +55,7 @@ Route::prefix('admin')->middleware([JwtAuth::class, AdminOnly::class])->group(fu
     // Employee CRUD
     Route::get('/employees/next-nik', [AdminController::class, 'getNextNik']);
     Route::get('/employees', [AdminController::class, 'getEmployees']);
+    Route::get('/employees/{id}', [AdminController::class, 'getEmployeeById']);
     Route::post('/employees', [AdminController::class, 'createEmployee']);
     Route::put('/employees/{id}', [AdminController::class, 'updateEmployee']);
     Route::delete('/employees/{id}', [AdminController::class, 'deleteEmployee']);

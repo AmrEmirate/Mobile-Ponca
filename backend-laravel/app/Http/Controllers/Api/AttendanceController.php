@@ -117,7 +117,7 @@ class AttendanceController extends Controller
             'user_id' => $userId,
             'scanner_id' => $scannerId,
             'tanggal' => $startOfDay,
-            'waktu_masuk' => Carbon::now(),
+            'waktu_masuk' => Carbon::now('Asia/Jakarta'),
             'lat_masuk' => $latitude,
             'lng_masuk' => $longitude,
             'foto_masuk' => null,
@@ -215,7 +215,7 @@ class AttendanceController extends Controller
         }
 
         $absenKeluar = tap($existingAbsen)->update([
-            'waktu_keluar' => Carbon::now(),
+            'waktu_keluar' => Carbon::now('Asia/Jakarta'),
             'foto_keluar' => null,
         ]);
 
