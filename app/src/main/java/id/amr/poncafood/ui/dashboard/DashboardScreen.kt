@@ -143,7 +143,7 @@ fun DashboardScreen(
             Column {
                 PoncaTopBar(
                     onProfileClick = onNavigateToProfil,
-                    profilePhotoUrl = profile?.fotoProfil
+                    profilePhotoUrl = if (profile?.role == "SCANNER") null else profile?.fotoProfil
                 )
             }
         },
@@ -189,7 +189,7 @@ fun DashboardScreen(
                 }
                 
                 Text(
-                    text = "$greeting, ${profile?.nama?.split(" ")?.firstOrNull() ?: "Pengguna"}!",
+                    text = if (profile?.role == "SCANNER") "Perangkat Scanner Kiosk" else "$greeting, ${profile?.nama?.split(" ")?.firstOrNull() ?: "Pengguna"}!",
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )

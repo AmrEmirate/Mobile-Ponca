@@ -116,7 +116,9 @@ fun ProfilScreen(
                                 .background(surface_container_high),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (profile?.fotoProfil != null) {
+                            if (profile?.role == "SCANNER") {
+                                Text("📟", fontSize = 42.sp)
+                            } else if (profile?.fotoProfil != null) {
                                 coil.compose.AsyncImage(
                                     model = if (profile?.fotoProfil?.startsWith("http") == true) profile?.fotoProfil else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + profile?.fotoProfil,
                                     contentDescription = "Profile Photo",
@@ -127,23 +129,25 @@ fun ProfilScreen(
                                 Text("👤", fontSize = 40.sp)
                             }
                         }
-                        // Edit button
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .align(Alignment.BottomEnd)
-                                .clip(CircleShape)
-                                .background(md_theme_light_primary),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("✏️", fontSize = 14.sp)
+                        if (profile?.role != "SCANNER") {
+                            // Edit button
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .align(Alignment.BottomEnd)
+                                    .clip(CircleShape)
+                                    .background(md_theme_light_primary),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("✏️", fontSize = 14.sp)
+                            }
                         }
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = profile?.nama ?: "Pengguna",
+                        text = if (profile?.role == "SCANNER") "Perangkat Scanner Kiosk" else (profile?.nama ?: "Pengguna"),
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -156,7 +160,11 @@ fun ProfilScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     ) {
                         Text(
-                            text = if (profile?.role == "ADMIN") "Admin" else "Karyawan",
+                            text = when (profile?.role) {
+                                "ADMIN" -> "Admin"
+                                "SCANNER" -> "Kiosk Scanner"
+                                else -> "Karyawan"
+                            },
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelMedium,
                             color = surface_container_lowest
