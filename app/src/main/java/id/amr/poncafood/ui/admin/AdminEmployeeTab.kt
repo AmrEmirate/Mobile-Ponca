@@ -1063,7 +1063,7 @@ fun EmployeeItem(
                                 fontSize = 14.sp
                             )
                             Text(
-                                if (employee.role.equals("SCANNER", ignoreCase = true)) "Scanner" else "${employee.nik} • ${if (employee.role.equals("ADMIN", ignoreCase = true)) "Admin" else "Karyawan"}",
+                                if (employee.role.equals("SCANNER", ignoreCase = true)) "Scanner" else employee.nik,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = industrial_gray
                             )
