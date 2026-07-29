@@ -25,8 +25,12 @@ class JwtAuth
         $token = substr($authHeader, 7);
 
         try {
-            $secret = config('services.jwt.secret');
+            $secret = config('services.jwt.secret') ?: 'YOUR_SUPER_SECRET_JWT_KEY_PONCA_2026';
             $decoded = JWT::decode($token, new Key($secret, 'HS256'));
+
+            if (!isset($decoded->id) || !isset($decoded->role)) {
+                return response()->json(['error' => 'Payload token otorisasi tidak valid'], 401);
+            }
 
             // Attach decoded user info to request
             $request->merge([

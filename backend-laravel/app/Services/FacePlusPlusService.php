@@ -13,9 +13,13 @@ class FacePlusPlusService
 
     public function __construct()
     {
-        $this->apiKey = config('services.facepp.api_key');
-        $this->apiSecret = config('services.facepp.api_secret');
-        $this->apiUrl = config('services.facepp.api_url');
+        $this->apiKey = config('services.facepp.api_key', '');
+        $this->apiSecret = config('services.facepp.api_secret', '');
+        $this->apiUrl = config('services.facepp.api_url', 'https://api-us.faceplusplus.com');
+
+        if (empty($this->apiKey) || empty($this->apiSecret)) {
+            throw new \Exception('API Key atau Secret Face++ belum dikonfigurasi pada server (FACEPP_API_KEY / FACEPP_API_SECRET).');
+        }
     }
 
     /**

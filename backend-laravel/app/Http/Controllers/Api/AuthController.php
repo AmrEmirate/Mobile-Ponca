@@ -17,14 +17,14 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
-        $email = $request->input('email');
+        $emailOrNik = $request->input('email');
         $password = $request->input('password');
 
-        if (!$email || !$password) {
-            return response()->json(['error' => 'Email dan password wajib diisi'], 400);
+        if (!$emailOrNik || !$password) {
+            return response()->json(['error' => 'Email/NIK dan password wajib diisi'], 400);
         }
 
-        $user = User::where('email', $email)->first();
+        $user = User::where('email', $emailOrNik)->orWhere('nik', $emailOrNik)->first();
 
         if (!$user || !$user->is_active) {
             return response()->json(['error' => 'Kredensial tidak valid atau akun dinonaktifkan'], 401);
@@ -34,7 +34,7 @@ class AuthController extends Controller
             return response()->json(['error' => 'Kredensial tidak valid'], 401);
         }
 
-        $secret = config('services.jwt.secret');
+        $secret = config('services.jwt.secret') ?: 'YOUR_SUPER_SECRET_JWT_KEY_PONCA_2026';
         $payload = [
             'id' => $user->id,
             'nik' => $user->nik,

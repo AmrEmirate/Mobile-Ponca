@@ -28,9 +28,15 @@ class AdminController extends Controller
         $query = Absensi::with(['user:id,nama,nik,jabatan,foto_profil']);
 
         if ($startDate && $endDate) {
-            $end = Carbon::parse($endDate)->endOfDay();
-            $query->where('tanggal', '>=', $startDate)
-                  ->where('tanggal', '<=', $end->toDateString());
+            try {
+                $start = Carbon::parse($startDate)->startOfDay()->toDateString();
+                $end = Carbon::parse($endDate)->endOfDay()->toDateString();
+
+                $query->where('tanggal', '>=', $start)
+                      ->where('tanggal', '<=', $end);
+            } catch (\Exception $e) {
+                return response()->json(['error' => 'Format startDate atau endDate tidak valid.'], 400);
+            }
         }
 
         $absensi = $query->orderBy('tanggal', 'desc')->get()->map(function ($absen) {
@@ -140,9 +146,9 @@ class AdminController extends Controller
                 return $wib->format('H:i:s');
             };
 
-            $sheet->setCellValue("A{$row}", $absen->tanggal->format('Y-m-d'));
-            $sheet->setCellValue("B{$row}", $absen->user->nik ?? '');
-            $sheet->setCellValue("C{$row}", $absen->user->nama ?? '');
+            $sheet->setCellValue("A{$row}", $absen->tanggal ? $absen->tanggal->format('Y-m-d') : '');
+            $sheet->setCellValue("B{$row}", $absen->user?->nik ?? '');
+            $sheet->setCellValue("C{$row}", $absen->user?->nama ?? '');
             $sheet->setCellValue("D{$row}", $formatWib($absen->waktu_masuk));
             $sheet->setCellValue("E{$row}", $formatWib($absen->waktu_keluar));
             $sheet->setCellValue("F{$row}", $absen->status);
@@ -451,12 +457,17 @@ class AdminController extends Controller
             return response()->json(['error' => 'startDate dan endDate wajib diisi'], 400);
         }
 
-        $end = Carbon::parse($endDate)->endOfDay();
+        try {
+            $start = Carbon::parse($startDate)->startOfDay()->toDateString();
+            $end = Carbon::parse($endDate)->endOfDay()->toDateString();
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Format startDate atau endDate tidak valid.'], 400);
+        }
 
         $users = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
-            ->with(['absensi' => function ($q) use ($startDate, $end) {
-                $q->where('tanggal', '>=', $startDate)
-                  ->where('tanggal', '<=', $end->toDateString());
+            ->with(['absensi' => function ($q) use ($start, $end) {
+                $q->where('tanggal', '>=', $start)
+                  ->where('tanggal', '<=', $end);
             }])
             ->orderBy('nama')
             ->get();
@@ -502,12 +513,17 @@ class AdminController extends Controller
             return response()->json(['error' => 'startDate dan endDate wajib diisi'], 400);
         }
 
-        $end = Carbon::parse($endDate)->endOfDay();
+        try {
+            $start = Carbon::parse($startDate)->startOfDay()->toDateString();
+            $end = Carbon::parse($endDate)->endOfDay()->toDateString();
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Format startDate atau endDate tidak valid.'], 400);
+        }
 
         $users = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
-            ->with(['absensi' => function ($q) use ($startDate, $end) {
-                $q->where('tanggal', '>=', $startDate)
-                  ->where('tanggal', '<=', $end->toDateString());
+            ->with(['absensi' => function ($q) use ($start, $end) {
+                $q->where('tanggal', '>=', $start)
+                  ->where('tanggal', '<=', $end);
             }])
             ->orderBy('nama')
             ->get();
@@ -549,7 +565,7 @@ class AdminController extends Controller
 
         return response()->streamDownload(function () use ($writer) {
             $writer->save('php://output');
-        }, "laporan_gaji_{$startDate}_{$endDate}.xlsx", [
+        }, "laporan_gaji_{$start}_{$end}.xlsx", [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
     }

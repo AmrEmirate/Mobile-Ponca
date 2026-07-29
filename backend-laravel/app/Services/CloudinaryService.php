@@ -12,7 +12,11 @@ class CloudinaryService
 
     public function __construct()
     {
-        $this->cloudinary = new Cloudinary(config('services.cloudinary.url'));
+        $cloudinaryUrl = config('services.cloudinary.url');
+        if (empty($cloudinaryUrl)) {
+            throw new \Exception('URL Cloudinary belum dikonfigurasi pada environment server (CLOUDINARY_URL).');
+        }
+        $this->cloudinary = new Cloudinary($cloudinaryUrl);
     }
 
     /**

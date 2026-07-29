@@ -268,12 +268,14 @@ class AttendanceController extends Controller
         if ($month && $year) {
             $m = (int) $month;
             $y = (int) $year;
-            $startDate = Carbon::createFromDate($y, $m, 1)->startOfDay();
-            $endDate = $startDate->copy()->addMonth()->startOfDay();
+            if ($m >= 1 && $m <= 12 && $y >= 2000 && $y <= 2100) {
+                $startDate = Carbon::createFromDate($y, $m, 1)->startOfDay();
+                $endDate = $startDate->copy()->addMonth()->startOfDay();
 
-            $query->where('tanggal', '>=', $startDate->toDateString())
-                  ->where('tanggal', '<', $endDate->toDateString());
-            $limit = null;
+                $query->where('tanggal', '>=', $startDate->toDateString())
+                      ->where('tanggal', '<', $endDate->toDateString());
+                $limit = null;
+            }
         }
 
         $query->orderBy('tanggal', 'desc');
