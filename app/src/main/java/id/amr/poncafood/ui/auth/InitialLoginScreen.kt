@@ -297,6 +297,7 @@ fun InitialLoginScreen(
     LaunchedEffect(loginState) {
         if (loginState is LoginState.Success) {
             val successState = loginState as LoginState.Success
+            securityManager.clearAll()
             securityManager.saveToken(successState.token)
             securityManager.saveRole(successState.role)
             onLoginSuccess()

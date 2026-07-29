@@ -136,6 +136,7 @@ fun PoncaApp() {
                 },
                 onNavigateToInitialLogin = {
                     securityManager.clearAll()
+                    sharedDashboardViewModel.clearState()
                     navController.navigate("initial_login") {
                         popUpTo(0) { inclusive = true }
                     }
@@ -283,7 +284,9 @@ fun PoncaApp() {
                 onNavigateToSetPin = { navController.navigate("set_pin?requireFace=false") },
                 onNavigateToFaceRegistration = { authData -> navController.navigate("face_registration/${android.net.Uri.encode(authData)}") },
                 onLogout = {
-                    navController.navigate("login") {
+                    securityManager.clearAll()
+                    sharedDashboardViewModel.clearState()
+                    navController.navigate("initial_login") {
                         popUpTo(0) { inclusive = true }
                     }
                 }

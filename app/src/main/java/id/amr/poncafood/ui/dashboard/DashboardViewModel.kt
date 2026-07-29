@@ -237,6 +237,20 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     fun resetAttendanceState() {
         _attendanceState.value = AttendanceState.Idle
     }
+
+    fun clearState() {
+        _profileState.value = null
+        _historyState.value = emptyList()
+        _geofenceState.value = null
+        _reverifStatus.value = null
+        _attendanceState.value = AttendanceState.Idle
+        profileLoaded = false
+        geofenceLoaded = false
+        historyLoaded = false
+        lastTargetUserId = null
+        lastMonth = null
+        lastYear = null
+    }
 }
 
 sealed class AttendanceState {
