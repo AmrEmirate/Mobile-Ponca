@@ -18,7 +18,7 @@ class PoncaSeeder extends Seeder
      */
     public function run(): void
     {
-        // Disable Foreign Key checks before truncation if needed
+        // Disable Foreign Key checks before truncation
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         Absensi::truncate();
         Izin::truncate();
@@ -26,7 +26,7 @@ class PoncaSeeder extends Seeder
         User::truncate();
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-        // 1. Seed Master Lokasi (Minimal 10 Data Dummy)
+        // 1. Seed Master Lokasi (10 Data Dummy)
         $locations = [
             [
                 'id' => 1,
@@ -104,13 +104,30 @@ class PoncaSeeder extends Seeder
             MasterLokasi::create($loc);
         }
 
-        // 2. Seed Users (Minimal 10 Data: Admin, Scanner, & 10 Karyawan)
+        // 2. Seed Users (Admin amremirate03@gmail.com, Admin poncafood, Scanner, & 10 Karyawan)
         $hashedPassword = Hash::make('password123');
 
-        $admin = User::create([
+        // Main Admin User
+        $adminPrimary = User::create([
             'nik' => 'ADM001',
+            'email' => 'amremirate03@gmail.com',
+            'nama' => 'Amr Emirate (Admin Utama)',
+            'jabatan' => 'Administrator Utama',
+            'password' => Hash::make('admin123'),
+            'role' => 'ADMIN',
+            'is_active' => true,
+            'gaji_perhari' => 200000,
+            'hari_kerja' => 'Senin,Selasa,Rabu,Kamis,Jumat',
+            'jam_masuk_kerja' => '08:00',
+            'jam_keluar_kerja' => '17:00',
+            'face_reverification_status' => 'NONE',
+        ]);
+
+        // Secondary Admin User
+        User::create([
+            'nik' => 'ADM002',
             'email' => 'admin@poncafood.com',
-            'nama' => 'Admin Utama',
+            'nama' => 'Admin Ponca',
             'jabatan' => 'Administrator',
             'password' => Hash::make('admin123'),
             'role' => 'ADMIN',
@@ -122,6 +139,7 @@ class PoncaSeeder extends Seeder
             'face_reverification_status' => 'NONE',
         ]);
 
+        // Scanner User
         $scanner = User::create([
             'nik' => 'SCN001',
             'email' => 'scanner@poncafood.com',
@@ -137,6 +155,7 @@ class PoncaSeeder extends Seeder
             'face_reverification_status' => 'NONE',
         ]);
 
+        // 10 Karyawan Users
         $employeesData = [
             [
                 'nik' => '0726001',
@@ -249,14 +268,13 @@ class PoncaSeeder extends Seeder
             $karyawanList[] = User::create($empData);
         }
 
-        // 3. Seed Absensis (Minimal 10 Data Dummy)
+        // 3. Seed Absensis (15 Data Dummy)
         $today = Carbon::today('Asia/Jakarta');
         $statuses = ['TEPAT_WAKTU', 'TEPAT_WAKTU', 'TERLAMBAT', 'TEPAT_WAKTU', 'ALPA'];
 
         $absensiCount = 0;
         for ($day = 10; $day >= 1; $day--) {
             $tgl = $today->copy()->subDays($day);
-            // Pilih 2-3 karyawan per hari
             foreach ($karyawanList as $index => $emp) {
                 if (($index + $day) % 2 == 0) {
                     $st = $statuses[($day + $index) % count($statuses)];
@@ -279,7 +297,7 @@ class PoncaSeeder extends Seeder
             }
         }
 
-        // 4. Seed Izins (Minimal 10 Data Dummy)
+        // 4. Seed Izins (12 Data Dummy)
         $jenisIzinList = ['Sakit', 'Cuti Tahunan', 'Izin Urusan Keluarga', 'Izin Khusus'];
         $statusIzinList = ['APPROVED', 'PENDING', 'REJECTED', 'APPROVED'];
 
