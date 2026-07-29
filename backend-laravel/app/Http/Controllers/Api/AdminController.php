@@ -450,11 +450,12 @@ class AdminController extends Controller
 
         $end = Carbon::parse($endDate)->endOfDay();
 
-        $users = User::whereIn('role', ['KARYAWAN', 'ADMIN'])
+        $users = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
             ->with(['absensi' => function ($q) use ($startDate, $end) {
                 $q->where('tanggal', '>=', $startDate)
                   ->where('tanggal', '<=', $end->toDateString());
             }])
+            ->orderBy('nama')
             ->get();
 
         $reportData = $users->map(function ($user) {
@@ -500,11 +501,12 @@ class AdminController extends Controller
 
         $end = Carbon::parse($endDate)->endOfDay();
 
-        $users = User::whereIn('role', ['KARYAWAN', 'ADMIN'])
+        $users = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
             ->with(['absensi' => function ($q) use ($startDate, $end) {
                 $q->where('tanggal', '>=', $startDate)
                   ->where('tanggal', '<=', $end->toDateString());
             }])
+            ->orderBy('nama')
             ->get();
 
         $spreadsheet = new Spreadsheet();

@@ -168,7 +168,7 @@ class AuthController extends Controller
             return response()->json(['error' => 'Akses ditolak.'], 403);
         }
 
-        $users = User::where('role', 'KARYAWAN')
+        $users = User::whereIn('role', ['KARYAWAN', 'ADMIN', 'SCANNER'])
             ->where('is_active', true)
             ->select('id', 'nik', 'nama', 'jabatan', 'foto_profil', 'foto_referensi')
             ->orderBy('nama')
