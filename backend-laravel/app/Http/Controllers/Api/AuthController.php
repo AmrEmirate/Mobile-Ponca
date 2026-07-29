@@ -169,7 +169,7 @@ class AuthController extends Controller
     {
         $jwtUser = $request->attributes->get('user');
 
-        if ($jwtUser->role !== 'ADMIN') {
+        if ($jwtUser->role !== 'ADMIN' && $jwtUser->role !== 'SCANNER') {
             return response()->json(['error' => 'Akses ditolak.'], 403);
         }
 
