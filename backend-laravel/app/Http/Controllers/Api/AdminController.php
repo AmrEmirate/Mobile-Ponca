@@ -226,7 +226,7 @@ class AdminController extends Controller
         }
 
         $jabatanLower = strtolower($jabatan ?? '');
-        $role = $jabatanLower === 'admin' ? 'ADMIN' : 'KARYAWAN';
+        $role = $jabatanLower === 'admin' ? 'ADMIN' : ($jabatanLower === 'scanner' ? 'SCANNER' : 'KARYAWAN');
 
         $newEmployee = User::create([
             'nik' => $nik,
@@ -275,7 +275,7 @@ class AdminController extends Controller
         }
 
         $jabatanLower = strtolower($jabatan ?? '');
-        $role = $jabatanLower === 'admin' ? 'ADMIN' : 'KARYAWAN';
+        $role = $jabatanLower === 'admin' ? 'ADMIN' : ($jabatanLower === 'scanner' ? 'SCANNER' : 'KARYAWAN');
 
         $data = [
             'nik' => $nik,

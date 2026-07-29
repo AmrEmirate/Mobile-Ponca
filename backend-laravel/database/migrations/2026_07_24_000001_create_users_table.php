@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('password'); // bcrypt hashed
             $table->text('foto_referensi')->nullable(); // URL foto referensi wajah di Cloudinary
             $table->string('foto_profil')->nullable(); // URL foto profil
-            $table->enum('role', ['ADMIN', 'KARYAWAN'])->default('KARYAWAN');
+            $table->enum('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])->default('KARYAWAN');
             $table->boolean('is_active')->default(true);
             $table->integer('gaji_perhari')->default(0);
             $table->string('hari_kerja')->default('Senin,Selasa,Rabu,Kamis,Jumat');
