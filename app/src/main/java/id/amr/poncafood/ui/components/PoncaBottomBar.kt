@@ -49,8 +49,6 @@ fun PoncaBottomBar(
             item.route != "admin_report"
         } else if (userRole?.uppercase() != "ADMIN" && item.route == "admin_report") {
             false
-        } else if (userRole?.uppercase() == "ADMIN" && item.route == "izin") {
-            false
         } else {
             true
         }

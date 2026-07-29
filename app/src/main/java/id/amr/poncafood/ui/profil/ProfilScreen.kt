@@ -217,7 +217,7 @@ fun ProfilScreen(
                 ) {
                     ProfileInfoCard(icon = "🪪", label = "NIK", value = profile?.nik ?: "-")
                     ProfileInfoCard(icon = "✉️", label = "Email", value = profile?.email ?: "-")
-                    ProfileInfoCard(icon = "🏭", label = "Departemen", value = if (profile?.role == "ADMIN") "Admin" else "Karyawan")
+                    ProfileInfoCard(icon = "🏭", label = "Jabatan", value = profile?.jabatan ?: (if (profile?.role == "ADMIN") "Administrator" else "Karyawan"))
                     
                     val joinDate = remember(profile?.createdAt) {
                         if (profile?.createdAt != null) {
