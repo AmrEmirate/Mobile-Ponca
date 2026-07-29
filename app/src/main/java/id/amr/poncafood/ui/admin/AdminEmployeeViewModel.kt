@@ -132,7 +132,7 @@ class AdminEmployeeViewModel(
                     _successMessage.value = response.body()?.message ?: "Karyawan berhasil ditambahkan"
                     fetchEmployees(true) // Force reload setelah create
                 } else {
-                    _errorMessage.value = "Failed to create employee"
+                    _errorMessage.value = parseError(response.errorBody()?.string(), "Gagal menambahkan karyawan")
                 }
             } catch (e: Exception) {
                 _errorMessage.value = "Error: ${e.message}"
@@ -154,7 +154,7 @@ class AdminEmployeeViewModel(
                     _successMessage.value = response.body()?.message ?: "Karyawan berhasil diperbarui"
                     fetchEmployees(true) // Force reload setelah update
                 } else {
-                    _errorMessage.value = "Failed to update employee"
+                    _errorMessage.value = parseError(response.errorBody()?.string(), "Gagal memperbarui karyawan")
                 }
             } catch (e: Exception) {
                 _errorMessage.value = "Error: ${e.message}"
@@ -174,7 +174,7 @@ class AdminEmployeeViewModel(
                     _successMessage.value = response.body()?.message ?: "Karyawan berhasil dihapus"
                     fetchEmployees(true) // Force reload setelah delete
                 } else {
-                    _errorMessage.value = "Failed to delete employee"
+                    _errorMessage.value = parseError(response.errorBody()?.string(), "Gagal menghapus karyawan")
                 }
             } catch (e: Exception) {
                 _errorMessage.value = "Error: ${e.message}"
@@ -208,7 +208,7 @@ class AdminEmployeeViewModel(
                     _successMessage.value = response.body()?.message ?: "Berhasil import"
                     fetchEmployees(true) // Force reload setelah import
                 } else {
-                    _errorMessage.value = "Gagal mengimpor data"
+                    _errorMessage.value = parseError(response.errorBody()?.string(), "Gagal mengimpor data")
                 }
                 tempFile.delete()
             } catch (e: Exception) {
@@ -231,7 +231,7 @@ class AdminEmployeeViewModel(
                     _successMessage.value = response.body()?.message ?: "Foto master berhasil diupload"
                     fetchEmployees(true) // Force reload setelah upload face
                 } else {
-                    _errorMessage.value = "Gagal upload foto master"
+                    _errorMessage.value = parseError(response.errorBody()?.string(), "Gagal upload foto master")
                 }
             } catch (e: Exception) {
                 _errorMessage.value = "Error: ${e.message}"
@@ -239,6 +239,16 @@ class AdminEmployeeViewModel(
             } finally {
                 _isLoading.value = false
             }
+        }
+    }
+
+    private fun parseError(jsonStr: String?, defaultMsg: String): String {
+        if (jsonStr.isNullOrBlank()) return defaultMsg
+        return try {
+            val obj = org.json.JSONObject(jsonStr)
+            obj.optString("error", defaultMsg)
+        } catch (e: Exception) {
+            defaultMsg
         }
     }
 
