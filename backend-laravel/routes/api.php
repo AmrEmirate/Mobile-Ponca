@@ -53,6 +53,7 @@ Route::prefix('admin')->middleware([JwtAuth::class, AdminOnly::class])->group(fu
     Route::get('/export-salary', [AdminController::class, 'exportSalaryExcel']);
 
     // Employee CRUD
+    Route::get('/employees/next-nik', [AdminController::class, 'getNextNik']);
     Route::get('/employees', [AdminController::class, 'getEmployees']);
     Route::post('/employees', [AdminController::class, 'createEmployee']);
     Route::put('/employees/{id}', [AdminController::class, 'updateEmployee']);

@@ -45,6 +45,23 @@ class AdminEmployeeViewModel(
     private val _successMessage = MutableStateFlow<String?>(null)
     val successMessage: StateFlow<String?> = _successMessage.asStateFlow()
 
+    private val _nextNik = MutableStateFlow<String?>(null)
+    val nextNik: StateFlow<String?> = _nextNik.asStateFlow()
+
+    fun fetchNextNik() {
+        viewModelScope.launch {
+            try {
+                val token = securityManager.getToken() ?: return@launch
+                val response = apiService.getNextNik("Bearer $token")
+                if (response.isSuccessful) {
+                    _nextNik.value = response.body()?.nik
+                }
+            } catch (e: Exception) {
+                Log.e("AdminEmployeeVM", "Error fetching next NIK", e)
+            }
+        }
+    }
+
 
     fun fetchEmployees(force: Boolean = false) {
         if (!force && _employees.value.isNotEmpty()) {

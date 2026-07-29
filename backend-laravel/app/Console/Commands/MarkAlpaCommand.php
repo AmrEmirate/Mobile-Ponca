@@ -25,8 +25,8 @@ class MarkAlpaCommand extends Command
         $dayOfWeek = $this->daysInIndonesian[$targetDate->dayOfWeek];
         $startOfDay = $targetDate->toDateString();
 
-        // Ambil semua karyawan aktif
-        $employees = User::where('role', 'KARYAWAN')
+        // Ambil semua karyawan dan admin aktif
+        $employees = User::whereIn('role', ['KARYAWAN', 'ADMIN'])
             ->where('is_active', true)
             ->get();
 

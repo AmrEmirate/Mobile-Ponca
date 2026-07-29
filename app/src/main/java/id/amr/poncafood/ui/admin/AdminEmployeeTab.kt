@@ -254,6 +254,7 @@ fun AdminEmployeeTab(
 
     if (showAddDialog) {
         EmployeeDialog(
+            viewModel = viewModel,
             onDismiss = { showAddDialog = false },
             onSave = { nik, nama, email, jabatan, pwd, gaji, hari, jMasuk, jKeluar ->
                 val finalPwd = if (pwd.isNullOrBlank()) "PoncaAbsensi001" else pwd!!
@@ -266,6 +267,7 @@ fun AdminEmployeeTab(
     if (employeeToEdit != null) {
         EmployeeDialog(
             employee = employeeToEdit,
+            viewModel = viewModel,
             onDismiss = { employeeToEdit = null },
             onSave = { nik, nama, email, jabatan, pwd, gaji, hari, jMasuk, jKeluar ->
                 val finalPwd = if (pwd.isNullOrBlank()) null else pwd
@@ -1171,10 +1173,24 @@ fun EmployeeItem(
 @Composable
 fun EmployeeDialog(
     employee: EmployeeDto? = null,
+    viewModel: AdminEmployeeViewModel,
     onDismiss: () -> Unit,
     onSave: (String, String, String, String, String?, Int, String, String, String) -> Unit
 ) {
+    val nextNik by viewModel.nextNik.collectAsState()
     var nik by remember { mutableStateOf(employee?.nik ?: "") }
+
+    LaunchedEffect(Unit) {
+        if (employee == null) {
+            viewModel.fetchNextNik()
+        }
+    }
+
+    LaunchedEffect(nextNik) {
+        if (employee == null && nextNik != null) {
+            nik = nextNik!!
+        }
+    }
     var nama by remember { mutableStateOf(employee?.nama ?: "") }
     var email by remember { mutableStateOf(employee?.email ?: "") }
     var jabatan by remember { mutableStateOf(employee?.jabatan ?: "") }
@@ -1258,7 +1274,7 @@ fun EmployeeDialog(
                     // Section: Informasi Dasar
                     SectionHeader(icon = "👤", title = "Informasi Dasar")
 
-                    FormField(label = "Nomor Induk Karyawan (NIK)", value = nik, onValueChange = { nik = it }, placeholder = "Contoh: 2023001")
+                    FormField(label = "Nomor Induk Karyawan (NIK)", value = nik, onValueChange = { nik = it }, placeholder = "NIK Otomatis", enabled = false)
                     FormField(label = "Nama Lengkap", value = nama, onValueChange = { nama = it }, placeholder = "Masukkan nama lengkap")
                     FormField(label = "Email", value = email, onValueChange = { email = it }, placeholder = "nama@gmail.com", keyboardType = KeyboardType.Email)
 
@@ -1514,13 +1530,15 @@ private fun FormField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
-    keyboardType: KeyboardType = KeyboardType.Text
+    keyboardType: KeyboardType = KeyboardType.Text,
+    enabled: Boolean = true
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
+            enabled = enabled,
             placeholder = { Text(placeholder, color = Color.Gray, fontSize = 14.sp) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -1528,7 +1546,10 @@ private fun FormField(
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             colors = OutlinedTextFieldDefaults.colors(
                 unfocusedBorderColor = md_theme_light_outlineVariant,
-                focusedBorderColor = md_theme_light_primaryContainer
+                focusedBorderColor = md_theme_light_primaryContainer,
+                disabledBorderColor = md_theme_light_outlineVariant.copy(alpha = 0.5f),
+                disabledTextColor = Color.Gray,
+                disabledContainerColor = Color(0xFFF1F1F1)
             ),
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
         )

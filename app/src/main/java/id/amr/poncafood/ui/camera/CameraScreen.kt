@@ -247,6 +247,8 @@ fun CameraScreen(
 
     var isFaceDetected by remember { mutableStateOf(false) }
     var isLivenessVerified by remember { mutableStateOf(false) }
+    var isReadyToCapture by remember { mutableStateOf(false) }
+    var countdownText by remember { mutableStateOf("") }
     var isProcessing by remember { mutableStateOf(false) }
 
 
@@ -270,8 +272,19 @@ fun CameraScreen(
 
     val imageCapture = remember { ImageCapture.Builder().build() }
 
+    // Delay setelah kedip terdeteksi: beri waktu user buka mata & berpose
     LaunchedEffect(isLivenessVerified) {
-        if (isLivenessVerified && !isProcessing && attendanceState !is AttendanceState.Loading) {
+        if (isLivenessVerified && !isReadyToCapture && !isProcessing) {
+            countdownText = "Kedipan terdeteksi! Buka mata & bersiap..."
+            delay(1500L)
+            countdownText = ""
+            isReadyToCapture = true
+        }
+    }
+
+    // Ambil foto setelah delay selesai
+    LaunchedEffect(isReadyToCapture) {
+        if (isReadyToCapture && !isProcessing && attendanceState !is AttendanceState.Loading) {
             isProcessing = true
             val executor = ContextCompat.getMainExecutor(context)
             imageCapture.takePicture(executor, object : ImageCapture.OnImageCapturedCallback() {
@@ -294,6 +307,7 @@ fun CameraScreen(
                                 android.widget.Toast.makeText(context, "Terdeteksi Fake GPS! Mohon matikan aplikasi Fake GPS Anda.", android.widget.Toast.LENGTH_LONG).show()
                                 isProcessing = false
                                 isLivenessVerified = false
+                                isReadyToCapture = false
                             }
                         }
                     }
@@ -302,6 +316,7 @@ fun CameraScreen(
                     android.util.Log.e("CameraScreen", "Photo capture failed", exception)
                     isProcessing = false
                     isLivenessVerified = false
+                    isReadyToCapture = false
                 }
             })
         }
@@ -311,6 +326,7 @@ fun CameraScreen(
         if (attendanceState is AttendanceState.Error) {
             isProcessing = false
             isLivenessVerified = false
+            isReadyToCapture = false
         }
     }
 
@@ -415,8 +431,9 @@ fun CameraScreen(
             ) {
                 Text(
                     text = if (isProcessing || attendanceState is AttendanceState.Loading) "Memproses absensi..." 
-                           else if (isLivenessVerified) "Liveness terverifikasi. Memproses..." 
-                           else if (isFaceDetected) "Berkediplah untuk verifikasi liveness!" 
+                           else if (isLivenessVerified && !isReadyToCapture) "Kedipan terdeteksi! Buka mata & bersiap..." 
+                           else if (isReadyToCapture) "Mengambil foto..." 
+                           else if (isFaceDetected) "Berkediplah untuk verifikasi!" 
                            else "Arahkan wajah Anda ke kamera",
                     style = MaterialTheme.typography.titleMedium,
                     color = if (isLivenessVerified || isProcessing) success_color else Color.White,

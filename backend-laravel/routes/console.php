@@ -8,5 +8,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Cron Job: Mark ALPA setiap hari pukul 00:00 WIB (17:00 UTC)
-Schedule::command('attendance:mark-alpa')->dailyAt('17:00')->timezone('Asia/Jakarta');
+// Cron Job: Mark ALPA setiap hari pukul 00:00 WIB
+Schedule::command('attendance:mark-alpa')->dailyAt('00:00')->timezone('Asia/Jakarta');

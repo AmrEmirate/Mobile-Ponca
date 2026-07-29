@@ -192,6 +192,13 @@ class AdminController extends Controller
     public function createEmployee(Request $request)
     {
         $nik = $request->input('nik');
+        if (!$nik) {
+            $now = Carbon::now('Asia/Jakarta');
+            $prefix = $now->format('my');
+            $latestUser = User::where('nik', 'like', $prefix . '%')->whereRaw('LENGTH(nik) = 7')->orderBy('nik', 'desc')->first();
+            $nextCounter = $latestUser ? ((int) substr($latestUser->nik, 4)) + 1 : 1;
+            $nik = $prefix . str_pad($nextCounter, 3, '0', STR_PAD_LEFT);
+        }
         $nama = $request->input('nama');
         $email = $request->input('email');
         $jabatan = $request->input('jabatan');
@@ -201,7 +208,7 @@ class AdminController extends Controller
         $jamMasukKerja = $request->input('jamMasukKerja', '08:00');
         $jamKeluarKerja = $request->input('jamKeluarKerja', '17:00');
 
-        if (!$nik || !$nama || !$email || !$password) {
+        if (!$nama || !$email || !$password) {
             return response()->json(['error' => 'Semua field wajib diisi'], 400);
         }
 
@@ -443,7 +450,7 @@ class AdminController extends Controller
 
         $end = Carbon::parse($endDate)->endOfDay();
 
-        $users = User::where('role', 'KARYAWAN')
+        $users = User::whereIn('role', ['KARYAWAN', 'ADMIN'])
             ->with(['absensi' => function ($q) use ($startDate, $end) {
                 $q->where('tanggal', '>=', $startDate)
                   ->where('tanggal', '<=', $end->toDateString());
@@ -493,7 +500,7 @@ class AdminController extends Controller
 
         $end = Carbon::parse($endDate)->endOfDay();
 
-        $users = User::where('role', 'KARYAWAN')
+        $users = User::whereIn('role', ['KARYAWAN', 'ADMIN'])
             ->with(['absensi' => function ($q) use ($startDate, $end) {
                 $q->where('tanggal', '>=', $startDate)
                   ->where('tanggal', '<=', $end->toDateString());
@@ -580,6 +587,19 @@ class AdminController extends Controller
     {
         User::where('id', $id)->update(['face_reverification_status' => 'NONE']);
         return response()->json(['message' => 'Permintaan verifikasi wajah ditolak']);
+    }
+
+    /**
+     * GET /api/admin/employees/next-nik
+     */
+    public function getNextNik()
+    {
+        $now = Carbon::now('Asia/Jakarta');
+        $prefix = $now->format('my');
+        $latestUser = User::where('nik', 'like', $prefix . '%')->whereRaw('LENGTH(nik) = 7')->orderBy('nik', 'desc')->first();
+        $nextCounter = $latestUser ? ((int) substr($latestUser->nik, 4)) + 1 : 1;
+        $nextNik = $prefix . str_pad($nextCounter, 3, '0', STR_PAD_LEFT);
+        return response()->json(['nik' => $nextNik]);
     }
 
     /**

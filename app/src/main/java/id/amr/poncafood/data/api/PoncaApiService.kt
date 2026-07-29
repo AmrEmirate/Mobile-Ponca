@@ -153,6 +153,8 @@ data class SalaryReportItemDto(
 
 data class SalaryReportResponse(val data: List<SalaryReportItemDto>)
 
+data class NextNikResponse(val nik: String)
+
 interface PoncaApiService {
     @POST("api/auth/login")
     suspend fun login(@Body request: LoginRequest): Response<LoginResponse>
@@ -198,6 +200,9 @@ interface PoncaApiService {
     suspend fun getEmployeeGeofence(@Header("Authorization") token: String): Response<GeofenceResponse>
 
     // Employee CRUD for Admin
+    @GET("api/admin/employees/next-nik")
+    suspend fun getNextNik(@Header("Authorization") token: String): Response<NextNikResponse>
+
     @GET("api/admin/employees")
     suspend fun getEmployees(@Header("Authorization") token: String): Response<EmployeeListResponse>
 
