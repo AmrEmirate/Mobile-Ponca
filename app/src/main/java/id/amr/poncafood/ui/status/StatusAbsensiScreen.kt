@@ -29,6 +29,17 @@ import java.time.format.DateTimeFormatter
 fun StatusAbsensiScreen(
     onNavigateBack: () -> Unit = {}
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val securityManager = remember { id.amr.poncafood.data.local.SecurityManager(context) }
+    val isScanner = securityManager.getRole() == "SCANNER"
+
+    if (isScanner) {
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            kotlinx.coroutines.delay(2500L)
+            onNavigateBack()
+        }
+    }
+
     val currentTime = remember { LocalTime.now() }
     val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm:ss") }
     val formattedTime = currentTime.format(timeFormatter)
@@ -176,13 +187,13 @@ fun StatusAbsensiScreen(
                 .height(56.dp),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = md_theme_light_primaryContainer,
-                contentColor = md_theme_light_onPrimaryFixed
+                containerColor = if (isScanner) success_color else md_theme_light_primaryContainer,
+                contentColor = if (isScanner) Color.White else md_theme_light_onPrimaryFixed
             ),
             elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
         ) {
             Text(
-                text = "Kembali ke Beranda",
+                text = if (isScanner) "Siap Scan Selanjutnya (2s)..." else "Kembali ke Beranda",
                 style = MaterialTheme.typography.titleLarge
             )
         }

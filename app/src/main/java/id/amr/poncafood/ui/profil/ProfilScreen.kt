@@ -167,137 +167,173 @@ fun ProfilScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Employee Details
-            Column(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                ProfileInfoCard(icon = "🪪", label = "NIK", value = profile?.nik ?: "-")
-                ProfileInfoCard(icon = "✉️", label = "Email", value = profile?.email ?: "-")
-                ProfileInfoCard(icon = "🏭", label = "Departemen", value = if (profile?.role == "ADMIN") "Admin" else "Karyawan")
-                
-                val joinDate = remember(profile?.createdAt) {
-                    if (profile?.createdAt != null) {
-                        try {
-                            val time = java.time.ZonedDateTime.parse(profile!!.createdAt)
-                            val formatter = java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy", java.util.Locale.forLanguageTag("id-ID"))
-                            time.format(formatter)
-                        } catch(e: Exception) { "-" }
-                    } else "-"
-                }
-                ProfileInfoCard(icon = "📅", label = "Bergabung", value = joinDate)
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Security Section
-            Column(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+            if (profile?.role == "SCANNER") {
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("🛡️", fontSize = 18.sp)
-                    Text(
-                        text = "Keamanan Akun",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = surface_container_lowest,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant)
-                ) {
-                    Column {
-                        // PIN Management
-                        Row(
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = surface_container_lowest,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant)
+                    ) {
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onNavigateToSetPin() }
-                                .padding(12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            Text(
+                                text = "📟 Status Kiosk",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = md_theme_light_primary
+                            )
+                            Text(
+                                text = "Perangkat Kiosk Absensi Publik (Aktif)",
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            Text(
+                                text = "Perangkat ini terhubung ke jaringan kantor dan siap digunakan untuk memindai kehadiran karyawan.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = md_theme_light_onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            } else {
+                // Employee Details
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    ProfileInfoCard(icon = "🪪", label = "NIK", value = profile?.nik ?: "-")
+                    ProfileInfoCard(icon = "✉️", label = "Email", value = profile?.email ?: "-")
+                    ProfileInfoCard(icon = "🏭", label = "Departemen", value = if (profile?.role == "ADMIN") "Admin" else "Karyawan")
+                    
+                    val joinDate = remember(profile?.createdAt) {
+                        if (profile?.createdAt != null) {
+                            try {
+                                val time = java.time.ZonedDateTime.parse(profile!!.createdAt)
+                                val formatter = java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy", java.util.Locale.forLanguageTag("id-ID"))
+                                time.format(formatter)
+                            } catch(e: Exception) { "-" }
+                        } else "-"
+                    }
+                    ProfileInfoCard(icon = "📅", label = "Bergabung", value = joinDate)
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Security Section
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("🛡️", fontSize = 18.sp)
+                        Text(
+                            text = "Keamanan Akun",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = surface_container_lowest,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant)
+                    ) {
+                        Column {
+                            // PIN Management
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onNavigateToSetPin() }
+                                    .padding(12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                        .background(surface_container_high),
-                                    contentAlignment = Alignment.Center
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("🔑", fontSize = 16.sp)
-                                }
-                                Column {
-                                    Text(
-                                        text = "Ubah PIN Kehadiran",
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                    Text(
-                                        text = "Perbarui PIN 6 digit Anda",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = md_theme_light_onSurfaceVariant
-                                    )
-                                }
-                            }
-                            Text("›", fontSize = 24.sp, color = md_theme_light_onSurfaceVariant)
-                        }
-
-                        HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
-
-                        // Face Reverification
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(enabled = profile?.faceReverificationStatus != "PENDING") {
-                                    val t = securityManager.getToken() ?: ""
-                                    if (t.isNotEmpty()) {
-                                        viewModel.requestFaceReverification(t)
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(surface_container_high),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("🔑", fontSize = 16.sp)
+                                    }
+                                    Column {
+                                        Text(
+                                            text = "Ubah PIN Kehadiran",
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                        Text(
+                                            text = "Perbarui PIN 6 digit Anda",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = md_theme_light_onSurfaceVariant
+                                        )
                                     }
                                 }
-                                .padding(12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                                Text("›", fontSize = 24.sp, color = md_theme_light_onSurfaceVariant)
+                            }
+
+                            HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
+
+                            // Face Reverification
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(enabled = profile?.faceReverificationStatus != "PENDING") {
+                                        val t = securityManager.getToken() ?: ""
+                                        if (t.isNotEmpty()) {
+                                            viewModel.requestFaceReverification(t)
+                                        }
+                                    }
+                                    .padding(12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                        .background(if (profile?.faceReverificationStatus == "PENDING") surface_container_highest else md_theme_light_primaryContainer.copy(alpha = 0.5f)),
-                                    contentAlignment = Alignment.Center
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("📷", fontSize = 16.sp)
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(if (profile?.faceReverificationStatus == "PENDING") surface_container_highest else md_theme_light_primaryContainer.copy(alpha = 0.5f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("📷", fontSize = 16.sp)
+                                    }
+                                    Column {
+                                        Text(
+                                            text = "Verifikasi Wajah Ulang",
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = FontWeight.Medium,
+                                            color = if (profile?.faceReverificationStatus == "PENDING") industrial_gray else MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = if (profile?.faceReverificationStatus == "PENDING") "Menunggu Persetujuan Admin" else "Ajukan pembaruan data wajah",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = if (profile?.faceReverificationStatus == "PENDING") warning_color else md_theme_light_onSurfaceVariant
+                                        )
+                                    }
                                 }
-                                Column {
-                                    Text(
-                                        text = "Verifikasi Wajah Ulang",
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = FontWeight.Medium,
-                                        color = if (profile?.faceReverificationStatus == "PENDING") industrial_gray else MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = if (profile?.faceReverificationStatus == "PENDING") "Menunggu Persetujuan Admin" else "Ajukan pembaruan data wajah",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = if (profile?.faceReverificationStatus == "PENDING") warning_color else md_theme_light_onSurfaceVariant
-                                    )
+                                if (profile?.faceReverificationStatus != "PENDING") {
+                                    Text("›", fontSize = 24.sp, color = md_theme_light_onSurfaceVariant)
+                                } else {
+                                    Text("⏳", fontSize = 16.sp)
                                 }
-                            }
-                            if (profile?.faceReverificationStatus != "PENDING") {
-                                Text("›", fontSize = 24.sp, color = md_theme_light_onSurfaceVariant)
-                            } else {
-                                Text("⏳", fontSize = 16.sp)
                             }
                         }
                     }

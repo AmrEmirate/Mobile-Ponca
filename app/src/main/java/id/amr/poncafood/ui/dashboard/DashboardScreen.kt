@@ -229,29 +229,135 @@ fun DashboardScreen(
                 }
 
                 // Action Buttons Grid
+                // Action Buttons Grid
                 if (profile?.role == "SCANNER") {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = md_theme_light_primaryContainer,
-                        modifier = Modifier.fillMaxWidth()
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = md_theme_light_primaryContainer,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
-                                text = "Kiosk Absensi Aktif",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = md_theme_light_onPrimaryFixed,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = "Silakan gunakan menu di bawah untuk melakukan absensi, pengajuan izin, atau melihat riwayat karyawan.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = md_theme_light_onPrimaryFixed,
-                                textAlign = TextAlign.Center
-                            )
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "📟 Kiosk Absensi Massal",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = md_theme_light_onPrimaryFixed,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Perangkat pemindai otomatis aktif. Silakan pilih jenis absensi di bawah untuk memulai scan karyawan.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = md_theme_light_onPrimaryFixed,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            // Absen Masuk Karyawan
+                            Button(
+                                onClick = { onNavigateToCamera(false) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(130.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = success_color,
+                                    contentColor = Color.White
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(44.dp)
+                                            .clip(CircleShape)
+                                            .background(Color.White.copy(alpha = 0.25f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("➡️", fontSize = 22.sp)
+                                    }
+                                    Text(
+                                        text = "Absen Masuk",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
+
+                            // Absen Keluar Karyawan
+                            Button(
+                                onClick = { onNavigateToCamera(true) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(130.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = md_theme_light_primary,
+                                    contentColor = Color.White
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(44.dp)
+                                            .clip(CircleShape)
+                                            .background(Color.White.copy(alpha = 0.25f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("↗️", fontSize = 22.sp)
+                                    }
+                                    Text(
+                                        text = "Absen Keluar",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
+                        }
+
+                        // Menu Cepat Tambahan untuk Scanner
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = onNavigateToRiwayat,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("📋 Riwayat Karyawan", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                            OutlinedButton(
+                                onClick = onNavigateToLocation,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("📝 Input Izin", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
                 } else {
@@ -342,235 +448,235 @@ fun DashboardScreen(
                             }
                         }
                     }
-                }
 
-                val statusBgColor: Color
-                val statusTextColor: Color
-                val statusText: String
-                val statusIcon: String
+                    val statusBgColor: Color
+                    val statusTextColor: Color
+                    val statusText: String
+                    val statusIcon: String
 
-                when (todayHistory?.status) {
-                    "TEPAT_WAKTU" -> {
-                        statusBgColor = success_color.copy(alpha = 0.1f)
-                        statusTextColor = success_color
-                        statusText = "Tepat Waktu"
-                        statusIcon = "✅"
-                    }
-                    "TERLAMBAT" -> {
-                        statusBgColor = MaterialTheme.colorScheme.error.copy(alpha = 0.1f)
-                        statusTextColor = MaterialTheme.colorScheme.error
-                        statusText = "Terlambat"
-                        statusIcon = "⚠️"
-                    }
-                    else -> {
-                        statusBgColor = md_theme_light_surfaceVariant.copy(alpha = 0.5f)
-                        statusTextColor = md_theme_light_outline
-                        statusText = "Belum Absen"
-                        statusIcon = "⚪"
-                    }
-                }
-
-                // Status Hari Ini Card
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = surface_container_lowest,
-                    shadowElevation = 1.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_surfaceVariant),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-                        // Status bar left
-                        Box(
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .width(6.dp)
-                                .background(statusTextColor)
-                        )
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            // Header
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Status Hari Ini",
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-
-                                Surface(
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = statusBgColor
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(statusIcon, fontSize = 12.sp)
-                                        Text(
-                                            text = statusText,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = statusTextColor
-                                        )
-                                    }
-                                }
-                            }
-
-                            // Jam Masuk
-                            val jamMasukStr = todayHistory?.waktuMasuk?.let { 
-                                try {
-                                    val time = java.time.ZonedDateTime.parse(it).withZoneSameInstant(java.time.ZoneId.of("Asia/Jakarta"))
-                                    String.format("%02d:%02d", time.hour, time.minute)
-                                } catch(e: Exception) { "--:--" }
-                            } ?: "--:--"
-                            
-                            val jamKeluarStr = todayHistory?.waktuKeluar?.let { 
-                                try {
-                                    val time = java.time.ZonedDateTime.parse(it).withZoneSameInstant(java.time.ZoneId.of("Asia/Jakarta"))
-                                    String.format("%02d:%02d", time.hour, time.minute)
-                                } catch(e: Exception) { "--:--" }
-                            } ?: "--:--"
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                        .background(surface_container_low),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text("➡️", fontSize = 16.sp)
-                                }
-                                Column {
-                                    Text(
-                                        text = "Jam Masuk",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = md_theme_light_onSurfaceVariant
-                                    )
-                                    Row(
-                                        verticalAlignment = Alignment.Bottom,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Text(
-                                            text = jamMasukStr,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontSize = 18.sp,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = "WIB",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = industrial_gray
-                                        )
-                                    }
-                                }
-                            }
-
-                            // Jam Keluar
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                        .background(surface_container_low),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text("↗️", fontSize = 16.sp, modifier = Modifier)
-                                }
-                                Column {
-                                    Text(
-                                        text = "Jam Keluar",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = md_theme_light_onSurfaceVariant
-                                    )
-                                    Row(
-                                        verticalAlignment = Alignment.Bottom,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Text(
-                                            text = jamKeluarStr,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontSize = 18.sp,
-                                            color = if (jamKeluarStr == "--:--") MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = "WIB",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = if (jamKeluarStr == "--:--") industrial_gray.copy(alpha = 0.5f) else industrial_gray
-                                        )
-                                    }
-                                }
-                            }
+                    when (todayHistory?.status) {
+                        "TEPAT_WAKTU" -> {
+                            statusBgColor = success_color.copy(alpha = 0.1f)
+                            statusTextColor = success_color
+                            statusText = "Tepat Waktu"
+                            statusIcon = "✅"
+                        }
+                        "TERLAMBAT" -> {
+                            statusBgColor = MaterialTheme.colorScheme.error.copy(alpha = 0.1f)
+                            statusTextColor = MaterialTheme.colorScheme.error
+                            statusText = "Terlambat"
+                            statusIcon = "⚠️"
+                        }
+                        else -> {
+                            statusBgColor = md_theme_light_surfaceVariant.copy(alpha = 0.5f)
+                            statusTextColor = md_theme_light_outline
+                            statusText = "Belum Absen"
+                            statusIcon = "⚪"
                         }
                     }
-                }
 
-                // Info Shift Card
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = surface_container_lowest,
-                    shadowElevation = 1.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_surfaceVariant),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    // Status Hari Ini Card
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = surface_container_lowest,
+                        shadowElevation = 1.dp,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_surfaceVariant),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = "Info Shift",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                            // Status bar left
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .width(6.dp)
+                                    .background(statusTextColor)
+                            )
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                // Header
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Status Hari Ini",
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
 
-                        val jamKerjaStr = remember(todayHistory, currentTime) {
-                            if (todayHistory?.waktuMasuk != null) {
-                                try {
-                                    val zoneId = java.time.ZoneId.of("Asia/Jakarta")
-                                    val masuk = java.time.ZonedDateTime.parse(todayHistory.waktuMasuk).withZoneSameInstant(zoneId).toLocalDateTime()
-                                    val keluar = if (todayHistory.waktuKeluar != null) {
-                                        java.time.ZonedDateTime.parse(todayHistory.waktuKeluar).withZoneSameInstant(zoneId).toLocalDateTime()
-                                    } else {
-                                        currentTime
+                                    Surface(
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = statusBgColor
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(statusIcon, fontSize = 12.sp)
+                                            Text(
+                                                text = statusText,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = statusTextColor
+                                            )
+                                        }
                                     }
-                                    val duration = java.time.Duration.between(masuk, keluar)
-                                    val hours = duration.toHours()
-                                    val minutes = duration.toMinutes() % 60
-                                    "${hours} Jam ${minutes} Menit"
-                                } catch(e: Exception) { "0 Jam 0 Menit" }
-                            } else {
-                                "0 Jam 0 Menit"
+                                }
+
+                                // Jam Masuk
+                                val jamMasukStr = todayHistory?.waktuMasuk?.let { 
+                                    try {
+                                        val time = java.time.ZonedDateTime.parse(it).withZoneSameInstant(java.time.ZoneId.of("Asia/Jakarta"))
+                                        String.format("%02d:%02d", time.hour, time.minute)
+                                    } catch(e: Exception) { "--:--" }
+                                } ?: "--:--"
+                                
+                                val jamKeluarStr = todayHistory?.waktuKeluar?.let { 
+                                    try {
+                                        val time = java.time.ZonedDateTime.parse(it).withZoneSameInstant(java.time.ZoneId.of("Asia/Jakarta"))
+                                        String.format("%02d:%02d", time.hour, time.minute)
+                                    } catch(e: Exception) { "--:--" }
+                                } ?: "--:--"
+
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(surface_container_low),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("➡️", fontSize = 16.sp)
+                                    }
+                                    Column {
+                                        Text(
+                                            text = "Jam Masuk",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = md_theme_light_onSurfaceVariant
+                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.Bottom,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(
+                                                text = jamMasukStr,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontSize = 18.sp,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = "WIB",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = industrial_gray
+                                            )
+                                        }
+                                    }
+                                }
+
+                                // Jam Keluar
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(surface_container_low),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("↗️", fontSize = 16.sp, modifier = Modifier)
+                                    }
+                                    Column {
+                                        Text(
+                                            text = "Jam Keluar",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = md_theme_light_onSurfaceVariant
+                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.Bottom,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(
+                                                text = jamKeluarStr,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontSize = 18.sp,
+                                                color = if (jamKeluarStr == "--:--") MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = "WIB",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = if (jamKeluarStr == "--:--") industrial_gray.copy(alpha = 0.5f) else industrial_gray
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
+                    }
 
-                        val shiftText = remember(profile) {
-                            val masuk = profile?.jamMasukKerja?.take(5) ?: "08:00"
-                            val keluar = profile?.jamKeluarKerja?.take(5) ?: "17:00"
-                            "Shift Normal ($masuk - $keluar)"
+                    // Info Shift Card
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = surface_container_lowest,
+                        shadowElevation = 1.dp,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_surfaceVariant),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                text = "Info Shift",
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+
+                            val jamKerjaStr = remember(todayHistory, currentTime) {
+                                if (todayHistory?.waktuMasuk != null) {
+                                    try {
+                                        val zoneId = java.time.ZoneId.of("Asia/Jakarta")
+                                        val masuk = java.time.ZonedDateTime.parse(todayHistory.waktuMasuk).withZoneSameInstant(zoneId).toLocalDateTime()
+                                        val keluar = if (todayHistory.waktuKeluar != null) {
+                                            java.time.ZonedDateTime.parse(todayHistory.waktuKeluar).withZoneSameInstant(zoneId).toLocalDateTime()
+                                        } else {
+                                            currentTime
+                                        }
+                                        val duration = java.time.Duration.between(masuk, keluar)
+                                        val hours = duration.toHours()
+                                        val minutes = duration.toMinutes() % 60
+                                        "${hours} Jam ${minutes} Menit"
+                                    } catch(e: Exception) { "0 Jam 0 Menit" }
+                                } else {
+                                    "0 Jam 0 Menit"
+                                }
+                            }
+
+                            val shiftText = remember(profile) {
+                                val masuk = profile?.jamMasukKerja?.take(5) ?: "08:00"
+                                val keluar = profile?.jamKeluarKerja?.take(5) ?: "17:00"
+                                "Shift Normal ($masuk - $keluar)"
+                            }
+
+                            val statusLembur = "Tidak ada lembur"
+
+                            ShiftInfoRow("Jadwal", shiftText)
+                            HorizontalDivider(color = md_theme_light_surfaceVariant)
+                            ShiftInfoRow("Total Jam Kerja", jamKerjaStr)
+                            HorizontalDivider(color = md_theme_light_surfaceVariant)
+                            ShiftInfoRow(
+                                "Status Lembur",
+                                statusLembur,
+                                isItalic = true
+                            )
                         }
-
-                        val statusLembur = "Tidak ada lembur"
-
-                        ShiftInfoRow("Jadwal", shiftText)
-                        HorizontalDivider(color = md_theme_light_surfaceVariant)
-                        ShiftInfoRow("Total Jam Kerja", jamKerjaStr)
-                        HorizontalDivider(color = md_theme_light_surfaceVariant)
-                        ShiftInfoRow(
-                            "Status Lembur",
-                            statusLembur,
-                            isItalic = true
-                        )
                     }
                 }
 

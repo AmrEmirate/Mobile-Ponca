@@ -45,7 +45,9 @@ fun PoncaBottomBar(
         BottomNavItem("Admin", Icons.Filled.Settings, "admin_report"),
         BottomNavItem("Profil", Icons.Filled.Person, "profil")
     ).filter { item ->
-        if (userRole?.uppercase() != "ADMIN" && item.route == "admin_report") {
+        if (userRole?.uppercase() == "SCANNER") {
+            item.route != "admin_report"
+        } else if (userRole?.uppercase() != "ADMIN" && item.route == "admin_report") {
             false
         } else if (userRole?.uppercase() == "ADMIN" && item.route == "izin") {
             false
