@@ -72,8 +72,7 @@ data class EmployeeDto(
     val hariKerja: String = "Senin,Selasa,Rabu,Kamis,Jumat",
     val jamMasukKerja: String = "08:00",
     val jamKeluarKerja: String = "17:00",
-    val fotoProfil: String? = null,
-    val role: String = "KARYAWAN"
+    val fotoProfil: String? = null
 )
 
 data class KaryawanDto(
@@ -149,8 +148,7 @@ data class SalaryReportItemDto(
     val gajiPerhari: Int,
     val totalHadir: Int,
     val totalTelat: Int,
-    val totalGaji: Int,
-    val role: String = "KARYAWAN"
+    val totalGaji: Int
 )
 
 data class SalaryReportResponse(val data: List<SalaryReportItemDto>)

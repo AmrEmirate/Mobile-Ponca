@@ -1038,8 +1038,7 @@ fun EmployeeItem(
                                 .background(md_theme_light_primaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
-                            val isScanner = employee.role.equals("SCANNER", ignoreCase = true)
-                            if (!isScanner && !employee.fotoProfil.isNullOrEmpty()) {
+                            if (!employee.fotoProfil.isNullOrEmpty()) {
                                 coil.compose.AsyncImage(
                                     model = if (employee.fotoProfil.startsWith("http")) employee.fotoProfil else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + employee.fotoProfil,
                                     contentDescription = "Profile",
@@ -1048,7 +1047,7 @@ fun EmployeeItem(
                                 )
                             } else {
                                 Text(
-                                    text = if (isScanner) "S" else initials,
+                                    text = initials,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = md_theme_light_onPrimaryContainer,
@@ -1064,12 +1063,12 @@ fun EmployeeItem(
                                 fontSize = 14.sp
                             )
                             Text(
-                                if (employee.role.equals("SCANNER", ignoreCase = true)) "-" else employee.nik,
+                                "${employee.nik} • ${employee.jabatan}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = industrial_gray
                             )
                             Text(
-                                if (employee.role.equals("SCANNER", ignoreCase = true)) "-" else employee.email,
+                                employee.email,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = md_theme_light_primary,
                                 fontSize = 11.sp
@@ -1105,7 +1104,7 @@ fun EmployeeItem(
                         ) {
                             Text("Jam Kerja", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
                             Text(
-                                if (employee.role.equals("SCANNER", ignoreCase = true)) "-" else "${employee.jamMasukKerja} - ${employee.jamKeluarKerja}",
+                                "${employee.jamMasukKerja} - ${employee.jamKeluarKerja}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp
@@ -1118,7 +1117,7 @@ fun EmployeeItem(
                         ) {
                             Text("Gaji/Hari", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
                             Text(
-                                if (employee.role.equals("SCANNER", ignoreCase = true)) "-" else "Rp ${String.format("%,d", employee.gajiPerhari)}",
+                                "Rp ${String.format("%,d", employee.gajiPerhari)}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = success_color,
@@ -1128,61 +1127,42 @@ fun EmployeeItem(
                     }
                 }
 
-                if (!employee.role.equals("SCANNER", ignoreCase = true)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onUploadFace,
+                        modifier = Modifier.weight(1f).height(36.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primary.copy(alpha = 0.5f)),
+                        contentPadding = PaddingValues(horizontal = 8.dp)
                     ) {
-                        OutlinedButton(
-                            onClick = onUploadFace,
-                            modifier = Modifier.weight(1f).height(36.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primary.copy(alpha = 0.5f)),
-                            contentPadding = PaddingValues(horizontal = 8.dp)
-                        ) {
-                            Icon(Icons.Default.Person, contentDescription = "Face", modifier = Modifier.size(14.dp), tint = md_theme_light_primary)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Wajah", style = MaterialTheme.typography.labelSmall, color = md_theme_light_primary, fontWeight = FontWeight.Bold)
-                        }
-                        OutlinedButton(
-                            onClick = onEdit,
-                            modifier = Modifier.weight(1f).height(36.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_secondary.copy(alpha = 0.5f)),
-                            contentPadding = PaddingValues(horizontal = 8.dp)
-                        ) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(14.dp), tint = md_theme_light_secondary)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Edit", style = MaterialTheme.typography.labelSmall, color = md_theme_light_secondary, fontWeight = FontWeight.Bold)
-                        }
-                        OutlinedButton(
-                            onClick = onDelete,
-                            modifier = Modifier.weight(1f).height(36.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
-                            contentPadding = PaddingValues(horizontal = 8.dp)
-                        ) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(14.dp), tint = md_theme_light_error)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Hapus", style = MaterialTheme.typography.labelSmall, color = md_theme_light_error, fontWeight = FontWeight.Bold)
-                        }
+                        Icon(Icons.Default.Person, contentDescription = "Face", modifier = Modifier.size(14.dp), tint = md_theme_light_primary)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Wajah", style = MaterialTheme.typography.labelSmall, color = md_theme_light_primary, fontWeight = FontWeight.Bold)
                     }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    OutlinedButton(
+                        onClick = onEdit,
+                        modifier = Modifier.weight(1f).height(36.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_secondary.copy(alpha = 0.5f)),
+                        contentPadding = PaddingValues(horizontal = 8.dp)
                     ) {
-                        OutlinedButton(
-                            onClick = onEdit,
-                            modifier = Modifier.fillMaxWidth().height(36.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_secondary.copy(alpha = 0.5f)),
-                            contentPadding = PaddingValues(horizontal = 8.dp)
-                        ) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(14.dp), tint = md_theme_light_secondary)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Ubah Sandi", style = MaterialTheme.typography.labelSmall, color = md_theme_light_secondary, fontWeight = FontWeight.Bold)
-                        }
+                        Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(14.dp), tint = md_theme_light_secondary)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Edit", style = MaterialTheme.typography.labelSmall, color = md_theme_light_secondary, fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = onDelete,
+                        modifier = Modifier.weight(1f).height(36.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
+                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    ) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(14.dp), tint = md_theme_light_error)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Hapus", style = MaterialTheme.typography.labelSmall, color = md_theme_light_error, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1291,11 +1271,8 @@ fun EmployeeDialog(
                         .verticalScroll(scrollState),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    val isScanner = employee?.role?.equals("SCANNER", ignoreCase = true) == true
-
-                    if (!isScanner) {
-                        // Section: Informasi Dasar
-                        SectionHeader(icon = "👤", title = "Informasi Dasar")
+                    // Section: Informasi Dasar
+                    SectionHeader(icon = "👤", title = "Informasi Dasar")
 
                     FormField(label = "Nomor Induk Karyawan (NIK)", value = nik, onValueChange = { nik = it }, placeholder = "NIK Otomatis", enabled = false)
                     FormField(label = "Nama Lengkap", value = nama, onValueChange = { nama = it }, placeholder = "Masukkan nama lengkap")
@@ -1346,11 +1323,8 @@ fun EmployeeDialog(
                             }
                         }
                     }
-                    } // close if(!isScanner) for Informasi Dasar
 
-                    if (!isScanner) {
-                        HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
-                    }
+                    HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
 
                     // Section: Keamanan
                     SectionHeader(icon = "🔒", title = "Keamanan")
@@ -1393,11 +1367,10 @@ fun EmployeeDialog(
                         }
                     }
 
-                    if (!isScanner) {
-                        HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
+                    HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
 
-                        // Section: Pengaturan Kerja
-                        SectionHeader(icon = "⏰", title = "Pengaturan Kerja")
+                    // Section: Pengaturan Kerja
+                    SectionHeader(icon = "⏰", title = "Pengaturan Kerja")
 
                     FormField(label = "Gaji Perhari (Rp)", value = gajiPerhari, onValueChange = { gajiPerhari = it }, placeholder = "0", keyboardType = KeyboardType.Number)
 
@@ -1484,7 +1457,6 @@ fun EmployeeDialog(
                                 textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
                             )
                         }
-                    }
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
