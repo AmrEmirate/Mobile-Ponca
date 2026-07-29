@@ -180,32 +180,59 @@ fun ProfilScreen(
                     modifier = Modifier.padding(horizontal = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    // NIK info (mirip ProfileInfoCard karyawan)
+                    ProfileInfoCard(icon = "🪪", label = "ID Perangkat", value = profile?.nik ?: "-")
+                    ProfileInfoCard(icon = "✉️", label = "Akun", value = profile?.email ?: "-")
+
+                    // Status Kiosk card (mirip card security karyawan)
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = surface_container_lowest,
                         border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = "📟 Status Kiosk",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = md_theme_light_primary
+                        Row(modifier = Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .width(5.dp)
+                                    .background(success_color)
                             )
-                            Text(
-                                text = "Perangkat Kiosk Absensi Publik (Aktif)",
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                            Text(
-                                text = "Perangkat ini terhubung ke jaringan kantor dan siap digunakan untuk memindai kehadiran karyawan.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = md_theme_light_onSurfaceVariant
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("📟", fontSize = 18.sp)
+                                    Text(
+                                        text = "Status Kiosk",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = md_theme_light_onSurface
+                                    )
+                                    Surface(
+                                        shape = RoundedCornerShape(20.dp),
+                                        color = success_color.copy(alpha = 0.1f)
+                                    ) {
+                                        Text(
+                                            text = "Aktif",
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = success_color,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = "Perangkat ini terhubung ke jaringan kantor dan siap digunakan untuk memindai kehadiran karyawan secara massal.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = md_theme_light_onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }

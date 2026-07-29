@@ -2,6 +2,7 @@ package id.amr.poncafood.ui.dashboard
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -231,135 +232,176 @@ fun DashboardScreen(
                 // Action Buttons Grid
                 // Action Buttons Grid
                 if (profile?.role == "SCANNER") {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    // ─── Scanner Kiosk Layout ───
+                    // Info section di bawah jam (konsisten dengan card Info Shift karyawan)
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = surface_container_lowest,
+                        shadowElevation = 1.dp,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_surfaceVariant),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = md_theme_light_primaryContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
+                        Row(modifier = Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+                            // Left colored border (orange - sama seperti status card karyawan)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .width(6.dp)
+                                    .background(md_theme_light_primary)
+                            )
                             Column(
-                                modifier = Modifier.padding(20.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
                                     text = "📟 Kiosk Absensi Massal",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = md_theme_light_onPrimaryFixed,
-                                    fontWeight = FontWeight.Bold
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = md_theme_light_onSurface
                                 )
-                                Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Perangkat pemindai otomatis aktif. Silakan pilih jenis absensi di bawah untuk memulai scan karyawan.",
+                                    text = "Perangkat pemindai aktif. Pilih jenis absensi untuk memulai scan karyawan.",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = md_theme_light_onPrimaryFixed,
-                                    textAlign = TextAlign.Center
+                                    color = md_theme_light_onSurfaceVariant
                                 )
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            // Absen Masuk Karyawan
-                            Button(
-                                onClick = { onNavigateToCamera(false) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(130.dp),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = success_color,
-                                    contentColor = Color.White
-                                ),
-                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(44.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.White.copy(alpha = 0.25f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text("➡️", fontSize = 22.sp)
-                                    }
-                                    Text(
-                                        text = "Absen Masuk",
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
-                            }
-
-                            // Absen Keluar Karyawan
-                            Button(
-                                onClick = { onNavigateToCamera(true) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(130.dp),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = md_theme_light_primary,
-                                    contentColor = Color.White
-                                ),
-                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(44.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.White.copy(alpha = 0.25f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text("↗️", fontSize = 22.sp)
-                                    }
-                                    Text(
-                                        text = "Absen Keluar",
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
-                            }
-                        }
-
-                        // Menu Cepat Tambahan untuk Scanner
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            OutlinedButton(
-                                onClick = onNavigateToRiwayat,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text("📋 Riwayat Karyawan", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                            }
-                            OutlinedButton(
-                                onClick = onNavigateToLocation,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text("📝 Input Izin", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
+
+                    // Dua tombol utama — sama tinggi & style dengan tombol karyawan
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        // Absen Masuk
+                        Button(
+                            onClick = { onNavigateToCamera(false) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(140.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = md_theme_light_primaryContainer,
+                                contentColor = md_theme_light_onPrimaryFixed
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.White.copy(alpha = 0.3f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("➡️", fontSize = 24.sp)
+                                }
+                                Text(
+                                    text = "Absen Masuk",
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                            }
+                        }
+
+                        // Absen Keluar
+                        Button(
+                            onClick = { onNavigateToCamera(true) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(140.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = md_theme_light_primaryContainer,
+                                contentColor = md_theme_light_onPrimaryFixed
+                            ),
+                            border = androidx.compose.foundation.BorderStroke(
+                                2.dp, md_theme_light_secondary
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.White.copy(alpha = 0.3f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("↗️", fontSize = 24.sp)
+                                }
+                                Text(
+                                    text = "Absen Keluar",
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                            }
+                        }
+                    }
+
+                    // Info Shift card — sama persis dengan karyawan (Jadwal / Total / Lembur)
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = surface_container_lowest,
+                        shadowElevation = 1.dp,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_surfaceVariant),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                text = "Akses Cepat",
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onNavigateToRiwayat() }
+                                    .padding(vertical = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "📋 Riwayat Karyawan",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = md_theme_light_onSurfaceVariant
+                                )
+                                Text(
+                                    text = "›",
+                                    fontSize = 20.sp,
+                                    color = md_theme_light_onSurfaceVariant
+                                )
+                            }
+                            HorizontalDivider(color = md_theme_light_surfaceVariant)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onNavigateToLocation() }
+                                    .padding(vertical = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "📝 Input Izin Karyawan",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = md_theme_light_onSurfaceVariant
+                                )
+                                Text(
+                                    text = "›",
+                                    fontSize = 20.sp,
+                                    color = md_theme_light_onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
                 } else {
                     val hasCheckedIn = todayHistory?.waktuMasuk != null
                     val hasCheckedOut = todayHistory?.waktuKeluar != null

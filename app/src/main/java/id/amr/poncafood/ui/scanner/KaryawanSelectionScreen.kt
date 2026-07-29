@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,49 +36,82 @@ fun KaryawanSelectionScreen(
 ) {
     val context = LocalContext.current
     val securityManager = remember { SecurityManager(context) }
-    
+
     val karyawanList by viewModel.karyawanList.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
-    
+
     var searchQuery by remember { mutableStateOf("") }
-    
+
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
             viewModel.loadKaryawanList(token)
         }
     }
-    
+
     val filteredList = remember(searchQuery, karyawanList) {
         karyawanList.filter {
-            it.nama.contains(searchQuery, ignoreCase = true) || 
+            it.nama.contains(searchQuery, ignoreCase = true) ||
             it.nik.contains(searchQuery, ignoreCase = true)
         }
     }
-    
+
     val titleText = when (action) {
-        "camera" -> "Pilih Karyawan untuk Absensi"
-        "izin" -> "Pilih Karyawan untuk Pengajuan Izin"
+        "camera"  -> "Pilih Karyawan untuk Absensi"
+        "izin"    -> "Pilih Karyawan untuk Izin"
         "riwayat" -> "Pilih Karyawan untuk Riwayat"
-        else -> "Pilih Karyawan"
+        else      -> "Pilih Karyawan"
+    }
+
+    val titleIcon = when (action) {
+        "camera"  -> "📷"
+        "izin"    -> "📋"
+        "riwayat" -> "📊"
+        else      -> "👤"
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(titleText, fontWeight = FontWeight.Bold, fontSize = 18.sp) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = surface_container_lowest,
+                shadowElevation = 2.dp
+            ) {
+                Column {
+                    Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(64.dp)
+                            .padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Kembali",
+                                tint = md_theme_light_onSurface
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "$titleIcon $titleText",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = md_theme_light_onSurface
+                            )
+                            Text(
+                                text = if (isLoading && filteredList.isEmpty()) "Memuat..."
+                                       else "${filteredList.size} karyawan ditemukan",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = md_theme_light_onSurfaceVariant
+                            )
+                        }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    titleContentColor = md_theme_light_onSurface,
-                    navigationIconContentColor = md_theme_light_onSurface
-                )
-            )
+                }
+            }
         }
     ) { paddingValues ->
         Column(
@@ -85,118 +119,262 @@ fun KaryawanSelectionScreen(
                 .fillMaxSize()
                 .background(bg_base)
                 .padding(paddingValues)
-                .imePadding()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
+            // Search bar
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Cari NIK atau Nama...") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Cari") },
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = md_theme_light_outline.copy(alpha = 0.5f),
-                    focusedBorderColor = md_theme_light_primary
-                ),
-                singleLine = true
-            )
-            
-            if (isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = md_theme_light_primary)
-                }
-            } else if (filteredList.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(if (error != null) error!! else "Tidak ada data karyawan", color = md_theme_light_outline)
-                }
-            } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(filteredList) { karyawan ->
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    val token = securityManager.getToken() ?: ""
-                                    if (action == "camera") {
-                                        viewModel.checkEmployeeStatus(token, karyawan.id) { isCheckOut ->
-                                            onEmployeeSelected(karyawan.id, isCheckOut, karyawan.nama, karyawan.hasFotoReferensi)
-                                        }
-                                    } else {
-                                        onEmployeeSelected(karyawan.id, false, karyawan.nama, karyawan.hasFotoReferensi)
-                                    }
-                                },
-                            shape = RoundedCornerShape(12.dp),
-                            color = Color.White,
-                            shadowElevation = 1.dp
+                color = surface_container_lowest,
+                shadowElevation = 1.dp
+            ) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    placeholder = {
+                        Text(
+                            "Cari NIK atau Nama Karyawan...",
+                            color = md_theme_light_outline
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = "Cari",
+                            tint = md_theme_light_primary
+                        )
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedBorderColor = md_theme_light_outlineVariant,
+                        focusedBorderColor = md_theme_light_primary,
+                        unfocusedContainerColor = surface_container_low,
+                        focusedContainerColor = Color.White
+                    ),
+                    singleLine = true
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Content
+            Box(modifier = Modifier.weight(1f)) {
+                when {
+                    isLoading && filteredList.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                if (karyawan.fotoProfil != null) {
-                                    AsyncImage(
-                                        model = if (karyawan.fotoProfil?.startsWith("http") == true) karyawan.fotoProfil else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + karyawan.fotoProfil,
-                                        contentDescription = "Foto Profil",
-                                        modifier = Modifier
-                                            .size(50.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.LightGray)
-                                    )
-                                } else {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(50.dp)
-                                            .clip(CircleShape)
-                                            .background(md_theme_light_primaryContainer),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = karyawan.nama.take(1).uppercase(),
-                                            fontSize = 20.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = md_theme_light_onPrimaryFixed
-                                        )
-                                    }
-                                }
-                                
-                                Column(modifier = Modifier.weight(1f)) {
+                                CircularProgressIndicator(color = md_theme_light_primary)
+                                Text(
+                                    "Memuat daftar karyawan...",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = md_theme_light_onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                    filteredList.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Text(
+                                    text = if (error != null) "❌" else "🔍",
+                                    fontSize = 48.sp
+                                )
+                                Text(
+                                    text = if (error != null) error!! else "Tidak ada karyawan ditemukan",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = md_theme_light_onSurfaceVariant
+                                )
+                                if (searchQuery.isNotEmpty()) {
                                     Text(
-                                        text = karyawan.nama,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = md_theme_light_onSurface
+                                        text = "Coba gunakan kata kunci yang berbeda",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = md_theme_light_outline
                                     )
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Text(
-                                            text = karyawan.nik,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = md_theme_light_primary
-                                        )
-                                        Text(
-                                            text = "•",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = md_theme_light_onSurfaceVariant
-                                        )
-                                        Text(
-                                            text = karyawan.jabatan ?: "Staff",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = md_theme_light_onSurfaceVariant
-                                        )
-                                    }
                                 }
+                            }
+                        }
+                    }
+                    else -> {
+                        LazyColumn(
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(filteredList) { karyawan ->
+                                KaryawanCard(
+                                    karyawan = karyawan,
+                                    action = action,
+                                    isLoading = isLoading,
+                                    onClick = {
+                                        val token = securityManager.getToken() ?: ""
+                                        if (action == "camera") {
+                                            viewModel.checkEmployeeStatus(token, karyawan.id) { isCheckOut ->
+                                                onEmployeeSelected(karyawan.id, isCheckOut, karyawan.nama, karyawan.hasFotoReferensi)
+                                            }
+                                        } else {
+                                            onEmployeeSelected(karyawan.id, false, karyawan.nama, karyawan.hasFotoReferensi)
+                                        }
+                                    }
+                                )
+                            }
+                            item {
+                                Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                             }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun KaryawanCard(
+    karyawan: id.amr.poncafood.data.api.KaryawanDto,
+    action: String,
+    isLoading: Boolean,
+    onClick: () -> Unit
+) {
+    val hasFoto = karyawan.hasFotoReferensi
+    val faceStatusColor = if (hasFoto) success_color else warning_color
+    val faceStatusText = if (hasFoto) "Wajah Terdaftar" else "Belum Daftar Wajah"
+    val faceStatusIcon = if (hasFoto) "✅" else "⚠️"
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = !isLoading, onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = surface_container_lowest,
+        shadowElevation = 1.dp,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, md_theme_light_outlineVariant
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            // Avatar
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(md_theme_light_primaryContainer.copy(alpha = 0.35f)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (karyawan.fotoProfil != null) {
+                    AsyncImage(
+                        model = if (karyawan.fotoProfil.startsWith("http")) karyawan.fotoProfil
+                                else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + karyawan.fotoProfil,
+                        contentDescription = "Foto ${karyawan.nama}",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Text(
+                        text = karyawan.nama.take(1).uppercase(),
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = md_theme_light_primary
+                    )
+                }
+            }
+
+            // Info
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = karyawan.nama,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = md_theme_light_onSurface
+                )
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // NIK badge
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = md_theme_light_primaryContainer.copy(alpha = 0.3f)
+                    ) {
+                        Text(
+                            text = karyawan.nik,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = md_theme_light_primary
+                        )
+                    }
+
+                    if (karyawan.jabatan != null) {
+                        Text(
+                            "•",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = md_theme_light_outline
+                        )
+                        Text(
+                            text = karyawan.jabatan,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = md_theme_light_onSurfaceVariant
+                        )
+                    }
+                }
+
+                // Face registration status – hanya tampil saat mode camera
+                if (action == "camera") {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = faceStatusColor.copy(alpha = 0.1f),
+                        border = androidx.compose.foundation.BorderStroke(
+                            0.5.dp, faceStatusColor.copy(alpha = 0.3f)
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(faceStatusIcon, fontSize = 10.sp)
+                            Text(
+                                text = faceStatusText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = faceStatusColor,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Chevron
+            Text(
+                text = "›",
+                fontSize = 26.sp,
+                color = md_theme_light_onSurfaceVariant
+            )
         }
     }
 }
