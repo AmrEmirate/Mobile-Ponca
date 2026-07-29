@@ -378,20 +378,33 @@ class AdminController extends Controller
             if (!$nik || !$nama || !$email) continue;
 
             try {
-                User::updateOrCreate(
-                    ['email' => $email],
-                    [
-                        'nik' => $nik,
-                        'nama' => $nama,
-                        'jabatan' => $jabatan,
-                        'password' => Hash::make($rawPassword),
-                        'gaji_perhari' => $gajiPerhari,
-                        'hari_kerja' => $hariKerja,
-                        'jam_masuk_kerja' => $jamMasukKerja,
-                        'jam_keluar_kerja' => $jamKeluarKerja,
-                        'role' => $role,
-                    ]
-                );
+                $existing = User::withTrashed()
+                    ->where('email', $email)
+                    ->orWhere('nik', $nik)
+                    ->first();
+
+                $employeeData = [
+                    'nik' => $nik,
+                    'nama' => $nama,
+                    'email' => $email,
+                    'jabatan' => $jabatan,
+                    'password' => Hash::make($rawPassword),
+                    'gaji_perhari' => $gajiPerhari,
+                    'hari_kerja' => $hariKerja,
+                    'jam_masuk_kerja' => $jamMasukKerja,
+                    'jam_keluar_kerja' => $jamKeluarKerja,
+                    'role' => $role,
+                    'is_active' => true,
+                ];
+
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                    }
+                    $existing->update($employeeData);
+                } else {
+                    User::create($employeeData);
+                }
                 $successCount++;
             } catch (\Exception $e) {
                 \Log::error("Gagal mengimpor karyawan {$email}: " . $e->getMessage());

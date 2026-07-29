@@ -84,7 +84,13 @@ class IzinViewModel(application: Application) : AndroidViewModel(application) {
                     _submitState.value = IzinState.Success(response.body()?.message ?: "Pengajuan izin berhasil dikirim")
                     loadMyIzin(token, targetUserId, force = true) // Force reload setelah submit
                 } else {
-                    _submitState.value = IzinState.Error("Gagal mengirim pengajuan izin")
+                    val errorMsg = try {
+                        val obj = org.json.JSONObject(response.errorBody()?.string() ?: "")
+                        obj.optString("error", "Gagal mengirim pengajuan izin")
+                    } catch (e: Exception) {
+                        "Gagal mengirim pengajuan izin"
+                    }
+                    _submitState.value = IzinState.Error(errorMsg)
                 }
             } catch (e: Exception) {
                 _submitState.value = IzinState.Error(e.message ?: "Terjadi kesalahan")

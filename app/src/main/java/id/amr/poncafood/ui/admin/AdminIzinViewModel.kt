@@ -77,7 +77,13 @@ class AdminIzinViewModel(application: Application) : AndroidViewModel(applicatio
                     _statusMessage.value = "Berhasil mengubah status izin."
                     loadAllIzin(token, force = true) // Force reload setelah update status
                 } else {
-                    _statusMessage.value = "Gagal mengubah status."
+                    val errorMsg = try {
+                        val obj = org.json.JSONObject(response.errorBody()?.string() ?: "")
+                        obj.optString("error", "Gagal mengubah status.")
+                    } catch (e: Exception) {
+                        "Gagal mengubah status."
+                    }
+                    _statusMessage.value = errorMsg
                 }
             } catch (e: Exception) {
                 _statusMessage.value = e.message ?: "Terjadi kesalahan"
