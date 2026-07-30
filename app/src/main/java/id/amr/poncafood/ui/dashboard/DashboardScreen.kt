@@ -115,7 +115,13 @@ fun DashboardScreen(
     LaunchedEffect(hasLocationPermission) {
         if (hasLocationPermission) {
             while (true) {
-                currentLocation = locationTracker.getCurrentLocation()
+                try {
+                    currentLocation = locationTracker.getCurrentLocation()
+                } catch (e: SecurityException) {
+                    if (e.message == "MOCK_LOCATION") {
+                        currentLocation = null
+                    }
+                }
                 kotlinx.coroutines.delay(10000)
             }
         }
