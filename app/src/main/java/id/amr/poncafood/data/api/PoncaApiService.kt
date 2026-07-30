@@ -256,7 +256,10 @@ interface PoncaApiService {
     suspend fun getNextNik(@Header("Authorization") token: String): Response<NextNikResponse>
 
     @GET("api/admin/employees")
-    suspend fun getEmployees(@Header("Authorization") token: String): Response<EmployeeListResponse>
+    suspend fun getEmployees(
+        @Header("Authorization") token: String,
+        @retrofit2.http.Query("locationId") locationId: Int? = null
+    ): Response<EmployeeListResponse>
 
     @POST("api/admin/employees")
     suspend fun createEmployee(
@@ -315,7 +318,8 @@ interface PoncaApiService {
 
     @GET("api/izin/all")
     suspend fun getAllIzin(
-        @Header("Authorization") token: String
+        @Header("Authorization") token: String,
+        @retrofit2.http.Query("locationId") locationId: Int? = null
     ): Response<IzinListResponse>
 
     @PUT("api/izin/{id}/status")
@@ -341,7 +345,10 @@ interface PoncaApiService {
 
     @GET("api/admin/report")
     suspend fun getReport(
-        @Header("Authorization") token: String
+        @Header("Authorization") token: String,
+        @retrofit2.http.Query("startDate") startDate: String? = null,
+        @retrofit2.http.Query("endDate") endDate: String? = null,
+        @retrofit2.http.Query("locationId") locationId: Int? = null
     ): Response<ReportResponse>
 
     @GET("api/admin/geofence")
@@ -385,7 +392,8 @@ interface PoncaApiService {
     suspend fun getSalaryReport(
         @Header("Authorization") token: String,
         @retrofit2.http.Query("startDate") startDate: String,
-        @retrofit2.http.Query("endDate") endDate: String
+        @retrofit2.http.Query("endDate") endDate: String,
+        @retrofit2.http.Query("locationId") locationId: Int? = null
     ): Response<SalaryReportResponse>
 }
 

@@ -167,6 +167,46 @@ fun AdminEmployeeTab(
                 }
             }
 
+            var selectedLocationId by remember { mutableStateOf<Int?>(null) }
+
+            LaunchedEffect(selectedLocationId) {
+                viewModel.fetchEmployees(force = true, locationId = selectedLocationId)
+            }
+
+            // Location Filter Chips Row
+            val locationChips = remember { listOf(
+                null to "Semua Lokasi",
+                1 to "Pabrik HQ",
+                2 to "Outlet Depok",
+                3 to "Outlet Karawang",
+                4 to "Area Pemasaran"
+            ) }
+
+            androidx.compose.foundation.lazy.LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(vertical = 2.dp)
+            ) {
+                items(locationChips.size) { idx ->
+                    val (locId, locLabel) = locationChips[idx]
+                    val isSelected = selectedLocationId == locId
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { selectedLocationId = locId },
+                        label = {
+                            Text(
+                                locLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = md_theme_light_primaryContainer,
+                            selectedLabelColor = md_theme_light_onPrimaryContainer
+                        )
+                    )
+                }
+            }
+
             // Search bar
             OutlinedTextField(
                 value = searchQuery,

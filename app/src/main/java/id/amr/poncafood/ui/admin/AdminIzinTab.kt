@@ -29,9 +29,19 @@ fun AdminIzinTab(
     var selectedFilter by remember { mutableStateOf("Semua") }
     val filterOptions = listOf("Semua", "Pending", "Approved", "Rejected")
 
-    LaunchedEffect(Unit) {
-        viewModel.loadAllIzin(token)
+    var selectedLocationId by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(selectedLocationId) {
+        viewModel.loadAllIzin(token, force = true, locationId = selectedLocationId)
     }
+
+    val locationChips = remember { listOf(
+        null to "Semua Lokasi",
+        1 to "Pabrik HQ",
+        2 to "Outlet Depok",
+        3 to "Outlet Karawang",
+        4 to "Area Pemasaran"
+    ) }
 
     val filteredList = when (selectedFilter) {
         "Pending" -> allIzinList.filter { it.status == "PENDING" }
@@ -47,6 +57,32 @@ fun AdminIzinTab(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
+        // Location Filter Chips Row
+        androidx.compose.foundation.lazy.LazyRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(locationChips.size) { idx ->
+                val (locId, locLabel) = locationChips[idx]
+                val isSelected = selectedLocationId == locId
+                FilterChip(
+                    selected = isSelected,
+                    onClick = { selectedLocationId = locId },
+                    label = {
+                        Text(
+                            locLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                        )
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = md_theme_light_primaryContainer,
+                        selectedLabelColor = md_theme_light_onPrimaryContainer
+                    )
+                )
+            }
+        }
+
         // Summary cards
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),

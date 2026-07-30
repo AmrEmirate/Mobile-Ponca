@@ -26,44 +26,24 @@ class AdminIzinViewModel(application: Application) : AndroidViewModel(applicatio
 
     private var izinLoaded = false
 
-    fun loadAllIzin(token: String, force: Boolean = false) {
-        if (!force && izinLoaded) {
+    fun loadAllIzin(token: String, force: Boolean = false, locationId: Int? = null) {
+        if (!force && locationId == null && izinLoaded && _allIzinList.value.isNotEmpty()) {
             return
         }
 
-        // Load from cache
-        if (_allIzinList.value.isEmpty()) {
-            try {
-                val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_IZIN_ALL)
-                if (cached != null) {
-                    val type = object : TypeToken<List<IzinItemResponse>>() {}.type
-                    val cachedList: List<IzinItemResponse> = gson.fromJson(cached, type)
-                    if (cachedList.isNotEmpty()) {
-                        _allIzinList.value = cachedList
-                        izinLoaded = true
-                        if (!force) return // Cache ada, tidak perlu fetch API
-                    }
-                }
-            } catch (e: Exception) {
-                // Ignore cache parse errors
-            }
-        } else if (!force) {
-            izinLoaded = true
-            return
-        }
-
-        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             try {
-                val response = api.getAllIzin("Bearer $token")
+                val response = api.getAllIzin("Bearer $token", locationId)
                 if (response.isSuccessful) {
                     val list = response.body()?.data ?: emptyList()
                     _allIzinList.value = list
                     izinLoaded = true
-                    cache.saveJson(OfflineCacheManager.KEY_ADMIN_IZIN_ALL, gson.toJson(list))
+                    if (locationId == null) {
+                        cache.saveJson(OfflineCacheManager.KEY_ADMIN_IZIN_ALL, gson.toJson(list))
+                    }
                 }
             } catch (e: Exception) {
-                // Offline — cache sudah di-load di atas
+                // Network error fallback
             }
         }
     }

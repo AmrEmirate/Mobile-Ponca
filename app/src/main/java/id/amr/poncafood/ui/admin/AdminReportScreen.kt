@@ -192,9 +192,19 @@ fun AdminReportTab(
     var selectedFilter by remember { mutableStateOf("Semua") }
     val filterOptions = listOf("Semua", "Tepat Waktu", "Terlambat", "Absen")
     
-    LaunchedEffect(Unit) {
-        viewModel.fetchReport()
+    var selectedLocationId by remember { mutableStateOf<Int?>(null) }
+    
+    LaunchedEffect(selectedLocationId) {
+        viewModel.fetchReport(force = true, locationId = selectedLocationId)
     }
+
+    val locationChips = remember { listOf(
+        null to "Semua Lokasi",
+        1 to "Pabrik HQ",
+        2 to "Outlet Depok",
+        3 to "Outlet Karawang",
+        4 to "Area Pemasaran"
+    ) }
 
     val filteredList = when (selectedFilter) {
         "Tepat Waktu" -> reportList.filter { it.status == "TEPAT_WAKTU" }
@@ -211,6 +221,34 @@ fun AdminReportTab(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
+            // Location Filter Chips
+            androidx.compose.foundation.lazy.LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(vertical = 4.dp)
+            ) {
+                items(locationChips.size) { idx ->
+                    val (locId, locLabel) = locationChips[idx]
+                    val isSelected = selectedLocationId == locId
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { selectedLocationId = locId },
+                        label = {
+                            Text(
+                                locLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = md_theme_light_primaryContainer,
+                            selectedLabelColor = md_theme_light_onPrimaryContainer
+                        )
+                    )
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(4.dp))
+
             // Summary statistics
             val totalHadir = reportList.count { it.status == "TEPAT_WAKTU" || it.status == "TERLAMBAT" }
             val totalTerlambat = reportList.count { it.status == "TERLAMBAT" }
@@ -281,7 +319,8 @@ fun AdminReportTab(
             // Export button
             Button(
                 onClick = { 
-                    val url = "${ApiClient.BASE_URL}api/admin/export"
+                    val locParam = if (selectedLocationId != null) "?locationId=$selectedLocationId" else ""
+                    val url = "${ApiClient.BASE_URL}api/admin/export$locParam"
                     val token = securityManager.getToken()
                     val request = DownloadManager.Request(Uri.parse(url))
                         .setTitle("Laporan Absensi")
@@ -695,9 +734,18 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
     
     var startDateStr by remember { mutableStateOf(formatD(startYear, startMonth, startDay)) }
     var endDateStr by remember { mutableStateOf(formatD(endYear, endMonth, endDay)) }
+    var selectedLocationId by remember { mutableStateOf<Int?>(null) }
     
-    LaunchedEffect(startDateStr, endDateStr) {
-        viewModel.fetchSalaryReport(startDateStr, endDateStr)
+    val locationChips = remember { listOf(
+        null to "Semua Lokasi",
+        1 to "Pabrik HQ",
+        2 to "Outlet Depok",
+        3 to "Outlet Karawang",
+        4 to "Area Pemasaran"
+    ) }
+
+    LaunchedEffect(startDateStr, endDateStr, selectedLocationId) {
+        viewModel.fetchSalaryReport(startDateStr, endDateStr, force = true, locationId = selectedLocationId)
     }
 
     var showStartDatePicker by remember { mutableStateOf(false) }
@@ -757,6 +805,32 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Location Filter Chips Row
+        androidx.compose.foundation.lazy.LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(vertical = 2.dp)
+        ) {
+            items(locationChips.size) { idx ->
+                val (locId, locLabel) = locationChips[idx]
+                val isSelected = selectedLocationId == locId
+                FilterChip(
+                    selected = isSelected,
+                    onClick = { selectedLocationId = locId },
+                    label = {
+                        Text(
+                            locLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                        )
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = md_theme_light_primaryContainer,
+                        selectedLabelColor = md_theme_light_onPrimaryContainer
+                    )
+                )
+            }
+        }
+
         // Date range card
         Surface(
             shape = RoundedCornerShape(12.dp),
@@ -847,7 +921,8 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                     }
                     Button(
                         onClick = { 
-                            val url = "${ApiClient.BASE_URL}api/admin/export-salary?startDate=$startDateStr&endDate=$endDateStr"
+                            val locParam = if (selectedLocationId != null) "&locationId=$selectedLocationId" else ""
+                            val url = "${ApiClient.BASE_URL}api/admin/export-salary?startDate=$startDateStr&endDate=$endDateStr$locParam"
                             val token = securityManager.getToken()
                             val request = DownloadManager.Request(Uri.parse(url))
                                 .setTitle("Laporan Gaji")

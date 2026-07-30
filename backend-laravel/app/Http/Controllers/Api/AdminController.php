@@ -24,6 +24,7 @@ class AdminController extends Controller
     {
         $startDate = $request->query('startDate');
         $endDate = $request->query('endDate');
+        $locationId = $request->query('locationId') ?? $request->query('master_lokasi_id');
 
         $query = Absensi::with(['user:id,nama,nik,jabatan,foto_profil']);
 
@@ -37,6 +38,16 @@ class AdminController extends Controller
             } catch (\Exception $e) {
                 return response()->json(['error' => 'Format startDate atau endDate tidak valid.'], 400);
             }
+        }
+
+        if ($locationId) {
+            $locId = (int) $locationId;
+            $query->where(function ($q) use ($locId) {
+                $q->where('master_lokasi_id', $locId)
+                  ->orWhereHas('user', function ($uQ) use ($locId) {
+                      $uQ->where('master_lokasi_id', $locId);
+                  });
+            });
         }
 
         $absensi = $query->orderBy('tanggal', 'desc')->get()->map(function ($absen) {
@@ -239,9 +250,22 @@ class AdminController extends Controller
     /**
      * GET /api/admin/export
      */
-    public function exportExcel()
+    public function exportExcel(Request $request)
     {
-        $absensi = Absensi::with('user')->orderBy('tanggal', 'desc')->get();
+        $locationId = $request->query('locationId') ?? $request->query('master_lokasi_id');
+        $query = Absensi::with('user');
+
+        if ($locationId) {
+            $locId = (int) $locationId;
+            $query->where(function ($q) use ($locId) {
+                $q->where('master_lokasi_id', $locId)
+                  ->orWhereHas('user', function ($uQ) use ($locId) {
+                      $uQ->where('master_lokasi_id', $locId);
+                  });
+            });
+        }
+
+        $absensi = $query->orderBy('tanggal', 'desc')->get();
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -284,11 +308,18 @@ class AdminController extends Controller
     /**
      * GET /api/admin/employees
      */
-    public function getEmployees()
+    public function getEmployees(Request $request)
     {
-        $employees = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
-            ->with('lokasi')
-            ->orderBy('nama')
+        $locationId = $request->query('locationId') ?? $request->query('master_lokasi_id');
+
+        $query = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
+            ->with('lokasi');
+
+        if ($locationId) {
+            $query->where('master_lokasi_id', (int) $locationId);
+        }
+
+        $employees = $query->orderBy('nama')
             ->get()
             ->map(function ($emp) {
                 return $this->formatEmployee($emp);
@@ -576,6 +607,7 @@ class AdminController extends Controller
     {
         $startDate = $request->query('startDate');
         $endDate = $request->query('endDate');
+        $locationId = $request->query('locationId') ?? $request->query('master_lokasi_id');
 
         if (!$startDate || !$endDate) {
             return response()->json(['error' => 'startDate dan endDate wajib diisi'], 400);
@@ -588,8 +620,12 @@ class AdminController extends Controller
             return response()->json(['error' => 'Format startDate atau endDate tidak valid.'], 400);
         }
 
-        $users = User::whereIn('role', ['ADMIN', 'KARYAWAN'])
-            ->with(['absensi' => function ($q) use ($start, $end) {
+        $query = User::whereIn('role', ['ADMIN', 'KARYAWAN']);
+        if ($locationId) {
+            $query->where('master_lokasi_id', (int) $locationId);
+        }
+
+        $users = $query->with(['absensi' => function ($q) use ($start, $end) {
                 $q->where('tanggal', '>=', $start)
                   ->where('tanggal', '<=', $end);
             }])
@@ -632,6 +668,7 @@ class AdminController extends Controller
     {
         $startDate = $request->query('startDate');
         $endDate = $request->query('endDate');
+        $locationId = $request->query('locationId') ?? $request->query('master_lokasi_id');
 
         if (!$startDate || !$endDate) {
             return response()->json(['error' => 'startDate dan endDate wajib diisi'], 400);
@@ -644,8 +681,12 @@ class AdminController extends Controller
             return response()->json(['error' => 'Format startDate atau endDate tidak valid.'], 400);
         }
 
-        $users = User::whereIn('role', ['ADMIN', 'KARYAWAN'])
-            ->with(['absensi' => function ($q) use ($start, $end) {
+        $query = User::whereIn('role', ['ADMIN', 'KARYAWAN']);
+        if ($locationId) {
+            $query->where('master_lokasi_id', (int) $locationId);
+        }
+
+        $users = $query->with(['absensi' => function ($q) use ($start, $end) {
                 $q->where('tanggal', '>=', $start)
                   ->where('tanggal', '<=', $end);
             }])

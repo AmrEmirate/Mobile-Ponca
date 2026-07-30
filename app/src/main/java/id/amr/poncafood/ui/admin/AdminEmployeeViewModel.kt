@@ -67,54 +67,30 @@ class AdminEmployeeViewModel(
         }
     }
 
-    fun fetchEmployees(force: Boolean = false) {
-        if (!force && employeesLoaded) {
+    fun fetchEmployees(force: Boolean = false, locationId: Int? = null) {
+        if (!force && locationId == null && employeesLoaded && _employees.value.isNotEmpty()) {
             return
         }
 
-        // Load from cache
-        if (_employees.value.isEmpty()) {
-            try {
-                val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_EMPLOYEES)
-                if (cached != null) {
-                    val type = object : TypeToken<List<EmployeeDto>>() {}.type
-                    val cachedList: List<EmployeeDto> = gson.fromJson(cached, type)
-                    if (cachedList.isNotEmpty()) {
-                        _employees.value = cachedList
-                        employeesLoaded = true
-                        if (!force) return // Cache ada, tidak perlu fetch API
-                    }
-                }
-            } catch (e: Exception) {
-                // Ignore cache parse errors
-            }
-        } else if (!force) {
-            employeesLoaded = true
-            return
-        }
-
-        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             _isLoading.value = true
             _errorMessage.value = null
             try {
                 val token = securityManager.getToken() ?: return@launch
-                val response = apiService.getEmployees("Bearer $token")
+                val response = apiService.getEmployees("Bearer $token", locationId)
                 if (response.isSuccessful) {
                     val list = response.body()?.data ?: emptyList()
                     _employees.value = list
                     employeesLoaded = true
-                    cache.saveJson(OfflineCacheManager.KEY_ADMIN_EMPLOYEES, gson.toJson(list))
-                } else {
-                    if (_employees.value.isEmpty()) {
-                        _errorMessage.value = "Failed to fetch employees"
+                    if (locationId == null) {
+                        cache.saveJson(OfflineCacheManager.KEY_ADMIN_EMPLOYEES, gson.toJson(list))
                     }
+                } else {
+                    _errorMessage.value = "Gagal memuat data karyawan"
                 }
             } catch (e: Exception) {
                 Log.e("AdminEmployeeVM", "Error fetching employees", e)
-                if (_employees.value.isEmpty()) {
-                    _errorMessage.value = "An error occurred"
-                }
+                _errorMessage.value = e.message ?: "Terjadi kesalahan jaringan"
             } finally {
                 _isLoading.value = false
             }

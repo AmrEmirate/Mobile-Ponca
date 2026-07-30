@@ -42,102 +42,60 @@ class AdminReportViewModel(
     private var geofenceLoaded = false
     private var lastSalaryKey: String? = null
 
-    fun fetchReport(force: Boolean = false) {
-        if (!force && reportLoaded) {
+    fun fetchReport(force: Boolean = false, locationId: Int? = null) {
+        if (!force && locationId == null && reportLoaded && _reportList.value.isNotEmpty()) {
             return
         }
 
-        // Load from cache
-        if (_reportList.value.isEmpty()) {
-            try {
-                val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_REPORT)
-                if (cached != null) {
-                    val type = object : TypeToken<List<ReportItemDto>>() {}.type
-                    val cachedList: List<ReportItemDto> = gson.fromJson(cached, type)
-                    if (cachedList.isNotEmpty()) {
-                        _reportList.value = cachedList
-                        reportLoaded = true
-                        if (!force) return
-                    }
-                }
-            } catch (e: Exception) {
-                // Ignore cache parse errors
-            }
-        } else if (!force) {
-            reportLoaded = true
-            return
-        }
-
-        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
             try {
                 val token = securityManager.getToken() ?: ""
-                val response = api.getReport("Bearer $token")
+                val response = api.getReport("Bearer $token", locationId = locationId)
                 if (response.isSuccessful) {
                     val list = response.body()?.data ?: emptyList()
                     _reportList.value = list
                     reportLoaded = true
-                    cache.saveJson(OfflineCacheManager.KEY_ADMIN_REPORT, gson.toJson(list))
-                } else {
-                    if (_reportList.value.isEmpty()) {
-                        _error.value = "Failed to fetch report"
+                    if (locationId == null) {
+                        cache.saveJson(OfflineCacheManager.KEY_ADMIN_REPORT, gson.toJson(list))
                     }
+                } else {
+                    _error.value = "Gagal memuat rekap absensi"
                 }
             } catch (e: Exception) {
-                if (_reportList.value.isEmpty()) {
-                    _error.value = e.message
-                }
+                _error.value = e.message ?: "Terjadi kesalahan jaringan"
             } finally {
                 _isLoading.value = false
             }
         }
     }
 
-    fun fetchSalaryReport(startDate: String, endDate: String, force: Boolean = false) {
+    fun fetchSalaryReport(startDate: String, endDate: String, force: Boolean = false, locationId: Int? = null) {
         val cacheKey = OfflineCacheManager.salaryKey(startDate, endDate)
         
-        if (!force && lastSalaryKey == cacheKey && _salaryReportList.value.isNotEmpty()) {
+        if (!force && locationId == null && lastSalaryKey == cacheKey && _salaryReportList.value.isNotEmpty()) {
             return
         }
         lastSalaryKey = cacheKey
 
-        // Load from cache
-        try {
-            val cached = cache.getJson(cacheKey)
-            if (cached != null) {
-                val type = object : TypeToken<List<SalaryReportItemDto>>() {}.type
-                val cachedList: List<SalaryReportItemDto> = gson.fromJson(cached, type)
-                if (cachedList.isNotEmpty()) {
-                    _salaryReportList.value = cachedList
-                    if (!force) return
-                }
-            }
-        } catch (e: Exception) {
-            // Ignore cache parse errors
-        }
-
-        // Fetch dari API hanya jika cache kosong atau force=true
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
             try {
                 val token = securityManager.getToken() ?: ""
-                val response = api.getSalaryReport("Bearer $token", startDate, endDate)
+                val response = api.getSalaryReport("Bearer $token", startDate, endDate, locationId)
                 if (response.isSuccessful) {
                     val list = response.body()?.data ?: emptyList()
                     _salaryReportList.value = list
-                    cache.saveJson(cacheKey, gson.toJson(list))
-                } else {
-                    if (_salaryReportList.value.isEmpty()) {
-                        _error.value = "Failed to fetch salary report"
+                    if (locationId == null) {
+                        cache.saveJson(cacheKey, gson.toJson(list))
                     }
+                } else {
+                    _error.value = "Gagal memuat laporan gaji"
                 }
             } catch (e: Exception) {
-                if (_salaryReportList.value.isEmpty()) {
-                    _error.value = e.message
-                }
+                _error.value = e.message ?: "Terjadi kesalahan jaringan"
             } finally {
                 _isLoading.value = false
             }

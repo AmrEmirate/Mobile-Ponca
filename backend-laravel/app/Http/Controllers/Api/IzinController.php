@@ -115,10 +115,20 @@ class IzinController extends Controller
     /**
      * GET /api/izin/all (Admin only)
      */
-    public function getAllIzin()
+    public function getAllIzin(Request $request)
     {
-        $data = Izin::with(['user:id,nama,nik'])
-            ->orderBy('created_at', 'desc')
+        $locationId = $request->query('locationId') ?? $request->query('master_lokasi_id');
+
+        $query = Izin::with(['user:id,nama,nik,master_lokasi_id']);
+
+        if ($locationId) {
+            $locId = (int) $locationId;
+            $query->whereHas('user', function ($uQ) use ($locId) {
+                $uQ->where('master_lokasi_id', $locId);
+            });
+        }
+
+        $data = $query->orderBy('created_at', 'desc')
             ->get()
             ->map(function ($izin) {
                 return [
