@@ -56,6 +56,7 @@ data class SalaryReportItemDto(
     val gajiPerhari: Int,
     val totalHadir: Int,
     val totalTelat: Int,
+    val totalIzin: Int = 0,
     val totalGaji: Int
 )
 

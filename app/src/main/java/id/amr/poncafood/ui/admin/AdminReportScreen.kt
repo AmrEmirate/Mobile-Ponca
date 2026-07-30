@@ -1088,7 +1088,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
                                     ) {
                                         Column(
-                                            modifier = Modifier.weight(1f).padding(10.dp),
+                                            modifier = Modifier.weight(1f).padding(8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
                                             Text("Hadir", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
@@ -1096,7 +1096,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                         }
                                         Box(modifier = Modifier.width(0.5.dp).fillMaxHeight().background(md_theme_light_outlineVariant.copy(alpha = 0.5f)))
                                         Column(
-                                            modifier = Modifier.weight(1f).padding(10.dp),
+                                            modifier = Modifier.weight(1f).padding(8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
                                             Text("Terlambat", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
@@ -1104,11 +1104,19 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                         }
                                         Box(modifier = Modifier.width(0.5.dp).fillMaxHeight().background(md_theme_light_outlineVariant.copy(alpha = 0.5f)))
                                         Column(
-                                            modifier = Modifier.weight(1f).padding(10.dp),
+                                            modifier = Modifier.weight(1f).padding(8.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Text("Izin", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
+                                            Text("${item.totalIzin}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = md_theme_light_primary)
+                                        }
+                                        Box(modifier = Modifier.width(0.5.dp).fillMaxHeight().background(md_theme_light_outlineVariant.copy(alpha = 0.5f)))
+                                        Column(
+                                            modifier = Modifier.weight(1f).padding(8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
                                             Text("Gaji/Hari", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
-                                            Text("Rp ${String.format("%,d", item.gajiPerhari)}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                            Text("Rp ${String.format("%,d", item.gajiPerhari)}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
