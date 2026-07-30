@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import id.amr.poncafood.data.api.*
+import id.amr.poncafood.data.dto.*
 import id.amr.poncafood.data.local.SecurityManager
 import id.amr.poncafood.data.local.OfflineCacheManager
 import com.google.gson.Gson

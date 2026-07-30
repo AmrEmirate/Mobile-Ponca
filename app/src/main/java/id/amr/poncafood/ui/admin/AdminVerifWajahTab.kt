@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import id.amr.poncafood.ui.theme.*
+import id.amr.poncafood.data.dto.*
 
 @Composable
 fun AdminVerifWajahTab(

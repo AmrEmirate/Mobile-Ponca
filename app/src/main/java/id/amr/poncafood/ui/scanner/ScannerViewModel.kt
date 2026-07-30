@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import id.amr.poncafood.data.api.ApiClient
-import id.amr.poncafood.data.api.KaryawanDto
+import id.amr.poncafood.data.dto.KaryawanDto
 import id.amr.poncafood.data.local.OfflineCacheManager
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken

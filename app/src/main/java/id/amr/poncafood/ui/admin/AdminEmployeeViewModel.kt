@@ -6,12 +6,9 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import id.amr.poncafood.data.api.CreateEmployeeRequest
-import id.amr.poncafood.data.api.EmployeeDto
-
 import id.amr.poncafood.data.api.PoncaApiService
 import id.amr.poncafood.data.api.ApiClient
-import id.amr.poncafood.data.api.UpdateEmployeeRequest
+import id.amr.poncafood.data.dto.*
 import id.amr.poncafood.data.local.SecurityManager
 import id.amr.poncafood.data.local.OfflineCacheManager
 import com.google.gson.Gson
@@ -201,7 +198,7 @@ class AdminEmployeeViewModel(
             _isLoading.value = true
             try {
                 val token = securityManager.getToken() ?: return@launch
-                val request = id.amr.poncafood.data.api.UploadFaceRequest(base64Image)
+                val request = UploadFaceRequest(base64Image)
                 val response = apiService.uploadFaceReference("Bearer $token", employeeId, request)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Foto master berhasil diupload"

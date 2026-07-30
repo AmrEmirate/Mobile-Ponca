@@ -3,17 +3,12 @@ package id.amr.poncafood.ui.dashboard
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import id.amr.poncafood.data.api.CheckInRequest
-import id.amr.poncafood.data.api.CheckOutRequest
 import id.amr.poncafood.data.api.PoncaApiService
 import id.amr.poncafood.data.api.ApiClient
+import id.amr.poncafood.data.dto.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-
-import id.amr.poncafood.data.api.UserProfileResponse
-import id.amr.poncafood.data.api.HistoryItemResponse
-import id.amr.poncafood.data.api.GeofenceDto
 import id.amr.poncafood.data.local.OfflineCacheManager
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken

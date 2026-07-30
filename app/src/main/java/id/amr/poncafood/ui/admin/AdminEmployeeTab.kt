@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import id.amr.poncafood.data.api.EmployeeDto
+import id.amr.poncafood.data.dto.*
 import id.amr.poncafood.ui.theme.*
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
@@ -1223,7 +1223,7 @@ fun EmployeeDialog(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val securityManager = remember { id.amr.poncafood.data.local.SecurityManager(context) }
-    var lokasiList by remember { mutableStateOf<List<id.amr.poncafood.data.api.MasterLokasiDto>>(emptyList()) }
+    var lokasiList by remember { mutableStateOf<List<MasterLokasiDto>>(emptyList()) }
     var selectedLokasiId by remember { mutableStateOf<Int?>(employee?.masterLokasiId) }
 
     val nextNik by viewModel.nextNik.collectAsState()

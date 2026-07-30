@@ -4,8 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import id.amr.poncafood.data.api.ApiClient
-import id.amr.poncafood.data.api.IzinItemResponse
-import id.amr.poncafood.data.api.StatusRequest
+import id.amr.poncafood.data.dto.*
 import id.amr.poncafood.data.local.OfflineCacheManager
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken

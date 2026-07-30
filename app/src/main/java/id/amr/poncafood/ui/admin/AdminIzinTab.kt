@@ -19,6 +19,7 @@ import coil.compose.AsyncImage
 import id.amr.poncafood.ui.izin.formatDate
 import id.amr.poncafood.ui.theme.*
 import id.amr.poncafood.data.api.ApiClient
+import id.amr.poncafood.data.dto.*
 
 @Composable
 fun AdminIzinTab(

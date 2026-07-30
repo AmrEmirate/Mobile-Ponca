@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import id.amr.poncafood.data.dto.KaryawanDto
 import id.amr.poncafood.data.local.SecurityManager
 import id.amr.poncafood.ui.theme.*
 
@@ -266,7 +267,7 @@ fun KaryawanSelectionScreen(
 
 @Composable
 private fun KaryawanCard(
-    karyawan: id.amr.poncafood.data.api.KaryawanDto,
+    karyawan: KaryawanDto,
     action: String,
     isLoading: Boolean,
     onClick: () -> Unit
