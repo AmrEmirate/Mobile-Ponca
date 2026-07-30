@@ -188,18 +188,33 @@ class AuthController extends Controller
             ->orderBy('nama')
             ->get();
 
-        // Calculate shift date (WIB)
+        // Calculate shift dates (WIB)
         $now = \Carbon\Carbon::now('Asia/Jakarta');
         $todayStr = $now->hour < 5 ? $now->copy()->subDay()->toDateString() : $now->toDateString();
+        $yesterdayStr = $now->copy()->subDay()->toDateString();
         
-        $todayAbsensis = \App\Models\Absensi::where('tanggal', $todayStr)
+        $recentAbsensis = \App\Models\Absensi::whereIn('tanggal', [$todayStr, $yesterdayStr])
+            ->orderBy('id', 'desc')
             ->get()
-            ->keyBy('user_id');
+            ->groupBy('user_id');
 
-        $result = $users->map(function ($user) use ($todayAbsensis) {
-            $absensi = $todayAbsensis->get($user->id);
-            $hasCheckedIn = $absensi && !empty($absensi->waktu_masuk);
-            $hasCheckedOut = $absensi && !empty($absensi->waktu_keluar);
+        $result = $users->map(function ($user) use ($recentAbsensis, $todayStr, $yesterdayStr) {
+            $userAbsens = $recentAbsensis->get($user->id);
+            $latestAbsen = $userAbsens ? $userAbsens->first() : null;
+
+            $hasCheckedIn = false;
+            $hasCheckedOut = false;
+
+            if ($latestAbsen) {
+                if ($latestAbsen->tanggal === $todayStr) {
+                    $hasCheckedIn = !empty($latestAbsen->waktu_masuk);
+                    $hasCheckedOut = !empty($latestAbsen->waktu_keluar);
+                } else if ($latestAbsen->tanggal === $yesterdayStr && !empty($latestAbsen->waktu_masuk) && empty($latestAbsen->waktu_keluar)) {
+                    // Shift malam kemarin belum check-out
+                    $hasCheckedIn = true;
+                    $hasCheckedOut = false;
+                }
+            }
 
             return [
                 'id' => $user->id,
