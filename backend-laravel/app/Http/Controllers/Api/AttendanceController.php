@@ -79,8 +79,8 @@ class AttendanceController extends Controller
             ], 403);
         }
 
-        // Tentukan lokasi target geofence (Prioritas: Lokasi Karyawan -> Lokasi Scanner -> MasterLokasi Pertama)
-        $masterLokasi = $userLokasi ?? $scannerLokasi ?? MasterLokasi::first();
+        // Tentukan lokasi target geofence (Prioritas: Lokasi Karyawan -> Lokasi Scanner -> MasterLokasi Aktif)
+        $masterLokasi = $userLokasi ?? $scannerLokasi ?? MasterLokasi::where('is_active', true)->first() ?? MasterLokasi::first();
         if (!$masterLokasi) {
             return response()->json(['error' => 'Master lokasi belum dikonfigurasi oleh Admin.'], 500);
         }
@@ -212,7 +212,7 @@ class AttendanceController extends Controller
             ], 403);
         }
 
-        $masterLokasi = $userLokasi ?? $scannerLokasi ?? MasterLokasi::first();
+        $masterLokasi = $userLokasi ?? $scannerLokasi ?? MasterLokasi::where('is_active', true)->first() ?? MasterLokasi::first();
         if (!$masterLokasi) {
             return response()->json(['error' => 'Master lokasi belum dikonfigurasi oleh Admin.'], 500);
         }
@@ -349,7 +349,7 @@ class AttendanceController extends Controller
             $master = MasterLokasi::find($jwtUser->master_lokasi_id);
         }
         if (!$master) {
-            $master = MasterLokasi::first();
+            $master = MasterLokasi::where('is_active', true)->first() ?? MasterLokasi::first();
         }
 
         if (!$master) {
