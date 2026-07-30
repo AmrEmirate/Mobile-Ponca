@@ -188,8 +188,8 @@ class AuthController extends Controller
             ->orderBy('nama')
             ->get();
 
-        // Calculate shift date
-        $now = now();
+        // Calculate shift date (WIB)
+        $now = \Carbon\Carbon::now('Asia/Jakarta');
         $todayStr = $now->hour < 5 ? $now->copy()->subDay()->toDateString() : $now->toDateString();
         
         $todayAbsensis = \App\Models\Absensi::where('tanggal', $todayStr)
