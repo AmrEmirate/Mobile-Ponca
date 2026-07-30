@@ -30,6 +30,7 @@ import id.amr.poncafood.ui.theme.*
 @Composable
 fun KaryawanSelectionScreen(
     action: String,
+    isCheckOutParam: Boolean = false,
     onEmployeeSelected: (targetUserId: Int, isCheckOut: Boolean, targetUserName: String, hasFotoReferensi: Boolean) -> Unit,
     onBack: () -> Unit,
     viewModel: ScannerViewModel = viewModel()
@@ -46,29 +47,52 @@ fun KaryawanSelectionScreen(
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
-            viewModel.loadKaryawanList(token)
+            viewModel.loadKaryawanList(token, force = true)
         }
     }
 
-    val filteredList = remember(searchQuery, karyawanList) {
-        karyawanList.filter {
-            it.nama.contains(searchQuery, ignoreCase = true) ||
-            it.nik.contains(searchQuery, ignoreCase = true)
+    val filteredList = remember(searchQuery, karyawanList, action, isCheckOutParam) {
+        karyawanList.filter { karyawan ->
+            val matchesQuery = karyawan.nama.contains(searchQuery, ignoreCase = true) ||
+                               karyawan.nik.contains(searchQuery, ignoreCase = true)
+
+            if (!matchesQuery) return@filter false
+
+            if (action == "camera") {
+                if (isCheckOutParam) {
+                    // Absen Keluar: Hanya karyawan yang SUDAH Absen Masuk dan BELUM Absen Keluar hari ini
+                    karyawan.hasCheckedIn && !karyawan.hasCheckedOut
+                } else {
+                    // Absen Masuk: Hanya karyawan yang BELUM Absen Masuk hari ini
+                    !karyawan.hasCheckedIn
+                }
+            } else {
+                true
+            }
         }
     }
 
-    val titleText = when (action) {
-        "camera"  -> "Pilih Karyawan untuk Absensi"
-        "izin"    -> "Pilih Karyawan untuk Izin"
-        "riwayat" -> "Pilih Karyawan untuk Riwayat"
+    val titleText = when {
+        action == "camera" && isCheckOutParam  -> "Pilih Karyawan (Absen Keluar)"
+        action == "camera" && !isCheckOutParam -> "Pilih Karyawan (Absen Masuk)"
+        action == "izin"    -> "Pilih Karyawan untuk Izin"
+        action == "riwayat" -> "Pilih Karyawan untuk Riwayat"
         else      -> "Pilih Karyawan"
     }
 
-    val titleIcon = when (action) {
-        "camera"  -> "📷"
-        "izin"    -> "📋"
-        "riwayat" -> "📊"
+    val titleIcon = when {
+        action == "camera" && isCheckOutParam  -> "⬅️"
+        action == "camera" && !isCheckOutParam -> "➡️"
+        action == "izin"    -> "📋"
+        action == "riwayat" -> "📊"
         else      -> "👤"
+    }
+
+    val subtitleText = when {
+        isLoading && filteredList.isEmpty() -> "Memuat..."
+        action == "camera" && isCheckOutParam -> "${filteredList.size} karyawan siap absen keluar hari ini"
+        action == "camera" && !isCheckOutParam -> "${filteredList.size} karyawan belum absen masuk hari ini"
+        else -> "${filteredList.size} karyawan ditemukan"
     }
 
     Scaffold(
@@ -103,8 +127,7 @@ fun KaryawanSelectionScreen(
                                 color = md_theme_light_onSurface
                             )
                             Text(
-                                text = if (isLoading && filteredList.isEmpty()) "Memuat..."
-                                       else "${filteredList.size} karyawan ditemukan",
+                                text = subtitleText,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = md_theme_light_onSurfaceVariant
                             )
@@ -189,11 +212,14 @@ fun KaryawanSelectionScreen(
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Text(
-                                    text = if (error != null) "❌" else "🔍",
+                                    text = if (error != null) "❌" else "🎉",
                                     fontSize = 48.sp
                                 )
                                 Text(
-                                    text = if (error != null) error!! else "Tidak ada karyawan ditemukan",
+                                    text = if (error != null) error!!
+                                           else if (action == "camera" && !isCheckOutParam) "Semua karyawan sudah absen masuk!"
+                                           else if (action == "camera" && isCheckOutParam) "Tidak ada karyawan yang menunggu absen keluar"
+                                           else "Tidak ada karyawan ditemukan",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = md_theme_light_onSurfaceVariant
                                 )
@@ -219,11 +245,8 @@ fun KaryawanSelectionScreen(
                                     action = action,
                                     isLoading = isLoading,
                                     onClick = {
-                                        val token = securityManager.getToken() ?: ""
                                         if (action == "camera") {
-                                            viewModel.checkEmployeeStatus(token, karyawan.id) { isCheckOut ->
-                                                onEmployeeSelected(karyawan.id, isCheckOut, karyawan.nama, karyawan.hasFotoReferensi)
-                                            }
+                                            onEmployeeSelected(karyawan.id, isCheckOutParam, karyawan.nama, karyawan.hasFotoReferensi)
                                         } else {
                                             onEmployeeSelected(karyawan.id, false, karyawan.nama, karyawan.hasFotoReferensi)
                                         }

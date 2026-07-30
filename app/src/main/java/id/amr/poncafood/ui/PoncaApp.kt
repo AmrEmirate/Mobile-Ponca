@@ -143,10 +143,18 @@ fun PoncaApp() {
                 }
             )
         }
-        composable("employee_selection/{action}") { backStackEntry ->
+        composable(
+            "employee_selection/{action}?isCheckOut={isCheckOut}",
+            arguments = listOf(
+                navArgument("action") { type = NavType.StringType; defaultValue = "camera" },
+                navArgument("isCheckOut") { type = NavType.BoolType; defaultValue = false }
+            )
+        ) { backStackEntry ->
             val action = backStackEntry.arguments?.getString("action") ?: "camera"
+            val isCheckOutParam = backStackEntry.arguments?.getBoolean("isCheckOut") ?: false
             KaryawanSelectionScreen(
                 action = action,
+                isCheckOutParam = isCheckOutParam,
                 onEmployeeSelected = { targetUserId, isCheckOut, targetUserName, hasFotoReferensi ->
                     when (action) {
                         "camera" -> {
@@ -198,7 +206,7 @@ fun PoncaApp() {
                 onNavigateToProfil = { navController.navigateBottomTab("profil") },
                 onNavigateToCamera = { isCheckOut -> 
                     if (securityManager.getRole() == "SCANNER") {
-                        navController.navigate("employee_selection/camera")
+                        navController.navigate("employee_selection/camera?isCheckOut=$isCheckOut")
                     } else {
                         val now = java.time.LocalDateTime.now()
                         val shiftDate = if (now.hour < 5) now.minusDays(1) else now
@@ -235,7 +243,7 @@ fun PoncaApp() {
                 onNavigateToProfil = { navController.navigateBottomTab("profil") },
                 onNavigateToCamera = { isCheckOut ->
                     if (securityManager.getRole() == "SCANNER") {
-                        navController.navigate("employee_selection/camera")
+                        navController.navigate("employee_selection/camera?isCheckOut=$isCheckOut")
                     } else {
                         val now = java.time.LocalDateTime.now()
                         val shiftDate = if (now.hour < 5) now.minusDays(1) else now
@@ -264,7 +272,7 @@ fun PoncaApp() {
                 },
                 onNavigateToCamera = { isCheckOut ->
                     if (securityManager.getRole() == "SCANNER") {
-                        navController.navigate("employee_selection/camera")
+                        navController.navigate("employee_selection/camera?isCheckOut=$isCheckOut")
                     } else {
                         val now = java.time.LocalDateTime.now()
                         val shiftDate = if (now.hour < 5) now.minusDays(1) else now
@@ -347,7 +355,7 @@ fun PoncaApp() {
                 onNavigateToProfil = { navController.navigateBottomTab("profil") },
                 onNavigateToCamera = { isCheckOut -> 
                     if (securityManager.getRole() == "SCANNER") {
-                        navController.navigate("employee_selection/camera")
+                        navController.navigate("employee_selection/camera?isCheckOut=$isCheckOut")
                     } else {
                         val now = java.time.LocalDateTime.now()
                         val shiftDate = if (now.hour < 5) now.minusDays(1) else now

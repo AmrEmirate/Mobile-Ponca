@@ -163,7 +163,7 @@ class AuthController extends Controller
 
     /**
      * GET /api/auth/karyawan
-     * List semua karyawan aktif (untuk Admin)
+     * List semua karyawan aktif (untuk Admin / Scanner dengan status absensi hari ini)
      */
     public function getAllKaryawan(Request $request)
     {
@@ -173,13 +173,34 @@ class AuthController extends Controller
             return response()->json(['error' => 'Akses ditolak.'], 403);
         }
 
-        $users = User::whereIn('role', ['KARYAWAN', 'ADMIN'])
-            ->where('is_active', true)
-            ->select('id', 'nik', 'nama', 'jabatan', 'foto_profil', 'foto_referensi')
+        $query = User::whereIn('role', ['KARYAWAN', 'ADMIN'])
+            ->where('is_active', true);
+
+        // Filter by location if requester is a SCANNER tied to a specific location
+        if ($jwtUser->role === 'SCANNER' && !empty($jwtUser->master_lokasi_id)) {
+            $query->where(function ($q) use ($jwtUser) {
+                $q->where('master_lokasi_id', $jwtUser->master_lokasi_id)
+                  ->orWhereNull('master_lokasi_id');
+            });
+        }
+
+        $users = $query->select('id', 'nik', 'nama', 'jabatan', 'foto_profil', 'foto_referensi', 'master_lokasi_id')
             ->orderBy('nama')
             ->get();
 
-        $result = $users->map(function ($user) {
+        // Calculate shift date
+        $now = now();
+        $todayStr = $now->hour < 5 ? $now->copy()->subDay()->toDateString() : $now->toDateString();
+        
+        $todayAbsensis = \App\Models\Absensi::where('tanggal', $todayStr)
+            ->get()
+            ->keyBy('user_id');
+
+        $result = $users->map(function ($user) use ($todayAbsensis) {
+            $absensi = $todayAbsensis->get($user->id);
+            $hasCheckedIn = $absensi && !empty($absensi->waktu_masuk);
+            $hasCheckedOut = $absensi && !empty($absensi->waktu_keluar);
+
             return [
                 'id' => $user->id,
                 'nik' => $user->nik,
@@ -187,6 +208,9 @@ class AuthController extends Controller
                 'jabatan' => $user->jabatan,
                 'fotoProfil' => $user->foto_profil,
                 'hasFotoReferensi' => !empty($user->foto_referensi),
+                'masterLokasiId' => $user->master_lokasi_id,
+                'hasCheckedIn' => $hasCheckedIn,
+                'hasCheckedOut' => $hasCheckedOut,
             ];
         });
 

@@ -116,7 +116,10 @@ data class KaryawanDto(
     val nama: String,
     val jabatan: String?,
     val fotoProfil: String?,
-    val hasFotoReferensi: Boolean = false
+    val hasFotoReferensi: Boolean = false,
+    val masterLokasiId: Int? = null,
+    val hasCheckedIn: Boolean = false,
+    val hasCheckedOut: Boolean = false
 )
 
 data class EmployeeListResponse(val data: List<EmployeeDto>)
