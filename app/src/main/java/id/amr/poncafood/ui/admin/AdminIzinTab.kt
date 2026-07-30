@@ -55,120 +55,125 @@ fun AdminIzinTab(
     val approvedCount = allIzinList.count { it.status == "APPROVED" }
     val rejectedCount = allIzinList.count { it.status == "REJECTED" }
 
-    Column(
-        modifier = Modifier.fillMaxSize()
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(bg_base),
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Location Filter Chips Row
-        androidx.compose.foundation.lazy.LazyRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(locationChips.size) { idx ->
-                val (locId, locLabel) = locationChips[idx]
-                val isSelected = selectedLocationId == locId
-                FilterChip(
-                    selected = isSelected,
-                    onClick = { selectedLocationId = locId },
-                    label = {
-                        Text(
-                            locLabel,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+        item {
+            androidx.compose.foundation.lazy.LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(locationChips.size) { idx ->
+                    val (locId, locLabel) = locationChips[idx]
+                    val isSelected = selectedLocationId == locId
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { selectedLocationId = locId },
+                        label = {
+                            Text(
+                                locLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = md_theme_light_primaryContainer,
+                            selectedLabelColor = md_theme_light_onPrimaryContainer
                         )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = md_theme_light_primaryContainer,
-                        selectedLabelColor = md_theme_light_onPrimaryContainer
                     )
-                )
+                }
             }
         }
 
         // Summary cards
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            IzinStatCard(
-                icon = "⏳",
-                value = "$pendingCount",
-                label = "Pending",
-                color = warning_color,
-                modifier = Modifier.weight(1f)
-            )
-            IzinStatCard(
-                icon = "✅",
-                value = "$approvedCount",
-                label = "Disetujui",
-                color = success_color,
-                modifier = Modifier.weight(1f)
-            )
-            IzinStatCard(
-                icon = "❌",
-                value = "$rejectedCount",
-                label = "Ditolak",
-                color = md_theme_light_error,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        // Filter chips
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            filterOptions.forEach { filter ->
-                val isSelected = selectedFilter == filter
-                FilterChip(
-                    selected = isSelected,
-                    onClick = { selectedFilter = filter },
-                    label = {
-                        Text(
-                            filter,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                        )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = md_theme_light_primaryContainer,
-                        selectedLabelColor = md_theme_light_onPrimaryContainer,
-                        containerColor = surface_container_lowest,
-                        labelColor = industrial_gray
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        borderColor = md_theme_light_outlineVariant,
-                        selectedBorderColor = md_theme_light_primaryContainer,
-                        enabled = true,
-                        selected = isSelected
-                    )
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                IzinStatCard(
+                    icon = "⏳",
+                    value = "$pendingCount",
+                    label = "Pending",
+                    color = warning_color,
+                    modifier = Modifier.weight(1f)
+                )
+                IzinStatCard(
+                    icon = "✅",
+                    value = "$approvedCount",
+                    label = "Disetujui",
+                    color = success_color,
+                    modifier = Modifier.weight(1f)
+                )
+                IzinStatCard(
+                    icon = "❌",
+                    value = "$rejectedCount",
+                    label = "Ditolak",
+                    color = md_theme_light_error,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        if (filteredList.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+        // Filter chips
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("📝", fontSize = 36.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "Belum ada pengajuan izin",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = industrial_gray
+                filterOptions.forEach { filter ->
+                    val isSelected = selectedFilter == filter
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { selectedFilter = filter },
+                        label = {
+                            Text(
+                                filter,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = md_theme_light_primaryContainer,
+                            selectedLabelColor = md_theme_light_onPrimaryContainer,
+                            containerColor = surface_container_lowest,
+                            labelColor = industrial_gray
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            borderColor = md_theme_light_outlineVariant,
+                            selectedBorderColor = md_theme_light_primaryContainer,
+                            enabled = true,
+                            selected = isSelected
+                        )
                     )
                 }
             }
+        }
+
+        if (filteredList.isEmpty()) {
+            item {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(200.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("📝", fontSize = 36.sp)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "Belum ada pengajuan izin",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = industrial_gray
+                        )
+                    }
+                }
+            }
         } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(filteredList) { izin ->
+            items(filteredList) { izin ->
                     val statusColor = when(izin.status) {
                         "APPROVED" -> success_color
                         "REJECTED" -> md_theme_light_error
@@ -360,7 +365,6 @@ fun AdminIzinTab(
             }
         }
     }
-}
 
 @Composable
 private fun IzinStatCard(

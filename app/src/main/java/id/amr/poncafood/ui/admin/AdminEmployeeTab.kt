@@ -119,178 +119,184 @@ fun AdminEmployeeTab(
         it.email.contains(searchQuery, ignoreCase = true)
     }
 
+    var selectedLocationId by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(selectedLocationId) {
+        viewModel.fetchEmployees(force = true, locationId = selectedLocationId)
+    }
+
+    val locationChips = remember { listOf(
+        null to "Semua Lokasi",
+        1 to "Pabrik HQ",
+        2 to "Outlet Depok",
+        3 to "Outlet Karawang",
+        4 to "Area Pemasaran"
+    ) }
+
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Summary row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+        if (isLoading && employees.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
             ) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = surface_container_lowest,
-                    shadowElevation = 1.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-                        Box(modifier = Modifier.fillMaxHeight().width(4.dp).background(md_theme_light_primaryContainer))
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text("👥", fontSize = 16.sp)
-                            Text(
-                                "${employees.size}",
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text("Total Karyawan", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
+                CircularProgressIndicator(color = md_theme_light_primaryContainer)
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(bg_base),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Summary row
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = surface_container_lowest,
+                            shadowElevation = 1.dp,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                                Box(modifier = Modifier.fillMaxHeight().width(4.dp).background(md_theme_light_primaryContainer))
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    Text("👥", fontSize = 16.sp)
+                                    Text(
+                                        "${employees.size}",
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text("Total Karyawan", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
+                                }
+                            }
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = surface_container_lowest,
+                            shadowElevation = 1.dp,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                                Box(modifier = Modifier.fillMaxHeight().width(4.dp).background(success_color))
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    Text("✅", fontSize = 16.sp)
+                                    Text(
+                                        "${employees.count { it.isActive }}",
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text("Aktif", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
+                                }
+                            }
                         }
                     }
                 }
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = surface_container_lowest,
-                    shadowElevation = 1.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-                        Box(modifier = Modifier.fillMaxHeight().width(4.dp).background(success_color))
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text("✅", fontSize = 16.sp)
-                            Text(
-                                "${employees.count { it.isActive }}",
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold
+
+                // Location Filter Chips Row
+                item {
+                    androidx.compose.foundation.lazy.LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(vertical = 2.dp)
+                    ) {
+                        items(locationChips.size) { idx ->
+                            val (locId, locLabel) = locationChips[idx]
+                            val isSelected = selectedLocationId == locId
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { selectedLocationId = locId },
+                                label = {
+                                    Text(
+                                        locLabel,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = md_theme_light_primaryContainer,
+                                    selectedLabelColor = md_theme_light_onPrimaryContainer
+                                )
                             )
-                            Text("Aktif", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
                         }
                     }
                 }
-            }
 
-            var selectedLocationId by remember { mutableStateOf<Int?>(null) }
-
-            LaunchedEffect(selectedLocationId) {
-                viewModel.fetchEmployees(force = true, locationId = selectedLocationId)
-            }
-
-            // Location Filter Chips Row
-            val locationChips = remember { listOf(
-                null to "Semua Lokasi",
-                1 to "Pabrik HQ",
-                2 to "Outlet Depok",
-                3 to "Outlet Karawang",
-                4 to "Area Pemasaran"
-            ) }
-
-            androidx.compose.foundation.lazy.LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(vertical = 2.dp)
-            ) {
-                items(locationChips.size) { idx ->
-                    val (locId, locLabel) = locationChips[idx]
-                    val isSelected = selectedLocationId == locId
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { selectedLocationId = locId },
-                        label = {
-                            Text(
-                                locLabel,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = md_theme_light_primaryContainer,
-                            selectedLabelColor = md_theme_light_onPrimaryContainer
+                // Search bar
+                item {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = { Text("Cari nama, NIK, atau email...", style = MaterialTheme.typography.bodyMedium, color = industrial_gray) },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = industrial_gray) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedBorderColor = md_theme_light_outlineVariant,
+                            focusedBorderColor = md_theme_light_primaryContainer,
+                            unfocusedContainerColor = surface_container_lowest,
+                            focusedContainerColor = surface_container_lowest
                         )
                     )
                 }
-            }
 
-            // Search bar
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = { Text("Cari nama, NIK, atau email...", style = MaterialTheme.typography.bodyMedium, color = industrial_gray) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = industrial_gray) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = md_theme_light_outlineVariant,
-                    focusedBorderColor = md_theme_light_primaryContainer,
-                    unfocusedContainerColor = surface_container_lowest,
-                    focusedContainerColor = surface_container_lowest
-                )
-            )
-
-            // Action buttons row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(
-                    onClick = {
-                        importSelectedUri = null
-                        importSelectedFileName = null
-                        importStep = 1
-                        showImportDialog = true
-                    },
-                    modifier = Modifier.weight(1f).height(44.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = md_theme_light_primaryContainer,
-                        contentColor = md_theme_light_onPrimaryContainer
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
-                ) {
-                    Text("📥", fontSize = 14.sp)
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Import Excel", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                }
-                Button(
-                    onClick = { showAddDialog = true },
-                    modifier = Modifier.weight(1f).height(44.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = success_color,
-                        contentColor = Color.White
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
-                ) {
-                    Text("➕", fontSize = 14.sp)
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Tambah", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                }
-            }
-
-            if (isLoading && employees.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = md_theme_light_primaryContainer)
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(filteredEmployees) { employee ->
-                        EmployeeItem(
-                            employee = employee,
-                            onEdit = { employeeToEdit = employee },
-                            onDelete = { employeeToDelete = employee },
-                            onUploadFace = {
-                                employeeToUploadFace = employee
-                                imagePickerLauncher.launch("image/*")
-                            }
-                        )
+                // Action buttons row
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                importSelectedUri = null
+                                importSelectedFileName = null
+                                importStep = 1
+                                showImportDialog = true
+                            },
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = md_theme_light_primaryContainer,
+                                contentColor = md_theme_light_onPrimaryContainer
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                        ) {
+                            Text("📥", fontSize = 14.sp)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Import Excel", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        }
+                        Button(
+                            onClick = { showAddDialog = true },
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = success_color,
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                        ) {
+                            Text("➕", fontSize = 14.sp)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Tambah", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        }
                     }
+                }
+
+                items(filteredEmployees) { employee ->
+                    EmployeeItem(
+                        employee = employee,
+                        onEdit = { employeeToEdit = employee },
+                        onDelete = { employeeToDelete = employee },
+                        onUploadFace = {
+                            employeeToUploadFace = employee
+                            imagePickerLauncher.launch("image/*")
+                        }
+                    )
                 }
             }
         }

@@ -65,10 +65,17 @@ fun AdminReportScreen(
     val dashboardViewModel: id.amr.poncafood.ui.dashboard.DashboardViewModel = viewModel()
     val profile by dashboardViewModel.profileState.collectAsState()
 
+    val history by dashboardViewModel.historyState.collectAsState()
+    val now = remember { java.time.LocalDateTime.now() }
+    val shiftDate = if (now.hour < 5) now.minusDays(1) else now
+    val todayStr = shiftDate.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+    val todayHistory = history.firstOrNull { it.tanggal.startsWith(todayStr) }
+
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
             dashboardViewModel.loadProfile(token)
+            dashboardViewModel.loadHistory(token)
         }
     }
 
@@ -95,7 +102,10 @@ fun AdminReportScreen(
                         "riwayat" -> onNavigateToRiwayat()
                         "profil" -> onNavigateToProfil()
                         "izin" -> onNavigateToLocation()
-                        "camera" -> onNavigateToCamera(false)
+                        "camera" -> {
+                            val isCheckOut = todayHistory?.waktuMasuk != null && todayHistory.waktuKeluar == null
+                            onNavigateToCamera(isCheckOut)
+                        }
                     }
                 }
             )
@@ -108,23 +118,41 @@ fun AdminReportScreen(
                 .imePadding()
                 .background(bg_base)
         ) {
-            // Admin header
-            Column(
+            // Admin header with top-level Geofencing button
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 16.dp)
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Panel Admin",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = "Kelola absensi, karyawan, dan perizinan",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = industrial_gray
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Panel Admin",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Kelola absensi, karyawan, dan perizinan",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = industrial_gray
+                    )
+                }
+
+                Button(
+                    onClick = onNavigateToGeofencing,
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = md_theme_light_primaryContainer,
+                        contentColor = md_theme_light_onPrimaryContainer
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                ) {
+                    Text("📍", fontSize = 14.sp)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Geofence", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                }
             }
 
             // Scrollable Tab Row with icons
@@ -800,183 +828,186 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
         }
     }
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp),
+            .background(bg_base),
+        contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Location Filter Chips Row
-        androidx.compose.foundation.lazy.LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(vertical = 2.dp)
-        ) {
-            items(locationChips.size) { idx ->
-                val (locId, locLabel) = locationChips[idx]
-                val isSelected = selectedLocationId == locId
-                FilterChip(
-                    selected = isSelected,
-                    onClick = { selectedLocationId = locId },
-                    label = {
-                        Text(
-                            locLabel,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+        item {
+            androidx.compose.foundation.lazy.LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(vertical = 2.dp)
+            ) {
+                items(locationChips.size) { idx ->
+                    val (locId, locLabel) = locationChips[idx]
+                    val isSelected = selectedLocationId == locId
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { selectedLocationId = locId },
+                        label = {
+                            Text(
+                                locLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = md_theme_light_primaryContainer,
+                            selectedLabelColor = md_theme_light_onPrimaryContainer
                         )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = md_theme_light_primaryContainer,
-                        selectedLabelColor = md_theme_light_onPrimaryContainer
                     )
-                )
+                }
             }
         }
 
         // Date range card
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = surface_container_lowest,
-            shadowElevation = 1.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f))
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+        item {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = surface_container_lowest,
+                shadowElevation = 1.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f))
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("📅", fontSize = 18.sp)
-                    Text(
-                        text = "Periode Gaji",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box(modifier = Modifier.weight(1f).clickable { showStartDatePicker = true }) {
-                        OutlinedTextField(
-                            value = startDateStr,
-                            onValueChange = {},
-                            label = { Text("Dari", style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = false,
-                            trailingIcon = {
-                                Text("📅", fontSize = 16.sp)
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(8.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                                disabledBorderColor = md_theme_light_outlineVariant,
-                                disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
-                            ),
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp)
-                        )
-                    }
-                    Box(modifier = Modifier.weight(1f).clickable { showEndDatePicker = true }) {
-                        OutlinedTextField(
-                            value = endDateStr,
-                            onValueChange = {},
-                            label = { Text("Sampai", style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = false,
-                            trailingIcon = {
-                                Text("📅", fontSize = 16.sp)
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(8.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                                disabledBorderColor = md_theme_light_outlineVariant,
-                                disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
-                            ),
-                            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp)
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
-                        onClick = { viewModel.fetchSalaryReport(startDateStr, endDateStr) },
-                        modifier = Modifier.weight(1f).height(44.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = md_theme_light_primaryContainer,
-                            contentColor = md_theme_light_onPrimaryContainer
-                        )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("🔍", fontSize = 14.sp)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Terapkan", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
-                    }
-                    Button(
-                        onClick = { 
-                            val locParam = if (selectedLocationId != null) "&locationId=$selectedLocationId" else ""
-                            val url = "${ApiClient.BASE_URL}api/admin/export-salary?startDate=$startDateStr&endDate=$endDateStr$locParam"
-                            val token = securityManager.getToken()
-                            val request = DownloadManager.Request(Uri.parse(url))
-                                .setTitle("Laporan Gaji")
-                                .setDescription("Mengunduh laporan gaji Excel...")
-                                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "laporan_gaji_${startDateStr}_${endDateStr}.xlsx")
-                                .setAllowedOverMetered(true)
-                                .setAllowedOverRoaming(true)
-                                .addRequestHeader("Authorization", "Bearer $token")
-                            
-                            val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-                            downloadManager.enqueue(request)
-                        },
-                        modifier = Modifier.weight(1f).height(44.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = success_color,
-                            contentColor = Color.White
+                        Text("📅", fontSize = 18.sp)
+                        Text(
+                            text = "Periode Gaji",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
                         )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("📥", fontSize = 14.sp)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Export", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                        Box(modifier = Modifier.weight(1f).clickable { showStartDatePicker = true }) {
+                            OutlinedTextField(
+                                value = startDateStr,
+                                onValueChange = {},
+                                label = { Text("Dari", style = MaterialTheme.typography.labelSmall) },
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = false,
+                                trailingIcon = {
+                                    Text("📅", fontSize = 16.sp)
+                                },
+                                singleLine = true,
+                                shape = RoundedCornerShape(8.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                                    disabledBorderColor = md_theme_light_outlineVariant,
+                                    disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                ),
+                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp)
+                            )
+                        }
+                        Box(modifier = Modifier.weight(1f).clickable { showEndDatePicker = true }) {
+                            OutlinedTextField(
+                                value = endDateStr,
+                                onValueChange = {},
+                                label = { Text("Sampai", style = MaterialTheme.typography.labelSmall) },
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = false,
+                                trailingIcon = {
+                                    Text("📅", fontSize = 16.sp)
+                                },
+                                singleLine = true,
+                                shape = RoundedCornerShape(8.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                                    disabledBorderColor = md_theme_light_outlineVariant,
+                                    disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                ),
+                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp)
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = { viewModel.fetchSalaryReport(startDateStr, endDateStr) },
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = md_theme_light_primaryContainer,
+                                contentColor = md_theme_light_onPrimaryContainer
+                            )
+                        ) {
+                            Text("🔍", fontSize = 14.sp)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Terapkan", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                        }
+                        Button(
+                            onClick = { 
+                                val locParam = if (selectedLocationId != null) "&locationId=$selectedLocationId" else ""
+                                val url = "${ApiClient.BASE_URL}api/admin/export-salary?startDate=$startDateStr&endDate=$endDateStr$locParam"
+                                val token = securityManager.getToken()
+                                val request = DownloadManager.Request(Uri.parse(url))
+                                    .setTitle("Laporan Gaji")
+                                    .setDescription("Mengunduh laporan gaji Excel...")
+                                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "laporan_gaji_${startDateStr}_${endDateStr}.xlsx")
+                                    .setAllowedOverMetered(true)
+                                    .setAllowedOverRoaming(true)
+                                    .addRequestHeader("Authorization", "Bearer $token")
+                                
+                                val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                                downloadManager.enqueue(request)
+                            },
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = success_color,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Text("📥", fontSize = 14.sp)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Export", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                        }
                     }
                 }
             }
         }
 
-        // Salary list
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = surface_container_lowest,
-            shadowElevation = 1.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
-            modifier = Modifier.fillMaxWidth().weight(1f)
-        ) {
-            if (salaryList.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+        if (salaryList.isEmpty()) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = surface_container_lowest,
+                    shadowElevation = 1.dp,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
+                    modifier = Modifier.fillMaxWidth().height(180.dp)
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("💰", fontSize = 32.sp)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text("Belum ada data gaji.", style = MaterialTheme.typography.bodyMedium, color = industrial_gray)
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("💰", fontSize = 32.sp)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Belum ada data gaji.", style = MaterialTheme.typography.bodyMedium, color = industrial_gray)
+                        }
                     }
                 }
-            } else {
-                androidx.compose.foundation.lazy.LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(0.dp)
-                ) {
-                    items(salaryList.size) { index ->
+            }
+        } else {
+            items(salaryList.size) { index ->
                         val item = salaryList[index]
                         val initials = item.nama.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("")
 
@@ -1090,5 +1121,3 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                 }
             }
         }
-    }
-}

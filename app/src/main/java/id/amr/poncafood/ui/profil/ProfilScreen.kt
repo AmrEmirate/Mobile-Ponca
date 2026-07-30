@@ -51,10 +51,17 @@ fun ProfilScreen(
         }
     }
 
+    val history by viewModel.historyState.collectAsState()
+    val now = remember { java.time.LocalDateTime.now() }
+    val shiftDate = if (now.hour < 5) now.minusDays(1) else now
+    val todayStr = shiftDate.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+    val todayHistory = history.firstOrNull { it.tanggal.startsWith(todayStr) }
+
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
             viewModel.loadProfile(token)
+            viewModel.loadHistory(token)
         }
     }
     Scaffold(
@@ -74,7 +81,10 @@ fun ProfilScreen(
                     when (route) {
                         "dashboard" -> onNavigateToDashboard()
                         "riwayat" -> onNavigateToRiwayat()
-                        "camera" -> onNavigateToCamera(false)
+                        "camera" -> {
+                            val isCheckOut = todayHistory?.waktuMasuk != null && todayHistory.waktuKeluar == null
+                            onNavigateToCamera(isCheckOut)
+                        }
                         "izin" -> onNavigateToLocation()
                         "admin_report" -> onNavigateToAdmin()
                     }

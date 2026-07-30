@@ -60,10 +60,17 @@ fun IzinScreen(
     
     var showAddDialog by remember { mutableStateOf(false) }
 
+    val history by dashboardViewModel.historyState.collectAsState()
+    val now = remember { java.time.LocalDateTime.now() }
+    val shiftDate = if (now.hour < 5) now.minusDays(1) else now
+    val todayStr = shiftDate.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+    val todayHistory = history.firstOrNull { it.tanggal.startsWith(todayStr) }
+
     LaunchedEffect(targetUserId) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
             dashboardViewModel.loadProfile(token)
+            dashboardViewModel.loadHistory(token)
             izinViewModel.loadMyIzin(token, targetUserId)
         }
     }
@@ -84,7 +91,10 @@ fun IzinScreen(
                     when (route) {
                         "dashboard" -> onNavigateToDashboard()
                         "riwayat" -> onNavigateToRiwayat()
-                        "camera" -> onNavigateToCamera(false)
+                        "camera" -> {
+                            val isCheckOut = todayHistory?.waktuMasuk != null && todayHistory.waktuKeluar == null
+                            onNavigateToCamera(isCheckOut)
+                        }
                         "profil" -> onNavigateToProfil()
                         "admin_report" -> onNavigateToAdmin()
                     }

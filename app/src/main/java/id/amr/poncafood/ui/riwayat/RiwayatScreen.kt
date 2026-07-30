@@ -63,6 +63,11 @@ fun RiwayatScreen(
             viewModel.loadHistory(token, targetUserId, selectedMonth, selectedYear)
         }
     }
+    val now = remember { java.time.LocalDateTime.now() }
+    val shiftDate = if (now.hour < 5) now.minusDays(1) else now
+    val todayStr = shiftDate.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+    val todayHistory = history.firstOrNull { it.tanggal.startsWith(todayStr) }
+
     Scaffold(
         topBar = {
             // Top bar
@@ -81,7 +86,10 @@ fun RiwayatScreen(
                     when (route) {
                         "dashboard" -> onNavigateToDashboard()
                         "profil" -> onNavigateToProfil()
-                        "camera" -> onNavigateToCamera(false)
+                        "camera" -> {
+                            val isCheckOut = todayHistory?.waktuMasuk != null && todayHistory.waktuKeluar == null
+                            onNavigateToCamera(isCheckOut)
+                        }
                         "izin" -> onNavigateToLocation()
                         "admin_report" -> onNavigateToAdmin()
                     }
