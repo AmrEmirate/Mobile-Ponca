@@ -375,6 +375,70 @@ fun ProfilScreen(
                 }
             }
 
+            // Admin Izin Menu (Tombol Izin khusus Admin yang dipindahkan ke Halaman Profile)
+            if (profile?.role == "ADMIN") {
+                Spacer(modifier = Modifier.height(24.dp))
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("📋", fontSize = 18.sp)
+                        Text(
+                            text = "Layanan & Perizinan",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = surface_container_lowest,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onNavigateToLocation() }
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .background(md_theme_light_primaryContainer.copy(alpha = 0.5f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("📝", fontSize = 16.sp)
+                                }
+                                Column {
+                                    Text(
+                                        text = "Pengajuan & Data Izin",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    Text(
+                                        text = "Lihat dan kelola pengajuan izin",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = md_theme_light_onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Text("›", fontSize = 24.sp, color = md_theme_light_onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(24.dp))
 
             // Logout Button
