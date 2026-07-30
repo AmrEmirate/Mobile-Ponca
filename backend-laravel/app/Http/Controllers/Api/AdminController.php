@@ -83,7 +83,7 @@ class AdminController extends Controller
             return response()->json(['error' => 'Nama lokasi, latitude, dan longitude wajib diisi'], 400);
         }
 
-        if (!in_array($tipe, ['PABRIK', 'OUTLET'])) {
+        if (!in_array($tipe, ['PABRIK', 'OUTLET', 'AREA_PEMASARAN'])) {
             $tipe = 'OUTLET';
         }
 
@@ -118,7 +118,7 @@ class AdminController extends Controller
         $radius = $request->input('radius', $lokasi->radius);
         $isActive = $request->input('is_active');
 
-        if (!in_array($tipe, ['PABRIK', 'OUTLET'])) {
+        if (!in_array($tipe, ['PABRIK', 'OUTLET', 'AREA_PEMASARAN'])) {
             $tipe = $lokasi->tipe;
         }
 
@@ -219,7 +219,7 @@ class AdminController extends Controller
             'radius' => $radFloat,
         ];
         if ($namaPlace) $data['nama_place'] = $namaPlace;
-        if ($tipe && in_array(strtoupper($tipe), ['PABRIK', 'OUTLET'])) $data['tipe'] = strtoupper($tipe);
+        if ($tipe && in_array(strtoupper($tipe), ['PABRIK', 'OUTLET', 'AREA_PEMASARAN'])) $data['tipe'] = strtoupper($tipe);
 
         if ($masterLokasi) {
             $masterLokasi->update($data);

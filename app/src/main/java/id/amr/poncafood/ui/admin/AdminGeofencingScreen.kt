@@ -116,6 +116,11 @@ fun AdminGeofencingScreen(
                             onClick = { newTipe = "PABRIK" },
                             label = { Text("PABRIK") }
                         )
+                        FilterChip(
+                            selected = newTipe == "AREA_PEMASARAN",
+                            onClick = { newTipe = "AREA_PEMASARAN" },
+                            label = { Text("PEMASARAN") }
+                        )
                     }
                     OutlinedTextField(
                         value = newAlamat,
@@ -509,7 +514,7 @@ fun AdminGeofencingScreen(
                         Slider(
                             value = radius,
                             onValueChange = { radius = it },
-                            valueRange = 1f..500f,
+                            valueRange = 1f..5000f,
                             modifier = Modifier.fillMaxWidth(),
                             colors = SliderDefaults.colors(
                                 thumbColor = md_theme_light_primaryContainer,
@@ -522,7 +527,7 @@ fun AdminGeofencingScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text("1m", style = MaterialTheme.typography.labelSmall, color = md_theme_light_onSurfaceVariant)
-                            Text("500m", style = MaterialTheme.typography.labelSmall, color = md_theme_light_onSurfaceVariant)
+                            Text("5000m (5km)", style = MaterialTheme.typography.labelSmall, color = md_theme_light_onSurfaceVariant)
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
