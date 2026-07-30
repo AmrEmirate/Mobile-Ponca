@@ -445,32 +445,25 @@ fun AdminReportTab(
                 val statusColor = when (log.status) {
                     "TEPAT_WAKTU" -> success_color
                     "TERLAMBAT" -> warning_color
-                    "IZIN", "SAKIT", "CUTI" -> md_theme_light_primary
                     else -> md_theme_light_error
                 }
                 val displayStatus = when (log.status) {
                     "TEPAT_WAKTU" -> "Tepat Waktu"
                     "TERLAMBAT" -> "Terlambat"
-                    "IZIN" -> "Izin"
-                    "SAKIT" -> "Sakit"
-                    "CUTI" -> "Cuti"
                     else -> "Absen"
                 }
                 val initials = log.user.nama.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("")
                 fun parseIsoTimeToLocalTime(isoString: String?): String {
-                    if (isoString.isNullOrBlank()) return "-"
-                    return try {
-                        val instant = java.time.Instant.parse(isoString)
-                        val zdt = instant.atZone(java.time.ZoneId.of("Asia/Jakarta"))
-                        zdt.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+                    if (isoString.isNullOrBlank() || isoString == "-") return "-"
+                    try {
+                        val zdt = java.time.ZonedDateTime.parse(isoString)
+                        val wibTime = zdt.withZoneSameInstant(java.time.ZoneId.of("Asia/Jakarta"))
+                        return wibTime.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
                     } catch (e: Exception) {
-                        try {
-                            val zdt = java.time.ZonedDateTime.parse(isoString).withZoneSameInstant(java.time.ZoneId.of("Asia/Jakarta"))
-                            zdt.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
-                        } catch (ex: Exception) {
-                            if (isoString.contains("T") && isoString.length >= 16) {
-                                isoString.substringAfter("T").substring(0, 5)
-                            } else "-"
+                        return if (isoString.contains("T")) {
+                            isoString.substringAfter("T").take(5)
+                        } else {
+                            isoString.take(5)
                         }
                     }
                 }
