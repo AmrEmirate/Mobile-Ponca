@@ -36,6 +36,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import id.amr.poncafood.data.local.SecurityManager
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminGeofencingScreen(
     onBack: () -> Unit = {}
@@ -57,7 +58,16 @@ fun AdminGeofencingScreen(
     var longitude by remember(geofence) { mutableStateOf(geofence.longitude.toString()) }
     var radius by remember(geofence) { mutableFloatStateOf(geofence.radius) }
 
+    val lokasiList by viewModel.lokasiList.collectAsState()
+    var selectedLokasiId by remember { mutableStateOf<Int?>(null) }
+    var showAddLokasiDialog by remember { mutableStateOf(false) }
+
+    var newNamaPlace by remember { mutableStateOf("") }
+    var newTipe by remember { mutableStateOf("OUTLET") }
+    var newAlamat by remember { mutableStateOf("") }
+
     LaunchedEffect(Unit) {
+        viewModel.fetchLokasis()
         viewModel.fetchGeofence()
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
@@ -65,10 +75,82 @@ fun AdminGeofencingScreen(
         }
     }
 
+    LaunchedEffect(lokasiList) {
+        if (lokasiList.isNotEmpty() && selectedLokasiId == null) {
+            selectedLokasiId = lokasiList.first().id
+            val first = lokasiList.first()
+            latitude = first.latitude.toString()
+            longitude = first.longitude.toString()
+            radius = first.radius
+        }
+    }
+
     LaunchedEffect(error) {
         error?.let {
             android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show()
         }
+    }
+
+    if (showAddLokasiDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddLokasiDialog = false },
+            title = { Text("Tambah Pabrik / Outlet Baru", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = newNamaPlace,
+                        onValueChange = { newNamaPlace = it },
+                        label = { Text("Nama Lokasi (e.g. Outlet Depok)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    Text("Tipe Lokasi:", style = MaterialTheme.typography.labelMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = newTipe == "OUTLET",
+                            onClick = { newTipe = "OUTLET" },
+                            label = { Text("OUTLET") }
+                        )
+                        FilterChip(
+                            selected = newTipe == "PABRIK",
+                            onClick = { newTipe = "PABRIK" },
+                            label = { Text("PABRIK") }
+                        )
+                    }
+                    OutlinedTextField(
+                        value = newAlamat,
+                        onValueChange = { newAlamat = it },
+                        label = { Text("Alamat (Opsional)") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (newNamaPlace.isBlank()) {
+                            android.widget.Toast.makeText(context, "Nama lokasi wajib diisi", android.widget.Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+                        val currentLat = latitude.toDoubleOrNull() ?: -6.200000
+                        val currentLng = longitude.toDoubleOrNull() ?: 106.816667
+                        viewModel.createLokasi(newNamaPlace, newTipe, newAlamat, currentLat, currentLng, radius) {
+                            android.widget.Toast.makeText(context, "Lokasi baru berhasil dibuat!", android.widget.Toast.LENGTH_SHORT).show()
+                            showAddLokasiDialog = false
+                            newNamaPlace = ""
+                            newAlamat = ""
+                        }
+                    }
+                ) {
+                    Text("Simpan")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddLokasiDialog = false }) {
+                    Text("Batal")
+                }
+            }
+        )
     }
 
     Scaffold(
@@ -100,10 +182,77 @@ fun AdminGeofencingScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Configure the valid attendance perimeter for PONCA FOOD HQ.",
+                        text = "Configure valid attendance perimeter for factories & outlets.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = md_theme_light_onSurfaceVariant
                     )
+                }
+
+                // Dropdown Selector Pilih / Tambah Lokasi
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = surface_container_lowest,
+                    shadowElevation = 1.dp,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Pilih Outlet / Pabrik:",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Button(
+                                onClick = { showAddLokasiDialog = true },
+                                colors = ButtonDefaults.buttonColors(containerColor = md_theme_light_secondary),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Text("+ Tambah Lokasi", fontSize = 13.sp)
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        var dropdownExpanded by remember { mutableStateOf(false) }
+                        val selectedLokasi = lokasiList.find { it.id == selectedLokasiId }
+
+                        ExposedDropdownMenuBox(
+                            expanded = dropdownExpanded,
+                            onExpandedChange = { dropdownExpanded = !dropdownExpanded }
+                        ) {
+                            OutlinedTextField(
+                                value = selectedLokasi?.let { "[${it.tipe}] ${it.namaPlace}" } ?: "Pilih Lokasi...",
+                                onValueChange = {},
+                                readOnly = true,
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = dropdownExpanded) },
+                                modifier = Modifier.menuAnchor().fillMaxWidth(),
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                            ExposedDropdownMenu(
+                                expanded = dropdownExpanded,
+                                onDismissRequest = { dropdownExpanded = false }
+                            ) {
+                                lokasiList.forEach { item ->
+                                    DropdownMenuItem(
+                                        text = { Text("[${item.tipe}] ${item.namaPlace}") },
+                                        onClick = {
+                                            selectedLokasiId = item.id
+                                            latitude = item.latitude.toString()
+                                            longitude = item.longitude.toString()
+                                            radius = item.radius
+                                            viewModel.fetchGeofence(item.id)
+                                            dropdownExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
 
                 // Action Buttons Row
@@ -113,9 +262,11 @@ fun AdminGeofencingScreen(
                 ) {
                     OutlinedButton(
                         onClick = {
-                            latitude = geofence.latitude.toString()
-                            longitude = geofence.longitude.toString()
-                            radius = geofence.radius
+                            geofence.let {
+                                latitude = it.latitude.toString()
+                                longitude = it.longitude.toString()
+                                radius = it.radius
+                            }
                         },
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(8.dp),
@@ -136,9 +287,16 @@ fun AdminGeofencingScreen(
                                 return@Button
                             }
                             
-                            viewModel.updateGeofence(lat, lng, radius) {
-                                android.widget.Toast.makeText(context, "Pengaturan lokasi dan radius berhasil disimpan", android.widget.Toast.LENGTH_SHORT).show()
-                                onBack()
+                            val activeLokasi = lokasiList.find { it.id == selectedLokasiId }
+                            viewModel.updateGeofence(
+                                id = selectedLokasiId,
+                                namaPlace = activeLokasi?.namaPlace,
+                                tipe = activeLokasi?.tipe,
+                                latitude = lat,
+                                longitude = lng,
+                                radius = radius
+                            ) {
+                                android.widget.Toast.makeText(context, "Pengaturan lokasi ${activeLokasi?.namaPlace ?: ""} berhasil disimpan", android.widget.Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier.weight(1f).height(48.dp),

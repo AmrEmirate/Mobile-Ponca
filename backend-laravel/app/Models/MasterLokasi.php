@@ -30,14 +30,28 @@ class MasterLokasi extends Model
 
     protected $fillable = [
         'nama_place',
+        'tipe',
+        'alamat',
         'latitude',
         'longitude',
         'radius',
+        'is_active',
     ];
 
     protected $casts = [
         'latitude' => 'double',
         'longitude' => 'double',
         'radius' => 'double',
+        'is_active' => 'boolean',
     ];
+
+    public function users(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(User::class, 'master_lokasi_id');
+    }
+
+    public function absensis(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Absensi::class, 'master_lokasi_id');
+    }
 }

@@ -69,6 +69,7 @@ class User extends Authenticatable
         'hari_kerja',
         'jam_masuk_kerja',
         'jam_keluar_kerja',
+        'master_lokasi_id',
         'face_reverification_status',
     ];
 
@@ -79,7 +80,13 @@ class User extends Authenticatable
     protected $casts = [
         'is_active' => 'boolean',
         'gaji_perhari' => 'integer',
+        'master_lokasi_id' => 'integer',
     ];
+
+    public function lokasi(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(MasterLokasi::class, 'master_lokasi_id');
+    }
 
     public function absensi(): \Illuminate\Database\Eloquent\Relations\HasMany
     {

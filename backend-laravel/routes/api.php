@@ -62,11 +62,20 @@ Route::prefix('admin')->middleware([JwtAuth::class, AdminOnly::class])->group(fu
     Route::post('/employees/{id}/face', [AdminController::class, 'uploadFaceReference']);
     Route::post('/employees/import', [AdminController::class, 'importExcelEmployees']);
 
+    // Location CRUD (Master Pabrik & Outlet)
+    Route::get('/lokasi', [AdminController::class, 'getLokasis']);
+    Route::post('/lokasi', [AdminController::class, 'createLokasi']);
+    Route::put('/lokasi/{id}', [AdminController::class, 'updateLokasi']);
+    Route::delete('/lokasi/{id}', [AdminController::class, 'deleteLokasi']);
+
     // Face Reverification
     Route::get('/face-reverifications', [AdminController::class, 'getPendingFaceReverifications']);
     Route::post('/face-reverifications/{id}/approve', [AdminController::class, 'approveFaceReverification']);
     Route::post('/face-reverifications/{id}/reject', [AdminController::class, 'rejectFaceReverification']);
 });
+
+// === Public/Auth Lokasi List (untuk Dropdown Form) ===
+Route::get('/lokasi', [AdminController::class, 'getLokasis'])->middleware(JwtAuth::class);
 
 // === Izin Routes ===
 Route::prefix('izin')->middleware(JwtAuth::class)->group(function () {

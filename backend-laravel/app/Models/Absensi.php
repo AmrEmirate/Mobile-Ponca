@@ -53,6 +53,7 @@ class Absensi extends Model
         'status',
         'lat_masuk',
         'lng_masuk',
+        'master_lokasi_id',
     ];
 
     protected $casts = [
@@ -61,6 +62,7 @@ class Absensi extends Model
         'waktu_keluar' => 'datetime',
         'lat_masuk' => 'double',
         'lng_masuk' => 'double',
+        'master_lokasi_id' => 'integer',
     ];
 
     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
@@ -71,5 +73,10 @@ class Absensi extends Model
     public function scanner(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'scanner_id')->withTrashed();
+    }
+
+    public function lokasi(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(MasterLokasi::class, 'master_lokasi_id');
     }
 }

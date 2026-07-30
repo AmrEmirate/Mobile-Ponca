@@ -20,10 +20,12 @@ return new class extends Migration
             $table->enum('status', ['TEPAT_WAKTU', 'TERLAMBAT', 'ALPA'])->default('TEPAT_WAKTU');
             $table->double('lat_masuk')->nullable();
             $table->double('lng_masuk')->nullable();
+            $table->unsignedBigInteger('master_lokasi_id')->nullable();
             $table->timestamps();
 
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('scanner_id')->references('id')->on('users')->onDelete('set null');
+            $table->foreign('master_lokasi_id')->references('id')->on('master_lokasis')->onDelete('set null');
         });
     }
 

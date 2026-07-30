@@ -23,8 +23,11 @@ return new class extends Migration
             $table->string('hari_kerja')->default('Senin,Selasa,Rabu,Kamis,Jumat');
             $table->string('jam_masuk_kerja')->default('08:00');
             $table->string('jam_keluar_kerja')->default('17:00');
+            $table->unsignedBigInteger('master_lokasi_id')->nullable();
             $table->enum('face_reverification_status', ['NONE', 'PENDING', 'APPROVED'])->default('NONE');
             $table->timestamps();
+
+            $table->foreign('master_lokasi_id')->references('id')->on('master_lokasis')->onDelete('set null');
         });
     }
 

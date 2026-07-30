@@ -61,8 +61,26 @@ class AttendanceController extends Controller
             return response()->json(['error' => 'User tidak memiliki foto referensi di database.'], 400);
         }
 
-        // 1. Dapatkan master lokasi geofence
-        $masterLokasi = MasterLokasi::first();
+        // 1. Dapatkan master lokasi geofence & Validasi Strict (Option A)
+        $scannerLokasi = null;
+        if ($jwtUser->role === 'SCANNER' && $jwtUser->master_lokasi_id) {
+            $scannerLokasi = MasterLokasi::find($jwtUser->master_lokasi_id);
+        }
+
+        $userLokasi = null;
+        if ($user->master_lokasi_id) {
+            $userLokasi = MasterLokasi::find($user->master_lokasi_id);
+        }
+
+        // Strict Check (Option A): Jika absen via Scanner, lokasi Scanner harus sama dengan lokasi penugasan Karyawan
+        if ($jwtUser->role === 'SCANNER' && $scannerLokasi && $userLokasi && $scannerLokasi->id !== $userLokasi->id) {
+            return response()->json([
+                'error' => "Karyawan '{$user->nama}' terdaftar di {$userLokasi->nama_place}, tidak dapat melakukan absen di lokasi {$scannerLokasi->nama_place}."
+            ], 403);
+        }
+
+        // Tentukan lokasi target geofence (Prioritas: Lokasi Karyawan -> Lokasi Scanner -> MasterLokasi Pertama)
+        $masterLokasi = $userLokasi ?? $scannerLokasi ?? MasterLokasi::first();
         if (!$masterLokasi) {
             return response()->json(['error' => 'Master lokasi belum dikonfigurasi oleh Admin.'], 500);
         }
@@ -71,7 +89,7 @@ class AttendanceController extends Controller
         $distance = GeoService::getDistanceInMeters((float)$latitude, (float)$longitude, $masterLokasi->latitude, $masterLokasi->longitude);
         if ($distance > $masterLokasi->radius) {
             return response()->json([
-                'error' => 'Posisi Anda berada di luar radius kantor.',
+                'error' => "Posisi Anda berada di luar radius lokasi ({$masterLokasi->nama_place}).",
                 'distance' => round($distance),
                 'allowedRadius' => $masterLokasi->radius,
             ], 403);
@@ -126,6 +144,7 @@ class AttendanceController extends Controller
         $absenBaru = Absensi::create([
             'user_id' => $userId,
             'scanner_id' => $scannerId,
+            'master_lokasi_id' => $masterLokasi->id,
             'tanggal' => $startOfDay,
             'waktu_masuk' => Carbon::now('Asia/Jakarta'),
             'lat_masuk' => (float)$latitude,
@@ -175,8 +194,25 @@ class AttendanceController extends Controller
             return response()->json(['error' => 'User tidak memiliki foto referensi di database.'], 400);
         }
 
-        // 1. Geofencing
-        $masterLokasi = MasterLokasi::first();
+        // 1. Dapatkan master lokasi geofence & Validasi Strict (Option A)
+        $scannerLokasi = null;
+        if ($jwtUser->role === 'SCANNER' && $jwtUser->master_lokasi_id) {
+            $scannerLokasi = MasterLokasi::find($jwtUser->master_lokasi_id);
+        }
+
+        $userLokasi = null;
+        if ($user->master_lokasi_id) {
+            $userLokasi = MasterLokasi::find($user->master_lokasi_id);
+        }
+
+        // Strict Check (Option A): Jika absen via Scanner, lokasi Scanner harus sama dengan lokasi penugasan Karyawan
+        if ($jwtUser->role === 'SCANNER' && $scannerLokasi && $userLokasi && $scannerLokasi->id !== $userLokasi->id) {
+            return response()->json([
+                'error' => "Karyawan '{$user->nama}' terdaftar di {$userLokasi->nama_place}, tidak dapat melakukan absen di lokasi {$scannerLokasi->nama_place}."
+            ], 403);
+        }
+
+        $masterLokasi = $userLokasi ?? $scannerLokasi ?? MasterLokasi::first();
         if (!$masterLokasi) {
             return response()->json(['error' => 'Master lokasi belum dikonfigurasi oleh Admin.'], 500);
         }
@@ -184,7 +220,7 @@ class AttendanceController extends Controller
         $distance = GeoService::getDistanceInMeters((float)$latitude, (float)$longitude, $masterLokasi->latitude, $masterLokasi->longitude);
         if ($distance > $masterLokasi->radius) {
             return response()->json([
-                'error' => 'Posisi Anda berada di luar radius kantor.',
+                'error' => "Posisi Anda berada di luar radius lokasi ({$masterLokasi->nama_place}).",
                 'distance' => round($distance),
                 'allowedRadius' => $masterLokasi->radius,
             ], 403);
@@ -301,15 +337,30 @@ class AttendanceController extends Controller
     /**
      * GET /api/attendance/geofence
      */
-    public function getGeofence()
+    public function getGeofence(Request $request)
     {
-        $master = MasterLokasi::first();
+        $jwtUser = $request->attributes->get('user');
+        $locationId = $request->query('locationId');
+        
+        $master = null;
+        if ($locationId) {
+            $master = MasterLokasi::find($locationId);
+        } elseif ($jwtUser && $jwtUser->master_lokasi_id) {
+            $master = MasterLokasi::find($jwtUser->master_lokasi_id);
+        }
+        if (!$master) {
+            $master = MasterLokasi::first();
+        }
+
         if (!$master) {
             return response()->json(['error' => 'Master lokasi belum diset'], 404);
         }
 
         return response()->json([
             'data' => [
+                'id' => $master->id,
+                'namaPlace' => $master->nama_place,
+                'tipe' => $master->tipe,
                 'latitude' => $master->latitude,
                 'longitude' => $master->longitude,
                 'radius' => $master->radius,

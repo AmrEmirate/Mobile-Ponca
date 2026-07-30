@@ -61,18 +61,53 @@ data class HistoryItemResponse(
     val user: HistoryItemUser? = null
 )
 
+data class MasterLokasiDto(
+    val id: Int,
+    val namaPlace: String,
+    val tipe: String = "OUTLET", // "PABRIK" or "OUTLET"
+    val alamat: String? = null,
+    val latitude: Double,
+    val longitude: Double,
+    val radius: Float,
+    val isActive: Boolean = true
+)
+
+data class LokasiListResponse(val data: List<MasterLokasiDto>)
+
+data class CreateLokasiRequest(
+    val nama_place: String,
+    val tipe: String = "OUTLET",
+    val alamat: String? = null,
+    val latitude: Double,
+    val longitude: Double,
+    val radius: Float = 100f
+)
+
+data class UpdateLokasiRequest(
+    val nama_place: String? = null,
+    val tipe: String? = null,
+    val alamat: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val radius: Float? = null,
+    val is_active: Boolean? = null
+)
+
 data class EmployeeDto(
     val id: Int,
     val nik: String,
     val nama: String,
     val email: String,
     val jabatan: String,
+    val role: String = "KARYAWAN",
     val isActive: Boolean = true,
     val gajiPerhari: Int = 0,
     val hariKerja: String = "Senin,Selasa,Rabu,Kamis,Jumat",
     val jamMasukKerja: String = "08:00",
     val jamKeluarKerja: String = "17:00",
-    val fotoProfil: String? = null
+    val fotoProfil: String? = null,
+    val masterLokasiId: Int? = null,
+    val masterLokasi: MasterLokasiDto? = null
 )
 
 data class KaryawanDto(
@@ -120,8 +155,8 @@ data class StatusRequest(
 )
 
 data class EmployeeResponse(val message: String, val data: EmployeeDto?)
-data class CreateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String = "PoncaAbsensi001", val gajiPerhari: Int = 0, val hariKerja: String = "Senin,Selasa,Rabu,Kamis,Jumat", val jamMasukKerja: String = "08:00", val jamKeluarKerja: String = "17:00")
-data class UpdateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String? = null, val isActive: Boolean = true, val gajiPerhari: Int? = null, val hariKerja: String? = null, val jamMasukKerja: String? = null, val jamKeluarKerja: String? = null)
+data class CreateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String = "PoncaAbsensi001", val gajiPerhari: Int = 0, val hariKerja: String = "Senin,Selasa,Rabu,Kamis,Jumat", val jamMasukKerja: String = "08:00", val jamKeluarKerja: String = "17:00", val masterLokasiId: Int? = null)
+data class UpdateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String? = null, val isActive: Boolean = true, val gajiPerhari: Int? = null, val hariKerja: String? = null, val jamMasukKerja: String? = null, val jamKeluarKerja: String? = null, val masterLokasiId: Int? = null)
 data class SimpleMessageResponse(val message: String)
 
 data class ReportUserDto(val nik: String, val nama: String, val jabatan: String?, val fotoProfil: String? = null)
@@ -135,9 +170,23 @@ data class ReportItemDto(
 )
 data class ReportResponse(val data: List<ReportItemDto>)
 
-data class GeofenceDto(val latitude: Double, val longitude: Double, val radius: Float)
+data class GeofenceDto(
+    val id: Int? = null,
+    val namaPlace: String? = null,
+    val tipe: String? = null,
+    val latitude: Double,
+    val longitude: Double,
+    val radius: Float
+)
 data class GeofenceResponse(val data: GeofenceDto)
-data class UpdateGeofenceRequest(val latitude: Double, val longitude: Double, val radius: Float)
+data class UpdateGeofenceRequest(
+    val id: Int? = null,
+    val nama_place: String? = null,
+    val tipe: String? = null,
+    val latitude: Double,
+    val longitude: Double,
+    val radius: Float
+)
 
 data class SalaryReportItemDto(
     val id: Int,
@@ -294,13 +343,39 @@ interface PoncaApiService {
 
     @GET("api/admin/geofence")
     suspend fun getGeofence(
-        @Header("Authorization") token: String
+        @Header("Authorization") token: String,
+        @retrofit2.http.Query("id") id: Int? = null
     ): Response<GeofenceResponse>
 
     @POST("api/admin/geofence")
     suspend fun updateGeofence(
         @Header("Authorization") token: String,
         @Body request: UpdateGeofenceRequest
+    ): Response<SimpleMessageResponse>
+
+    // Master Lokasi CRUD
+    @GET("api/lokasi")
+    suspend fun getLokasis(
+        @Header("Authorization") token: String
+    ): Response<LokasiListResponse>
+
+    @POST("api/admin/lokasi")
+    suspend fun createLokasi(
+        @Header("Authorization") token: String,
+        @Body request: CreateLokasiRequest
+    ): Response<SimpleMessageResponse>
+
+    @PUT("api/admin/lokasi/{id}")
+    suspend fun updateLokasi(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Body request: UpdateLokasiRequest
+    ): Response<SimpleMessageResponse>
+
+    @DELETE("api/admin/lokasi/{id}")
+    suspend fun deleteLokasi(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
     ): Response<SimpleMessageResponse>
 
     @GET("api/admin/salary-report")

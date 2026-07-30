@@ -256,9 +256,9 @@ fun AdminEmployeeTab(
         EmployeeDialog(
             viewModel = viewModel,
             onDismiss = { showAddDialog = false },
-            onSave = { nik, nama, email, jabatan, pwd, gaji, hari, jMasuk, jKeluar ->
+            onSave = { nik, nama, email, jabatan, pwd, gaji, hari, jMasuk, jKeluar, masterLokasiId ->
                 val finalPwd = if (pwd.isNullOrBlank()) "PoncaAbsensi001" else pwd!!
-                viewModel.createEmployee(nik, nama, email, jabatan, finalPwd, gaji, hari, jMasuk, jKeluar)
+                viewModel.createEmployee(nik, nama, email, jabatan, finalPwd, gaji, hari, jMasuk, jKeluar, masterLokasiId)
                 showAddDialog = false
             }
         )
@@ -269,9 +269,9 @@ fun AdminEmployeeTab(
             employee = employeeToEdit,
             viewModel = viewModel,
             onDismiss = { employeeToEdit = null },
-            onSave = { nik, nama, email, jabatan, pwd, gaji, hari, jMasuk, jKeluar ->
+            onSave = { nik, nama, email, jabatan, pwd, gaji, hari, jMasuk, jKeluar, masterLokasiId ->
                 val finalPwd = if (pwd.isNullOrBlank()) null else pwd
-                viewModel.updateEmployee(employeeToEdit!!.id, nik, nama, email, jabatan, employeeToEdit!!.isActive, finalPwd, gaji, hari, jMasuk, jKeluar)
+                viewModel.updateEmployee(employeeToEdit!!.id, nik, nama, email, jabatan, employeeToEdit!!.isActive, finalPwd, gaji, hari, jMasuk, jKeluar, masterLokasiId)
                 employeeToEdit = null
             }
         )
@@ -1063,7 +1063,7 @@ fun EmployeeItem(
                                 fontSize = 14.sp
                             )
                             Text(
-                                "${employee.nik} • ${employee.jabatan}",
+                                "${employee.nik} • ${employee.jabatan}" + if (employee.masterLokasi != null) " • [${employee.masterLokasi.tipe}] ${employee.masterLokasi.namaPlace}" else "",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = industrial_gray
                             )
@@ -1175,14 +1175,28 @@ fun EmployeeDialog(
     employee: EmployeeDto? = null,
     viewModel: AdminEmployeeViewModel,
     onDismiss: () -> Unit,
-    onSave: (String, String, String, String, String?, Int, String, String, String) -> Unit
+    onSave: (String, String, String, String, String?, Int, String, String, String, Int?) -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val securityManager = remember { id.amr.poncafood.data.local.SecurityManager(context) }
+    var lokasiList by remember { mutableStateOf<List<id.amr.poncafood.data.api.MasterLokasiDto>>(emptyList()) }
+    var selectedLokasiId by remember { mutableStateOf<Int?>(employee?.masterLokasiId) }
+
     val nextNik by viewModel.nextNik.collectAsState()
     var nik by remember { mutableStateOf(employee?.nik ?: "") }
 
     LaunchedEffect(Unit) {
         if (employee == null) {
             viewModel.fetchNextNik()
+        }
+        try {
+            val token = securityManager.getToken() ?: ""
+            val res = id.amr.poncafood.data.api.ApiClient.getClient(context).getLokasis("Bearer $token")
+            if (res.isSuccessful) {
+                lokasiList = res.body()?.data ?: emptyList()
+            }
+        } catch (e: Exception) {
+            // Ignore
         }
     }
 
@@ -1317,6 +1331,52 @@ fun EmployeeDialog(
                                         onClick = {
                                             jabatan = option
                                             expanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Lokasi Penugasan dropdown
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Lokasi Penugasan (Pabrik / Outlet)", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
+                        var expandedLokasi by remember { mutableStateOf(false) }
+                        val selectedLokasiObj = lokasiList.find { it.id == selectedLokasiId }
+
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            OutlinedTextField(
+                                value = selectedLokasiObj?.let { "[${it.tipe}] ${it.namaPlace}" } ?: "Pilih Lokasi Penugasan",
+                                onValueChange = {},
+                                readOnly = true,
+                                placeholder = { Text("Pilih Lokasi", color = Color.Gray, fontSize = 14.sp) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth().height(52.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                trailingIcon = {
+                                    IconButton(onClick = { expandedLokasi = !expandedLokasi }) {
+                                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Dropdown", tint = Color.Gray)
+                                    }
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    unfocusedBorderColor = md_theme_light_outlineVariant,
+                                    focusedBorderColor = md_theme_light_primaryContainer
+                                ),
+                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
+                            )
+                            Box(modifier = Modifier.matchParentSize().clickable { expandedLokasi = true })
+
+                            DropdownMenu(
+                                expanded = expandedLokasi,
+                                onDismissRequest = { expandedLokasi = false },
+                                modifier = Modifier.fillMaxWidth(0.85f).background(Color.White)
+                            ) {
+                                lokasiList.forEach { option ->
+                                    DropdownMenuItem(
+                                        text = { Text("[${option.tipe}] ${option.namaPlace}") },
+                                        onClick = {
+                                            selectedLokasiId = option.id
+                                            expandedLokasi = false
                                         }
                                     )
                                 }
@@ -1481,7 +1541,7 @@ fun EmployeeDialog(
                         Button(
                             onClick = {
                                 val gajiInt = gajiPerhari.toIntOrNull() ?: 0
-                                onSave(nik, nama, email, jabatan, password, gajiInt, hariKerja, jamMasuk, jamKeluar)
+                                onSave(nik, nama, email, jabatan, password, gajiInt, hariKerja, jamMasuk, jamKeluar, selectedLokasiId)
                             },
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(12.dp),

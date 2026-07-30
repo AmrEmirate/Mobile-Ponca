@@ -59,17 +59,124 @@ class AdminController extends Controller
     }
 
     /**
+     * GET /api/admin/lokasi
+     */
+    public function getLokasis()
+    {
+        $lokasis = MasterLokasi::orderBy('tipe')->orderBy('nama_place')->get();
+        return response()->json(['data' => $lokasis]);
+    }
+
+    /**
+     * POST /api/admin/lokasi
+     */
+    public function createLokasi(Request $request)
+    {
+        $namaPlace = $request->input('nama_place');
+        $tipe = strtoupper($request->input('tipe', 'OUTLET'));
+        $alamat = $request->input('alamat');
+        $latitude = $request->input('latitude');
+        $longitude = $request->input('longitude');
+        $radius = $request->input('radius', 100);
+
+        if (!$namaPlace || $latitude === null || $longitude === null) {
+            return response()->json(['error' => 'Nama lokasi, latitude, dan longitude wajib diisi'], 400);
+        }
+
+        if (!in_array($tipe, ['PABRIK', 'OUTLET'])) {
+            $tipe = 'OUTLET';
+        }
+
+        $lokasi = MasterLokasi::create([
+            'nama_place' => $namaPlace,
+            'tipe' => $tipe,
+            'alamat' => $alamat,
+            'latitude' => (float) $latitude,
+            'longitude' => (float) $longitude,
+            'radius' => (float) $radius,
+            'is_active' => true,
+        ]);
+
+        return response()->json([
+            'message' => 'Master lokasi berhasil dibuat',
+            'data' => $lokasi,
+        ]);
+    }
+
+    /**
+     * PUT /api/admin/lokasi/{id}
+     */
+    public function updateLokasi(Request $request, int $id)
+    {
+        $lokasi = MasterLokasi::findOrFail($id);
+
+        $namaPlace = $request->input('nama_place', $lokasi->nama_place);
+        $tipe = strtoupper($request->input('tipe', $lokasi->tipe));
+        $alamat = $request->input('alamat', $lokasi->alamat);
+        $latitude = $request->input('latitude', $lokasi->latitude);
+        $longitude = $request->input('longitude', $lokasi->longitude);
+        $radius = $request->input('radius', $lokasi->radius);
+        $isActive = $request->input('is_active');
+
+        if (!in_array($tipe, ['PABRIK', 'OUTLET'])) {
+            $tipe = $lokasi->tipe;
+        }
+
+        $lokasi->update([
+            'nama_place' => $namaPlace,
+            'tipe' => $tipe,
+            'alamat' => $alamat,
+            'latitude' => (float) $latitude,
+            'longitude' => (float) $longitude,
+            'radius' => (float) $radius,
+            'is_active' => $isActive !== null ? (bool) $isActive : $lokasi->is_active,
+        ]);
+
+        return response()->json([
+            'message' => 'Master lokasi berhasil diperbarui',
+            'data' => $lokasi,
+        ]);
+    }
+
+    /**
+     * DELETE /api/admin/lokasi/{id}
+     */
+    public function deleteLokasi(int $id)
+    {
+        $lokasi = MasterLokasi::findOrFail($id);
+        
+        // Count users using this location
+        $userCount = User::where('master_lokasi_id', $id)->count();
+        if ($userCount > 0) {
+            $lokasi->update(['is_active' => false]);
+            return response()->json(['message' => 'Lokasi sedang digunakan oleh karyawan, status diubah menjadi Nonaktif.']);
+        }
+
+        $lokasi->delete();
+        return response()->json(['message' => 'Master lokasi berhasil dihapus permanen']);
+    }
+
+    /**
      * GET /api/admin/geofence
      */
-    public function getGeofence()
+    public function getGeofence(Request $request)
     {
-        $masterLokasi = MasterLokasi::first();
+        $id = $request->query('id');
+        if ($id) {
+            $masterLokasi = MasterLokasi::find($id);
+        } else {
+            $masterLokasi = MasterLokasi::first();
+        }
+
         if (!$masterLokasi) {
             return response()->json([
                 'data' => [
+                    'id' => 1,
+                    'nama_place' => 'PONCA FOOD HQ',
+                    'tipe' => 'PABRIK',
                     'latitude' => -6.3351622,
                     'longitude' => 106.7692376,
-                    'radius' => 5,
+                    'radius' => 500,
                 ]
             ]);
         }
@@ -81,9 +188,12 @@ class AdminController extends Controller
      */
     public function updateGeofence(Request $request)
     {
+        $id = $request->input('id');
         $latitude = $request->input('latitude');
         $longitude = $request->input('longitude');
         $radius = $request->input('radius');
+        $namaPlace = $request->input('nama_place');
+        $tipe = $request->input('tipe');
 
         if ($latitude === null || $longitude === null || $radius === null) {
             return response()->json(['error' => 'Data lintang, bujur, dan radius wajib diisi.'], 400);
@@ -97,20 +207,27 @@ class AdminController extends Controller
             return response()->json(['error' => 'Data lintang, bujur, dan radius harus berupa angka yang valid.'], 400);
         }
 
-        $masterLokasi = MasterLokasi::first();
+        if ($id) {
+            $masterLokasi = MasterLokasi::find($id);
+        } else {
+            $masterLokasi = MasterLokasi::first();
+        }
+
+        $data = [
+            'latitude' => $latFloat,
+            'longitude' => $lngFloat,
+            'radius' => $radFloat,
+        ];
+        if ($namaPlace) $data['nama_place'] = $namaPlace;
+        if ($tipe && in_array(strtoupper($tipe), ['PABRIK', 'OUTLET'])) $data['tipe'] = strtoupper($tipe);
 
         if ($masterLokasi) {
-            $masterLokasi->update([
-                'latitude' => $latFloat,
-                'longitude' => $lngFloat,
-                'radius' => $radFloat,
-            ]);
+            $masterLokasi->update($data);
         } else {
-            $masterLokasi = MasterLokasi::create([
-                'latitude' => $latFloat,
-                'longitude' => $lngFloat,
-                'radius' => $radFloat,
-            ]);
+            $masterLokasi = MasterLokasi::create(array_merge([
+                'nama_place' => $namaPlace ?? 'PONCA FOOD HQ',
+                'tipe' => $tipe ?? 'PABRIK',
+            ], $data));
         }
 
         return response()->json([
@@ -169,24 +286,12 @@ class AdminController extends Controller
      */
     public function getEmployees()
     {
-        $employees = User::whereIn('role', ['ADMIN', 'KARYAWAN'])
-            ->select('id', 'nik', 'nama', 'email', 'jabatan', 'is_active', 'gaji_perhari', 'hari_kerja', 'jam_masuk_kerja', 'jam_keluar_kerja', 'foto_profil')
+        $employees = User::whereIn('role', ['ADMIN', 'KARYAWAN', 'SCANNER'])
+            ->with('lokasi')
             ->orderBy('nama')
             ->get()
             ->map(function ($emp) {
-                return [
-                    'id' => $emp->id,
-                    'nik' => $emp->nik,
-                    'nama' => $emp->nama,
-                    'email' => $emp->email,
-                    'jabatan' => $emp->jabatan ?? '',
-                    'isActive' => $emp->is_active,
-                    'gajiPerhari' => $emp->gaji_perhari,
-                    'hariKerja' => $emp->hari_kerja,
-                    'jamMasukKerja' => $emp->jam_masuk_kerja,
-                    'jamKeluarKerja' => $emp->jam_keluar_kerja,
-                    'fotoProfil' => $emp->foto_profil,
-                ];
+                return $this->formatEmployee($emp);
             });
 
         return response()->json(['data' => $employees]);
@@ -213,6 +318,7 @@ class AdminController extends Controller
         $hariKerja = $request->input('hariKerja', 'Senin,Selasa,Rabu,Kamis,Jumat');
         $jamMasukKerja = $request->input('jamMasukKerja', '08:00');
         $jamKeluarKerja = $request->input('jamKeluarKerja', '17:00');
+        $masterLokasiId = $request->input('masterLokasiId') ?? $request->input('master_lokasi_id');
 
         if (!$nama || !$email || !$password) {
             return response()->json(['error' => 'Semua field wajib diisi'], 400);
@@ -239,11 +345,12 @@ class AdminController extends Controller
             'hari_kerja' => $hariKerja,
             'jam_masuk_kerja' => $jamMasukKerja,
             'jam_keluar_kerja' => $jamKeluarKerja,
+            'master_lokasi_id' => $masterLokasiId ? (int) $masterLokasiId : null,
         ]);
 
         return response()->json([
             'message' => 'Karyawan berhasil ditambahkan',
-            'data' => $this->formatEmployee($newEmployee),
+            'data' => $this->formatEmployee($newEmployee->load('lokasi')),
         ]);
     }
 
@@ -264,6 +371,7 @@ class AdminController extends Controller
         $hariKerja = $request->input('hariKerja');
         $jamMasukKerja = $request->input('jamMasukKerja');
         $jamKeluarKerja = $request->input('jamKeluarKerja');
+        $masterLokasiId = $request->input('masterLokasiId') ?? $request->input('master_lokasi_id');
 
         $existing = User::withTrashed()->where(function ($q) use ($email, $nik) {
             if ($email) $q->where('email', $email);
@@ -284,6 +392,28 @@ class AdminController extends Controller
             'jabatan' => $jabatan,
             'role' => $role,
         ];
+
+        if ($password) {
+            $data['password'] = Hash::make($password);
+        }
+        if ($isActive !== null) {
+            $data['is_active'] = (bool) $isActive;
+        }
+        if ($gajiPerhari !== null) {
+            $data['gaji_perhari'] = (int) $gajiPerhari;
+        }
+        if ($hariKerja !== null) {
+            $data['hari_kerja'] = $hariKerja;
+        }
+        if ($jamMasukKerja !== null) {
+            $data['jam_masuk_kerja'] = $jamMasukKerja;
+        }
+        if ($jamKeluarKerja !== null) {
+            $data['jam_keluar_kerja'] = $jamKeluarKerja;
+        }
+        if ($masterLokasiId !== null) {
+            $data['master_lokasi_id'] = $masterLokasiId ? (int) $masterLokasiId : null;
+        }
 
         if ($password) {
             $data['password'] = Hash::make($password);
@@ -671,12 +801,22 @@ class AdminController extends Controller
             'nama' => $emp->nama,
             'email' => $emp->email,
             'jabatan' => $emp->jabatan ?? '',
+            'role' => $emp->role,
             'isActive' => $emp->is_active,
             'gajiPerhari' => $emp->gaji_perhari,
             'hariKerja' => $emp->hari_kerja,
             'jamMasukKerja' => $emp->jam_masuk_kerja,
             'jamKeluarKerja' => $emp->jam_keluar_kerja,
             'fotoProfil' => $emp->foto_profil,
+            'masterLokasiId' => $emp->master_lokasi_id,
+            'masterLokasi' => $emp->lokasi ? [
+                'id' => $emp->lokasi->id,
+                'namaPlace' => $emp->lokasi->nama_place,
+                'tipe' => $emp->lokasi->tipe,
+                'latitude' => $emp->lokasi->latitude,
+                'longitude' => $emp->lokasi->longitude,
+                'radius' => $emp->lokasi->radius,
+            ] : null,
         ];
     }
 }

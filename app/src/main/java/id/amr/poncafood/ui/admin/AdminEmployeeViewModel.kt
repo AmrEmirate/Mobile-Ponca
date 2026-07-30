@@ -121,12 +121,12 @@ class AdminEmployeeViewModel(
         }
     }
 
-    fun createEmployee(nik: String, nama: String, email: String, jabatan: String, password: String, gajiPerhari: Int, hariKerja: String, jamMasuk: String, jamKeluar: String) {
+    fun createEmployee(nik: String, nama: String, email: String, jabatan: String, password: String, gajiPerhari: Int, hariKerja: String, jamMasuk: String, jamKeluar: String, masterLokasiId: Int? = null) {
         viewModelScope.launch {
             _isLoading.value = true
             try {
                 val token = securityManager.getToken() ?: return@launch
-                val request = CreateEmployeeRequest(nik, nama, email, jabatan, password, gajiPerhari, hariKerja, jamMasuk, jamKeluar)
+                val request = CreateEmployeeRequest(nik, nama, email, jabatan, password, gajiPerhari, hariKerja, jamMasuk, jamKeluar, masterLokasiId)
                 val response = apiService.createEmployee("Bearer $token", request)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Karyawan berhasil ditambahkan"
@@ -142,13 +142,13 @@ class AdminEmployeeViewModel(
         }
     }
 
-    fun updateEmployee(id: Int, nik: String, nama: String, email: String, jabatan: String, isActive: Boolean, password: String?, gajiPerhari: Int, hariKerja: String, jamMasuk: String, jamKeluar: String) {
+    fun updateEmployee(id: Int, nik: String, nama: String, email: String, jabatan: String, isActive: Boolean, password: String?, gajiPerhari: Int, hariKerja: String, jamMasuk: String, jamKeluar: String, masterLokasiId: Int? = null) {
         viewModelScope.launch {
             _isLoading.value = true
             try {
                 val token = securityManager.getToken() ?: return@launch
                 val reqPassword = if (password.isNullOrBlank()) null else password
-                val request = UpdateEmployeeRequest(nik, nama, email, jabatan, reqPassword, isActive, gajiPerhari, hariKerja, jamMasuk, jamKeluar)
+                val request = UpdateEmployeeRequest(nik, nama, email, jabatan, reqPassword, isActive, gajiPerhari, hariKerja, jamMasuk, jamKeluar, masterLokasiId)
                 val response = apiService.updateEmployee("Bearer $token", id, request)
                 if (response.isSuccessful) {
                     _successMessage.value = response.body()?.message ?: "Karyawan berhasil diperbarui"

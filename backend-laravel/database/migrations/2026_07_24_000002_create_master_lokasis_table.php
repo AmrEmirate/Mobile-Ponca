@@ -11,9 +11,12 @@ return new class extends Migration
         Schema::create('master_lokasis', function (Blueprint $table) {
             $table->id();
             $table->string('nama_place')->default('PONCA FOOD');
+            $table->enum('tipe', ['PABRIK', 'OUTLET'])->default('OUTLET');
+            $table->string('alamat')->nullable();
             $table->double('latitude');
             $table->double('longitude');
             $table->double('radius');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

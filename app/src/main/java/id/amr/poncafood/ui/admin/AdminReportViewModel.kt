@@ -29,7 +29,7 @@ class AdminReportViewModel(
     private val _salaryReportList = MutableStateFlow<List<SalaryReportItemDto>>(emptyList())
     val salaryReportList: StateFlow<List<SalaryReportItemDto>> = _salaryReportList.asStateFlow()
 
-    private val _geofence = MutableStateFlow(GeofenceDto(-6.3351622, 106.7692376, 5f))
+    private val _geofence = MutableStateFlow(GeofenceDto(latitude = -6.3351622, longitude = 106.7692376, radius = 5f))
     val geofence: StateFlow<GeofenceDto> = _geofence.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
@@ -144,36 +144,70 @@ class AdminReportViewModel(
         }
     }
 
-    fun fetchGeofence(force: Boolean = false) {
-        if (!force && geofenceLoaded) {
-            return
-        }
+    private val _lokasiList = MutableStateFlow<List<MasterLokasiDto>>(emptyList())
+    val lokasiList: StateFlow<List<MasterLokasiDto>> = _lokasiList.asStateFlow()
 
-        // Load from cache
-        try {
-            val cached = cache.getJson(OfflineCacheManager.KEY_ADMIN_GEOFENCE)
-            if (cached != null) {
-                _geofence.value = gson.fromJson(cached, GeofenceDto::class.java)
-                geofenceLoaded = true
-                if (!force) return
+    fun fetchLokasis(force: Boolean = false) {
+        viewModelScope.launch {
+            try {
+                val token = securityManager.getToken() ?: ""
+                val response = api.getLokasis("Bearer $token")
+                if (response.isSuccessful) {
+                    val list = response.body()?.data ?: emptyList()
+                    _lokasiList.value = list
+                }
+            } catch (e: Exception) {
+                // Ignore error
             }
-        } catch (e: Exception) {
-            // Ignore cache parse errors
         }
+    }
 
-        // Fetch dari API hanya jika cache kosong atau force=true
+    fun createLokasi(
+        namaPlace: String,
+        tipe: String,
+        alamat: String?,
+        latitude: Double,
+        longitude: Double,
+        radius: Float,
+        onSuccess: () -> Unit
+    ) {
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
             try {
                 val token = securityManager.getToken() ?: ""
-                val response = api.getGeofence("Bearer $token")
+                val req = CreateLokasiRequest(namaPlace, tipe, alamat, latitude, longitude, radius)
+                val res = api.createLokasi("Bearer $token", req)
+                if (res.isSuccessful) {
+                    fetchLokasis(force = true)
+                    onSuccess()
+                } else {
+                    _error.value = res.errorBody()?.string() ?: "Gagal membuat lokasi baru"
+                }
+            } catch (e: Exception) {
+                _error.value = e.message
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun fetchGeofence(id: Int? = null, force: Boolean = false) {
+        if (!force && geofenceLoaded && id == null) {
+            return
+        }
+
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+            try {
+                val token = securityManager.getToken() ?: ""
+                val response = api.getGeofence("Bearer $token", id)
                 if (response.isSuccessful) {
                     val geofenceData = response.body()?.data
                     if (geofenceData != null) {
                         _geofence.value = geofenceData
                         geofenceLoaded = true
-                        cache.saveJson(OfflineCacheManager.KEY_ADMIN_GEOFENCE, gson.toJson(geofenceData))
                     }
                 } else {
                     if (!geofenceLoaded) {
@@ -190,18 +224,40 @@ class AdminReportViewModel(
         }
     }
 
-    fun updateGeofence(latitude: Double, longitude: Double, radius: Float, onSuccess: () -> Unit) {
+    fun updateGeofence(
+        id: Int? = null,
+        namaPlace: String? = null,
+        tipe: String? = null,
+        latitude: Double,
+        longitude: Double,
+        radius: Float,
+        onSuccess: () -> Unit
+    ) {
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
             try {
                 val token = securityManager.getToken() ?: ""
-                val request = UpdateGeofenceRequest(latitude, longitude, radius)
+                val request = UpdateGeofenceRequest(
+                    id = id ?: _geofence.value.id,
+                    nama_place = namaPlace ?: _geofence.value.namaPlace,
+                    tipe = tipe ?: _geofence.value.tipe,
+                    latitude = latitude,
+                    longitude = longitude,
+                    radius = radius
+                )
                 val response = api.updateGeofence("Bearer $token", request)
                 if (response.isSuccessful) {
-                    val newGeofence = GeofenceDto(latitude, longitude, radius)
+                    val newGeofence = GeofenceDto(
+                        id = id ?: _geofence.value.id,
+                        namaPlace = namaPlace ?: _geofence.value.namaPlace,
+                        tipe = tipe ?: _geofence.value.tipe,
+                        latitude = latitude,
+                        longitude = longitude,
+                        radius = radius
+                    )
                     _geofence.value = newGeofence
-                    cache.saveJson(OfflineCacheManager.KEY_ADMIN_GEOFENCE, gson.toJson(newGeofence))
+                    fetchLokasis(force = true)
                     onSuccess.invoke()
                 } else {
                     _error.value = "Failed to update geofence"
