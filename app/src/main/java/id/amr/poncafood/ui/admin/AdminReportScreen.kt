@@ -445,33 +445,32 @@ fun AdminReportTab(
                 val statusColor = when (log.status) {
                     "TEPAT_WAKTU" -> success_color
                     "TERLAMBAT" -> warning_color
+                    "IZIN", "SAKIT", "CUTI" -> md_theme_light_primary
                     else -> md_theme_light_error
                 }
                 val displayStatus = when (log.status) {
                     "TEPAT_WAKTU" -> "Tepat Waktu"
                     "TERLAMBAT" -> "Terlambat"
+                    "IZIN" -> "Izin"
+                    "SAKIT" -> "Sakit"
+                    "CUTI" -> "Cuti"
                     else -> "Absen"
                 }
                 val initials = log.user.nama.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("")
                 fun parseIsoTimeToLocalTime(isoString: String?): String {
-                    if (isoString == null) return "-"
-                    try {
-                        val formatIn = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.getDefault())
-                        formatIn.timeZone = java.util.TimeZone.getTimeZone("UTC")
-                        val date = formatIn.parse(isoString) ?: return "-"
-                        val formatOut = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
-                        formatOut.timeZone = java.util.TimeZone.getDefault()
-                        return formatOut.format(date)
+                    if (isoString.isNullOrBlank()) return "-"
+                    return try {
+                        val instant = java.time.Instant.parse(isoString)
+                        val zdt = instant.atZone(java.time.ZoneId.of("Asia/Jakarta"))
+                        zdt.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
                     } catch (e: Exception) {
                         try {
-                            val formatIn2 = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.getDefault())
-                            formatIn2.timeZone = java.util.TimeZone.getTimeZone("UTC")
-                            val date2 = formatIn2.parse(isoString) ?: return "-"
-                            val formatOut2 = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
-                            formatOut2.timeZone = java.util.TimeZone.getDefault()
-                            return formatOut2.format(date2)
+                            val zdt = java.time.ZonedDateTime.parse(isoString).withZoneSameInstant(java.time.ZoneId.of("Asia/Jakarta"))
+                            zdt.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
                         } catch (ex: Exception) {
-                            return isoString.substringAfter("T").substring(0, 5)
+                            if (isoString.contains("T") && isoString.length >= 16) {
+                                isoString.substringAfter("T").substring(0, 5)
+                            } else "-"
                         }
                     }
                 }
