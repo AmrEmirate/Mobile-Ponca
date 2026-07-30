@@ -25,7 +25,10 @@ class JwtAuth
         $token = substr($authHeader, 7);
 
         try {
-            $secret = config('services.jwt.secret') ?: 'YOUR_SUPER_SECRET_JWT_KEY_PONCA_2026';
+            $secret = config('services.jwt.secret');
+            if (empty($secret)) {
+                return response()->json(['error' => 'Konfigurasi kunci otorisasi server tidak valid'], 500);
+            }
             $decoded = JWT::decode($token, new Key($secret, 'HS256'));
 
             if (!isset($decoded->id) || !isset($decoded->role)) {

@@ -42,7 +42,7 @@ return [
     ],
 
     'jwt' => [
-        'secret' => env('JWT_SECRET', 'YOUR_SUPER_SECRET_JWT_KEY'),
+        'secret' => env('JWT_SECRET'),
     ],
 
     'cloudinary' => [
