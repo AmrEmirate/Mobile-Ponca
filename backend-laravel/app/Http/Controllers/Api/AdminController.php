@@ -415,25 +415,6 @@ class AdminController extends Controller
             $data['master_lokasi_id'] = $masterLokasiId ? (int) $masterLokasiId : null;
         }
 
-        if ($password) {
-            $data['password'] = Hash::make($password);
-        }
-        if ($isActive !== null) {
-            $data['is_active'] = (bool) $isActive;
-        }
-        if ($gajiPerhari !== null) {
-            $data['gaji_perhari'] = (int) $gajiPerhari;
-        }
-        if ($hariKerja !== null) {
-            $data['hari_kerja'] = $hariKerja;
-        }
-        if ($jamMasukKerja !== null) {
-            $data['jam_masuk_kerja'] = $jamMasukKerja;
-        }
-        if ($jamKeluarKerja !== null) {
-            $data['jam_keluar_kerja'] = $jamKeluarKerja;
-        }
-
         if ($user->email === 'amremirate03@gmail.com' || $user->email === 'admin@poncafood.com') {
             if ($role !== 'ADMIN') {
                 return response()->json(['error' => 'Role akun Admin Utama tidak boleh diubah'], 403);

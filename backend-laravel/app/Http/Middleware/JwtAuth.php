@@ -32,16 +32,19 @@ class JwtAuth
                 return response()->json(['error' => 'Payload token otorisasi tidak valid'], 401);
             }
 
-            // Attach decoded user info to request
-            $request->merge([
-                'jwt_user' => (array) $decoded,
-            ]);
+            // Fetch fresh user data from DB for fields that can change (e.g. master_lokasi_id)
+            $dbUser = User::select('id', 'master_lokasi_id', 'role', 'is_active')->find($decoded->id);
+
+            if (!$dbUser || !$dbUser->is_active) {
+                return response()->json(['error' => 'Akun pengguna tidak aktif atau tidak ditemukan'], 401);
+            }
 
             // Also set as a property for easy access
             $request->attributes->set('user', (object) [
                 'id' => $decoded->id,
                 'nik' => $decoded->nik ?? null,
-                'role' => $decoded->role,
+                'role' => $dbUser->role,
+                'master_lokasi_id' => $dbUser->master_lokasi_id,
             ]);
 
             return $next($request);
