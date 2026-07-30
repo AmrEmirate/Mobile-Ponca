@@ -1,0 +1,64 @@
+package id.amr.poncafood.data.dto
+
+data class EmployeeDto(
+    val id: Int,
+    val nik: String,
+    val nama: String,
+    val email: String,
+    val jabatan: String,
+    val role: String = "KARYAWAN",
+    val isActive: Boolean = true,
+    val gajiPerhari: Int = 0,
+    val hariKerja: String = "Senin,Selasa,Rabu,Kamis,Jumat",
+    val jamMasukKerja: String = "08:00",
+    val jamKeluarKerja: String = "17:00",
+    val fotoProfil: String? = null,
+    val masterLokasiId: Int? = null,
+    val masterLokasi: MasterLokasiDto? = null
+)
+
+data class KaryawanDto(
+    val id: Int,
+    val nik: String,
+    val nama: String,
+    val jabatan: String?,
+    val fotoProfil: String?,
+    val hasFotoReferensi: Boolean = false,
+    val masterLokasiId: Int? = null,
+    val hasCheckedIn: Boolean = false,
+    val hasCheckedOut: Boolean = false
+)
+
+data class EmployeeListResponse(val data: List<EmployeeDto>)
+
+data class EmployeeResponse(val message: String, val data: EmployeeDto?)
+data class CreateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String = "PoncaAbsensi001", val gajiPerhari: Int = 0, val hariKerja: String = "Senin,Selasa,Rabu,Kamis,Jumat", val jamMasukKerja: String = "08:00", val jamKeluarKerja: String = "17:00", val masterLokasiId: Int? = null)
+data class UpdateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String? = null, val isActive: Boolean = true, val gajiPerhari: Int? = null, val hariKerja: String? = null, val jamMasukKerja: String? = null, val jamKeluarKerja: String? = null, val masterLokasiId: Int? = null)
+data class SimpleMessageResponse(val message: String)
+
+data class ReportUserDto(val nik: String, val nama: String, val jabatan: String?, val fotoProfil: String? = null)
+data class ReportItemDto(
+    val id: Int,
+    val tanggal: String,
+    val waktuMasuk: String?,
+    val waktuKeluar: String?,
+    val status: String,
+    val user: ReportUserDto
+)
+data class ReportResponse(val data: List<ReportItemDto>)
+
+data class SalaryReportItemDto(
+    val id: Int,
+    val nik: String,
+    val nama: String,
+    val fotoProfil: String? = null,
+    val jabatan: String?,
+    val gajiPerhari: Int,
+    val totalHadir: Int,
+    val totalTelat: Int,
+    val totalGaji: Int
+)
+
+data class SalaryReportResponse(val data: List<SalaryReportItemDto>)
+
+data class NextNikResponse(val nik: String)

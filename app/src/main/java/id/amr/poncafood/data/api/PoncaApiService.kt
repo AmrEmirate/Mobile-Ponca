@@ -1,211 +1,18 @@
 package id.amr.poncafood.data.api
 
+import id.amr.poncafood.data.dto.*
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
-import retrofit2.http.DELETE
-import retrofit2.http.Path
-import retrofit2.http.Multipart
 import retrofit2.http.Part
-import okhttp3.MultipartBody
-
-data class LoginRequest(val email: String, val password: String)
-data class LoginResponse(val token: String, val user: UserDto)
-data class UserDto(val id: Int, val nama: String, val role: String, val fotoReferensi: String?)
-
-data class RegisterFaceRequest(val fotoWajah: String, val targetUserId: Int? = null)
-
-data class CheckInRequest(val latitude: Double, val longitude: Double, val fotoWajah: String, val targetUserId: Int? = null)
-data class CheckInResponse(val message: String)
-
-data class CheckOutRequest(val latitude: Double, val longitude: Double, val fotoWajah: String, val targetUserId: Int? = null)
-data class CheckOutResponse(val message: String)
-data class UploadFaceRequest(val fotoWajah: String)
-
-data class UserProfileResponse(
-    val id: Int,
-    val nik: String,
-    val nama: String,
-    val email: String,
-    val jabatan: String,
-    val role: String,
-    val fotoProfil: String?,
-    val jamMasukKerja: String?,
-    val jamKeluarKerja: String?,
-    val faceReverificationStatus: String?,
-    val createdAt: String?
-)
-
-data class FaceReverificationUserDto(
-    val id: Int,
-    val nik: String,
-    val nama: String,
-    val jabatan: String?,
-    val fotoProfil: String?,
-    val faceReverificationStatus: String
-)
-
-data class FaceReverificationListResponse(val data: List<FaceReverificationUserDto>)
-
-data class HistoryItemUser(val nama: String, val fotoProfil: String? = null)
-
-data class HistoryItemResponse(
-    val id: Int,
-    val tanggal: String,
-    val waktuMasuk: String?,
-    val waktuKeluar: String?,
-    val status: String,
-    val user: HistoryItemUser? = null
-)
-
-data class MasterLokasiDto(
-    val id: Int,
-    val namaPlace: String,
-    val tipe: String = "OUTLET", // "PABRIK" or "OUTLET"
-    val alamat: String? = null,
-    val latitude: Double,
-    val longitude: Double,
-    val radius: Float,
-    val isActive: Boolean = true
-)
-
-data class LokasiListResponse(val data: List<MasterLokasiDto>)
-
-data class CreateLokasiRequest(
-    val nama_place: String,
-    val tipe: String = "OUTLET",
-    val alamat: String? = null,
-    val latitude: Double,
-    val longitude: Double,
-    val radius: Float = 100f
-)
-
-data class UpdateLokasiRequest(
-    val nama_place: String? = null,
-    val tipe: String? = null,
-    val alamat: String? = null,
-    val latitude: Double? = null,
-    val longitude: Double? = null,
-    val radius: Float? = null,
-    val is_active: Boolean? = null
-)
-
-data class EmployeeDto(
-    val id: Int,
-    val nik: String,
-    val nama: String,
-    val email: String,
-    val jabatan: String,
-    val role: String = "KARYAWAN",
-    val isActive: Boolean = true,
-    val gajiPerhari: Int = 0,
-    val hariKerja: String = "Senin,Selasa,Rabu,Kamis,Jumat",
-    val jamMasukKerja: String = "08:00",
-    val jamKeluarKerja: String = "17:00",
-    val fotoProfil: String? = null,
-    val masterLokasiId: Int? = null,
-    val masterLokasi: MasterLokasiDto? = null
-)
-
-data class KaryawanDto(
-    val id: Int,
-    val nik: String,
-    val nama: String,
-    val jabatan: String?,
-    val fotoProfil: String?,
-    val hasFotoReferensi: Boolean = false,
-    val masterLokasiId: Int? = null,
-    val hasCheckedIn: Boolean = false,
-    val hasCheckedOut: Boolean = false
-)
-
-data class EmployeeListResponse(val data: List<EmployeeDto>)
-
-data class IzinUserDto(
-    val nama: String,
-    val nik: String?
-)
-
-data class IzinItemResponse(
-    val id: Int,
-    val userId: Int,
-    val user: IzinUserDto? = null,
-    val jenisIzin: String,
-    val deskripsi: String,
-    val fotoUrl: String?,
-    val status: String,
-    val tanggal: String,
-    val createdAt: String
-)
-
-data class IzinListResponse(
-    val data: List<IzinItemResponse>
-)
-
-data class IzinRequest(
-    val jenisIzin: String,
-    val deskripsi: String,
-    val fotoBase64: String? = null,
-    val targetUserId: Int? = null,
-    val tanggal: String? = null
-)
-
-data class StatusRequest(
-    val status: String
-)
-
-data class EmployeeResponse(val message: String, val data: EmployeeDto?)
-data class CreateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String = "PoncaAbsensi001", val gajiPerhari: Int = 0, val hariKerja: String = "Senin,Selasa,Rabu,Kamis,Jumat", val jamMasukKerja: String = "08:00", val jamKeluarKerja: String = "17:00", val masterLokasiId: Int? = null)
-data class UpdateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String? = null, val isActive: Boolean = true, val gajiPerhari: Int? = null, val hariKerja: String? = null, val jamMasukKerja: String? = null, val jamKeluarKerja: String? = null, val masterLokasiId: Int? = null)
-data class SimpleMessageResponse(val message: String)
-
-data class ReportUserDto(val nik: String, val nama: String, val jabatan: String?, val fotoProfil: String? = null)
-data class ReportItemDto(
-    val id: Int,
-    val tanggal: String,
-    val waktuMasuk: String?,
-    val waktuKeluar: String?,
-    val status: String,
-    val user: ReportUserDto
-)
-data class ReportResponse(val data: List<ReportItemDto>)
-
-data class GeofenceDto(
-    val id: Int? = null,
-    val namaPlace: String? = null,
-    val tipe: String? = null,
-    val latitude: Double,
-    val longitude: Double,
-    val radius: Float
-)
-data class GeofenceResponse(val data: GeofenceDto)
-data class UpdateGeofenceRequest(
-    val id: Int? = null,
-    val nama_place: String? = null,
-    val tipe: String? = null,
-    val latitude: Double,
-    val longitude: Double,
-    val radius: Float
-)
-
-data class SalaryReportItemDto(
-    val id: Int,
-    val nik: String,
-    val nama: String,
-    val fotoProfil: String? = null,
-    val jabatan: String?,
-    val gajiPerhari: Int,
-    val totalHadir: Int,
-    val totalTelat: Int,
-    val totalGaji: Int
-)
-
-data class SalaryReportResponse(val data: List<SalaryReportItemDto>)
-
-data class NextNikResponse(val nik: String)
+import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface PoncaApiService {
     @POST("api/auth/login")
@@ -243,9 +50,9 @@ interface PoncaApiService {
     @GET("api/attendance/history")
     suspend fun getHistory(
         @Header("Authorization") token: String,
-        @retrofit2.http.Query("userId") userId: Int? = null,
-        @retrofit2.http.Query("month") month: Int? = null,
-        @retrofit2.http.Query("year") year: Int? = null
+        @Query("userId") userId: Int? = null,
+        @Query("month") month: Int? = null,
+        @Query("year") year: Int? = null
     ): Response<List<HistoryItemResponse>>
 
     @GET("api/attendance/geofence")
@@ -258,7 +65,7 @@ interface PoncaApiService {
     @GET("api/admin/employees")
     suspend fun getEmployees(
         @Header("Authorization") token: String,
-        @retrofit2.http.Query("locationId") locationId: Int? = null
+        @Query("locationId") locationId: Int? = null
     ): Response<EmployeeListResponse>
 
     @POST("api/admin/employees")
@@ -313,13 +120,13 @@ interface PoncaApiService {
     @GET("api/izin/me")
     suspend fun getMyIzin(
         @Header("Authorization") token: String,
-        @retrofit2.http.Query("userId") userId: Int? = null
+        @Query("userId") userId: Int? = null
     ): Response<IzinListResponse>
 
     @GET("api/izin/all")
     suspend fun getAllIzin(
         @Header("Authorization") token: String,
-        @retrofit2.http.Query("locationId") locationId: Int? = null
+        @Query("locationId") locationId: Int? = null
     ): Response<IzinListResponse>
 
     @PUT("api/izin/{id}/status")
@@ -346,15 +153,15 @@ interface PoncaApiService {
     @GET("api/admin/report")
     suspend fun getReport(
         @Header("Authorization") token: String,
-        @retrofit2.http.Query("startDate") startDate: String? = null,
-        @retrofit2.http.Query("endDate") endDate: String? = null,
-        @retrofit2.http.Query("locationId") locationId: Int? = null
+        @Query("startDate") startDate: String? = null,
+        @Query("endDate") endDate: String? = null,
+        @Query("locationId") locationId: Int? = null
     ): Response<ReportResponse>
 
     @GET("api/admin/geofence")
     suspend fun getGeofence(
         @Header("Authorization") token: String,
-        @retrofit2.http.Query("id") id: Int? = null
+        @Query("id") id: Int? = null
     ): Response<GeofenceResponse>
 
     @POST("api/admin/geofence")
@@ -391,9 +198,8 @@ interface PoncaApiService {
     @GET("api/admin/salary-report")
     suspend fun getSalaryReport(
         @Header("Authorization") token: String,
-        @retrofit2.http.Query("startDate") startDate: String,
-        @retrofit2.http.Query("endDate") endDate: String,
-        @retrofit2.http.Query("locationId") locationId: Int? = null
+        @Query("startDate") startDate: String,
+        @Query("endDate") endDate: String,
+        @Query("locationId") locationId: Int? = null
     ): Response<SalaryReportResponse>
 }
-

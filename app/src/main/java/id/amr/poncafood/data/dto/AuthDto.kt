@@ -1,0 +1,32 @@
+package id.amr.poncafood.data.dto
+
+data class LoginRequest(val email: String, val password: String)
+data class LoginResponse(val token: String, val user: UserDto)
+data class UserDto(val id: Int, val nama: String, val role: String, val fotoReferensi: String?)
+
+data class RegisterFaceRequest(val fotoWajah: String, val targetUserId: Int? = null)
+
+data class UserProfileResponse(
+    val id: Int,
+    val nik: String,
+    val nama: String,
+    val email: String,
+    val jabatan: String,
+    val role: String,
+    val fotoProfil: String?,
+    val jamMasukKerja: String?,
+    val jamKeluarKerja: String?,
+    val faceReverificationStatus: String?,
+    val createdAt: String?
+)
+
+data class FaceReverificationUserDto(
+    val id: Int,
+    val nik: String,
+    val nama: String,
+    val jabatan: String?,
+    val fotoProfil: String?,
+    val faceReverificationStatus: String
+)
+
+data class FaceReverificationListResponse(val data: List<FaceReverificationUserDto>)
