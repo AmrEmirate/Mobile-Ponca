@@ -34,6 +34,10 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -1333,96 +1337,25 @@ fun EmployeeDialog(
                     FormField(label = "Email", value = email, onValueChange = { email = it }, placeholder = "nama@gmail.com", keyboardType = KeyboardType.Email)
 
                     // Jabatan dropdown
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Jabatan", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
-                        var expanded by remember { mutableStateOf(false) }
-                        val jabatanOptions = listOf("admin", "Karyawan")
-
-                        Box(modifier = Modifier.fillMaxWidth()) {
-                            OutlinedTextField(
-                                value = jabatan,
-                                onValueChange = {},
-                                readOnly = true,
-                                placeholder = { Text("Pilih Jabatan", color = Color.Gray, fontSize = 14.sp) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth().height(52.dp),
-                                shape = RoundedCornerShape(10.dp),
-                                trailingIcon = {
-                                    IconButton(onClick = { expanded = !expanded }) {
-                                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Dropdown", tint = Color.Gray)
-                                    }
-                                },
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    unfocusedBorderColor = md_theme_light_outlineVariant,
-                                    focusedBorderColor = md_theme_light_primaryContainer
-                                ),
-                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
-                            )
-                            Box(modifier = Modifier.matchParentSize().clickable { expanded = true })
-
-                            DropdownMenu(
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false },
-                                modifier = Modifier.fillMaxWidth(0.85f).background(Color.White)
-                            ) {
-                                jabatanOptions.forEach { option ->
-                                    DropdownMenuItem(
-                                        text = { Text(option) },
-                                        onClick = {
-                                            jabatan = option
-                                            expanded = false
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    PoncaSelectBox(
+                        label = "Jabatan",
+                        value = jabatan,
+                        placeholder = "Pilih Jabatan",
+                        options = listOf("admin", "Karyawan"),
+                        onOptionSelected = { jabatan = it }
+                    )
 
                     // Lokasi Penugasan dropdown
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Lokasi Penugasan (Pabrik / Outlet)", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
-                        var expandedLokasi by remember { mutableStateOf(false) }
-                        val selectedLokasiObj = lokasiList.find { it.id == selectedLokasiId }
-
-                        Box(modifier = Modifier.fillMaxWidth()) {
-                            OutlinedTextField(
-                                value = selectedLokasiObj?.let { "[${it.tipe}] ${it.namaPlace}" } ?: "Pilih Lokasi Penugasan",
-                                onValueChange = {},
-                                readOnly = true,
-                                placeholder = { Text("Pilih Lokasi", color = Color.Gray, fontSize = 14.sp) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth().height(52.dp),
-                                shape = RoundedCornerShape(10.dp),
-                                trailingIcon = {
-                                    IconButton(onClick = { expandedLokasi = !expandedLokasi }) {
-                                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Dropdown", tint = Color.Gray)
-                                    }
-                                },
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    unfocusedBorderColor = md_theme_light_outlineVariant,
-                                    focusedBorderColor = md_theme_light_primaryContainer
-                                ),
-                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
-                            )
-                            Box(modifier = Modifier.matchParentSize().clickable { expandedLokasi = true })
-
-                            DropdownMenu(
-                                expanded = expandedLokasi,
-                                onDismissRequest = { expandedLokasi = false },
-                                modifier = Modifier.fillMaxWidth(0.85f).background(Color.White)
-                            ) {
-                                lokasiList.forEach { option ->
-                                    DropdownMenuItem(
-                                        text = { Text("[${option.tipe}] ${option.namaPlace}") },
-                                        onClick = {
-                                            selectedLokasiId = option.id
-                                            expandedLokasi = false
-                                        }
-                                    )
-                                }
-                            }
+                    val selectedLokasiObj = lokasiList.find { it.id == selectedLokasiId }
+                    PoncaSelectBox(
+                        label = "Lokasi Penugasan (Pabrik / Outlet)",
+                        value = selectedLokasiObj?.let { "[${it.tipe}] ${it.namaPlace}" } ?: "",
+                        placeholder = "Pilih Lokasi Penugasan",
+                        options = lokasiList.map { "[${it.tipe}] ${it.namaPlace}" },
+                        onOptionSelected = { selected ->
+                            selectedLokasiId = lokasiList.find { "[${it.tipe}] ${it.namaPlace}" == selected }?.id
                         }
-                    }
+                    )
 
                     HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
 
@@ -1475,86 +1408,30 @@ fun EmployeeDialog(
                     FormField(label = "Gaji Perhari (Rp)", value = gajiPerhari, onValueChange = { gajiPerhari = it }, placeholder = "0", keyboardType = KeyboardType.Number)
 
                     // Hari Kerja dropdown
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Hari Masuk", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
-                        var expandedHari by remember { mutableStateOf(false) }
-                        val hariOptions = listOf("Senin sampai Sabtu", "Senin sampai Jumat")
-
-                        Box(modifier = Modifier.fillMaxWidth()) {
-                            OutlinedTextField(
-                                value = hariKerja,
-                                onValueChange = {},
-                                readOnly = true,
-                                placeholder = { Text("Pilih Hari Masuk", color = Color.Gray, fontSize = 14.sp) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth().height(52.dp),
-                                shape = RoundedCornerShape(10.dp),
-                                trailingIcon = {
-                                    IconButton(onClick = { expandedHari = !expandedHari }) {
-                                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Dropdown", tint = Color.Gray)
-                                    }
-                                },
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    unfocusedBorderColor = md_theme_light_outlineVariant,
-                                    focusedBorderColor = md_theme_light_primaryContainer
-                                ),
-                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
-                            )
-                            Box(modifier = Modifier.matchParentSize().clickable { expandedHari = true })
-
-                            DropdownMenu(
-                                expanded = expandedHari,
-                                onDismissRequest = { expandedHari = false },
-                                modifier = Modifier.fillMaxWidth(0.85f).background(Color.White)
-                            ) {
-                                hariOptions.forEach { option ->
-                                    DropdownMenuItem(
-                                        text = { Text(option) },
-                                        onClick = {
-                                            hariKerja = option
-                                            expandedHari = false
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    PoncaSelectBox(
+                        label = "Hari Masuk",
+                        value = hariKerja,
+                        placeholder = "Pilih Hari Masuk",
+                        options = listOf("Senin sampai Sabtu", "Senin sampai Jumat"),
+                        onOptionSelected = { hariKerja = it }
+                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Jam Masuk", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
-                            OutlinedTextField(
+                        Column(modifier = Modifier.weight(1f)) {
+                            PoncaTimePicker(
+                                label = "Jam Masuk",
                                 value = jamMasuk,
-                                onValueChange = { jamMasuk = it },
-                                placeholder = { Text("08:00", color = Color.Gray, fontSize = 14.sp) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth().height(52.dp),
-                                shape = RoundedCornerShape(10.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    unfocusedBorderColor = md_theme_light_outlineVariant,
-                                    focusedBorderColor = md_theme_light_primaryContainer
-                                ),
-                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
+                                onValueChange = { jamMasuk = it }
                             )
                         }
-
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Jam Keluar", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
-                            OutlinedTextField(
+                        Column(modifier = Modifier.weight(1f)) {
+                            PoncaTimePicker(
+                                label = "Jam Keluar",
                                 value = jamKeluar,
-                                onValueChange = { jamKeluar = it },
-                                placeholder = { Text("17:00", color = Color.Gray, fontSize = 14.sp) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth().height(52.dp),
-                                shape = RoundedCornerShape(10.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    unfocusedBorderColor = md_theme_light_outlineVariant,
-                                    focusedBorderColor = md_theme_light_primaryContainer
-                                ),
-                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
+                                onValueChange = { jamKeluar = it }
                             )
                         }
                     }
@@ -1653,5 +1530,315 @@ private fun FormField(
             ),
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
         )
+    }
+}
+
+// ============================================================
+// PoncaSelectBox — Styled dropdown sesuai design system Ponca
+// ============================================================
+@Composable
+private fun PoncaSelectBox(
+    label: String,
+    value: String,
+    placeholder: String,
+    options: List<String>,
+    onOptionSelected: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val arrowAngle by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        label = "arrow_rotation"
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = industrial_gray,
+            fontWeight = FontWeight.SemiBold
+        )
+
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Surface(
+                onClick = { expanded = !expanded },
+                shape = RoundedCornerShape(10.dp),
+                color = surface_container_lowest,
+                border = androidx.compose.foundation.BorderStroke(
+                    width = if (expanded) 1.5.dp else 1.dp,
+                    color = if (expanded) md_theme_light_primaryContainer else md_theme_light_outlineVariant
+                ),
+                modifier = Modifier.fillMaxWidth().height(52.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight()
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = value.ifBlank { placeholder },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (value.isBlank()) Color.Gray else MaterialTheme.colorScheme.onSurface,
+                        fontSize = 14.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(
+                        imageVector = Icons.Default.KeyboardArrowDown,
+                        contentDescription = "Dropdown arrow",
+                        tint = if (expanded) md_theme_light_primaryContainer else industrial_gray,
+                        modifier = Modifier
+                            .size(20.dp)
+                            .rotate(arrowAngle)
+                    )
+                }
+            }
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                modifier = Modifier
+                    .fillMaxWidth(0.85f)
+                    .background(
+                        color = Color.White,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+            ) {
+                options.forEach { option ->
+                    val isSelected = option == value
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = option,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (isSelected) md_theme_light_primary else MaterialTheme.colorScheme.onSurface,
+                                fontSize = 14.sp
+                            )
+                        },
+                        leadingIcon = {
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = "Selected",
+                                    tint = md_theme_light_primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            } else {
+                                Spacer(modifier = Modifier.size(18.dp))
+                            }
+                        },
+                        onClick = {
+                            onOptionSelected(option)
+                            expanded = false
+                        },
+                        colors = MenuDefaults.itemColors(
+                            textColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        modifier = Modifier.background(
+                            if (isSelected) md_theme_light_primaryContainer.copy(alpha = 0.08f)
+                            else Color.Transparent
+                        )
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ============================================================
+// PoncaTimePicker — Time picker sesuai design system Ponca
+// ============================================================
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PoncaTimePicker(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit
+) {
+    var showDialog by remember { mutableStateOf(false) }
+
+    // Parse HH:mm
+    val parts = value.split(":")
+    val initHour = parts.getOrNull(0)?.toIntOrNull() ?: 8
+    val initMinute = parts.getOrNull(1)?.toIntOrNull() ?: 0
+
+    val timePickerState = rememberTimePickerState(
+        initialHour = initHour,
+        initialMinute = initMinute,
+        is24Hour = true
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = industrial_gray,
+            fontWeight = FontWeight.SemiBold
+        )
+
+        Surface(
+            onClick = { showDialog = true },
+            shape = RoundedCornerShape(10.dp),
+            color = surface_container_lowest,
+            border = androidx.compose.foundation.BorderStroke(
+                width = 1.dp,
+                color = md_theme_light_outlineVariant
+            ),
+            modifier = Modifier.fillMaxWidth().height(52.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = value.ifBlank { "--:--" },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (value.isBlank()) Color.Gray else MaterialTheme.colorScheme.onSurface,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Icon(
+                    imageVector = Icons.Outlined.Schedule,
+                    contentDescription = "Pilih waktu",
+                    tint = md_theme_light_primary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+
+    if (showDialog) {
+        Dialog(
+            onDismissRequest = { showDialog = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth(0.92f)
+                    .wrapContentHeight(),
+                shape = RoundedCornerShape(20.dp),
+                color = Color.White,
+                shadowElevation = 12.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // Header
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(md_theme_light_primaryContainer.copy(alpha = 0.2f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Schedule,
+                                    contentDescription = null,
+                                    tint = md_theme_light_primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                            Column {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "Format 24 jam",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = industrial_gray
+                                )
+                            }
+                        }
+                        IconButton(
+                            onClick = { showDialog = false },
+                            modifier = Modifier.size(24.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = "Tutup",
+                                tint = industrial_gray
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
+
+                    // Time Picker
+                    TimePicker(
+                        state = timePickerState,
+                        colors = TimePickerDefaults.colors(
+                            clockDialColor = surface_container_low,
+                            selectorColor = md_theme_light_primary,
+                            containerColor = Color.White,
+                            periodSelectorSelectedContainerColor = md_theme_light_primaryContainer,
+                            periodSelectorSelectedContentColor = md_theme_light_onPrimaryContainer,
+                            timeSelectorSelectedContainerColor = md_theme_light_primaryContainer,
+                            timeSelectorSelectedContentColor = md_theme_light_onPrimaryContainer
+                        )
+                    )
+
+                    HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
+
+                    // Buttons
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { showDialog = false },
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp, md_theme_light_outlineVariant
+                            ),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = industrial_gray
+                            )
+                        ) {
+                            Text("Batal", fontWeight = FontWeight.Bold)
+                        }
+                        Button(
+                            onClick = {
+                                val h = timePickerState.hour.toString().padStart(2, '0')
+                                val m = timePickerState.minute.toString().padStart(2, '0')
+                                onValueChange("$h:$m")
+                                showDialog = false
+                            },
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = md_theme_light_primaryContainer,
+                                contentColor = md_theme_light_onPrimaryContainer
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                        ) {
+                            Text("Pilih", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
