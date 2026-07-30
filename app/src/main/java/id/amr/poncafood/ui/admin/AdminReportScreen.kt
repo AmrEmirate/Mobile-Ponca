@@ -238,7 +238,7 @@ fun AdminReportTab(
     val filteredList = when (selectedFilter) {
         "Tepat Waktu" -> reportList.filter { it.status == "TEPAT_WAKTU" }
         "Terlambat" -> reportList.filter { it.status == "TERLAMBAT" }
-        "Absen" -> reportList.filter { it.status == "ALPA" }
+        "Absen" -> reportList.filter { it.status == "ALPA" || it.status == "IZIN" || it.status == "SAKIT" || it.status == "CUTI" }
         else -> reportList
     }
 
@@ -281,7 +281,7 @@ fun AdminReportTab(
             // Summary statistics
             val totalHadir = reportList.count { it.status == "TEPAT_WAKTU" || it.status == "TERLAMBAT" }
             val totalTerlambat = reportList.count { it.status == "TERLAMBAT" }
-            val totalAlpa = reportList.count { it.status == "ALPA" }
+            val totalAlpa = reportList.count { it.status == "ALPA" || it.status == "IZIN" || it.status == "SAKIT" || it.status == "CUTI" }
             val totalRecords = if (reportList.isEmpty()) 1 else reportList.size
             
             // Stats row - 3 mini cards
