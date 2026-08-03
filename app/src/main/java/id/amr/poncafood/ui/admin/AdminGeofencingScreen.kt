@@ -60,6 +60,7 @@ fun AdminGeofencingScreen(
     var longitude by remember(geofence) { mutableStateOf(geofence.longitude.toString()) }
     var radius by remember(geofence) { mutableFloatStateOf(geofence.radius) }
     var radiusText by remember(geofence) { mutableStateOf(geofence.radius.toInt().toString()) }
+    var namaPlaceState by remember(geofence) { mutableStateOf(geofence.namaPlace ?: "") }
 
     val lokasiList by viewModel.lokasiList.collectAsState()
     var selectedLokasiId by remember { mutableStateOf<Int?>(null) }
@@ -82,6 +83,7 @@ fun AdminGeofencingScreen(
         if (lokasiList.isNotEmpty() && selectedLokasiId == null) {
             selectedLokasiId = lokasiList.first().id
             val first = lokasiList.first()
+            namaPlaceState = first.namaPlace
             latitude = first.latitude.toString()
             longitude = first.longitude.toString()
             radius = first.radius
@@ -251,6 +253,7 @@ fun AdminGeofencingScreen(
                                         text = { Text("[${item.tipe}] ${item.namaPlace}") },
                                         onClick = {
                                             selectedLokasiId = item.id
+                                            namaPlaceState = item.namaPlace
                                             latitude = item.latitude.toString()
                                             longitude = item.longitude.toString()
                                             radius = item.radius
@@ -273,6 +276,7 @@ fun AdminGeofencingScreen(
                     OutlinedButton(
                         onClick = {
                             geofence.let {
+                                namaPlaceState = it.namaPlace ?: ""
                                 latitude = it.latitude.toString()
                                 longitude = it.longitude.toString()
                                 radius = it.radius
@@ -299,15 +303,17 @@ fun AdminGeofencingScreen(
                             }
                             
                             val activeLokasi = lokasiList.find { it.id == selectedLokasiId }
+                            val updatedName = namaPlaceState.ifBlank { activeLokasi?.namaPlace ?: "Pabrik Utama" }
                             viewModel.updateGeofence(
                                 id = selectedLokasiId,
-                                namaPlace = activeLokasi?.namaPlace,
+                                namaPlace = updatedName,
                                 tipe = activeLokasi?.tipe,
                                 latitude = lat,
                                 longitude = lng,
                                 radius = radius
                             ) {
-                                android.widget.Toast.makeText(context, "Pengaturan lokasi ${activeLokasi?.namaPlace ?: ""} berhasil disimpan", android.widget.Toast.LENGTH_SHORT).show()
+                                viewModel.fetchLokasis(force = true)
+                                android.widget.Toast.makeText(context, "Pengaturan lokasi $updatedName berhasil disimpan", android.widget.Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier.weight(1f).height(48.dp),
@@ -350,20 +356,17 @@ fun AdminGeofencingScreen(
                     GoogleMap(
                         modifier = Modifier.fillMaxSize(),
                         cameraPositionState = cameraPositionState,
-                        uiSettings = MapUiSettings(
-                            zoomControlsEnabled = true,
-                            myLocationButtonEnabled = true
-                        )
+                        uiSettings = MapUiSettings(zoomControlsEnabled = true)
                     ) {
                         Marker(
                             state = MarkerState(position = centerLatLng),
-                            title = "Center Point"
+                            title = namaPlaceState.ifBlank { geofence.namaPlace ?: "Office" }
                         )
                         MapCircle(
                             center = centerLatLng,
                             radius = radius.toDouble(),
-                            fillColor = success_color.copy(alpha = 0.2f),
-                            strokeColor = success_color,
+                            fillColor = Color(0x334CAF50),
+                            strokeColor = Color(0xFF4CAF50),
                             strokeWidth = 2f
                         )
                     }
@@ -389,15 +392,35 @@ fun AdminGeofencingScreen(
                                     .background(md_theme_light_primaryContainer.copy(alpha = 0.2f)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("📌", fontSize = 18.sp)
+                                Text("📍", fontSize = 18.sp)
                             }
                             Text(
-                                text = "Center Point",
+                                text = "Center Point & Nama Lokasi",
                                 style = MaterialTheme.typography.headlineSmall
                             )
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
+
+                        // Nama Lokasi
+                        Text(
+                            text = "Nama Lokasi / Pabrik / Outlet",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = md_theme_light_onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        OutlinedTextField(
+                            value = namaPlaceState,
+                            onValueChange = { namaPlaceState = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = md_theme_light_primaryContainer,
+                                unfocusedBorderColor = md_theme_light_outlineVariant
+                            )
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
 
                         // Latitude
                         Text(
