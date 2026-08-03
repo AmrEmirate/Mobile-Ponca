@@ -281,6 +281,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         lastTargetUserId = null
         lastMonth = null
         lastYear = null
+        cache.clearAll()
     }
 }
 

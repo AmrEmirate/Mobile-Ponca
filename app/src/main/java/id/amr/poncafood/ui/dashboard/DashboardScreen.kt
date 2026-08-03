@@ -81,9 +81,9 @@ fun DashboardScreen(
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
-            viewModel.loadProfile(token)
-            viewModel.loadHistory(token)
-            viewModel.loadGeofence(token)
+            viewModel.loadProfile(token, force = true)
+            viewModel.loadHistory(token, force = true)
+            viewModel.loadGeofence(token, force = true)
         }
     }
 

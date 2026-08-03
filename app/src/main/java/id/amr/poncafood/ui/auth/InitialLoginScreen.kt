@@ -42,6 +42,10 @@ fun InitialLoginScreen(
     val context = LocalContext.current
     val securityManager = remember { SecurityManager(context) }
     
+    LaunchedEffect(Unit) {
+        securityManager.clearAll()
+    }
+
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }

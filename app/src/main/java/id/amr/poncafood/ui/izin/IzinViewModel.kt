@@ -51,13 +51,12 @@ class IzinViewModel(application: Application) : AndroidViewModel(application) {
                 val cachedList: List<IzinItemResponse> = gson.fromJson(cached, type)
                 _myIzinList.value = cachedList
                 izinLoaded = true
-                if (!force) return // Cache ada, tidak perlu fetch API
             }
         } catch (e: Exception) {
             // Ignore cache parse errors
         }
 
-        // Fetch dari API hanya jika cache kosong atau force=true
+        // Fetch dari API di background
         viewModelScope.launch {
             try {
                 val response = api.getMyIzin("Bearer $token", targetUserId)
