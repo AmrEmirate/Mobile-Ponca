@@ -21,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import id.amr.poncafood.R
 import id.amr.poncafood.ui.components.PoncaBottomBar
+import id.amr.poncafood.ui.components.PoncaTopBar
 import id.amr.poncafood.ui.theme.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.platform.LocalContext
@@ -71,7 +72,7 @@ fun ProfilScreen(
     Scaffold(
         topBar = {
             // Top bar with logo + notification
-            id.amr.poncafood.ui.components.PoncaTopBar(
+            PoncaTopBar(
                 showNotification = true,
                 showProfile = true,
                 profilePhotoUrl = profile?.fotoProfil
@@ -385,7 +386,11 @@ fun ProfilScreen(
                                     .clickable(enabled = profile?.faceReverificationStatus != "PENDING") {
                                         val t = securityManager.getToken() ?: ""
                                         if (t.isNotEmpty()) {
-                                            viewModel.requestFaceReverification(t)
+                                            if (profile?.faceReverificationStatus == "APPROVED") {
+                                                onNavigateToFaceRegistration(t)
+                                            } else {
+                                                viewModel.requestFaceReverification(t)
+                                            }
                                         }
                                     }
                                     .padding(12.dp),

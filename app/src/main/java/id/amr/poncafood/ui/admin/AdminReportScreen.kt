@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,8 +28,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import id.amr.poncafood.data.api.ApiClient
 import id.amr.poncafood.data.dto.*
 import id.amr.poncafood.data.local.SecurityManager
-import androidx.compose.material3.Tab
-import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -40,6 +36,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import id.amr.poncafood.ui.components.PoncaTopBar
+import id.amr.poncafood.ui.components.PoncaBottomBar
+import id.amr.poncafood.ui.dashboard.DashboardViewModel
 import id.amr.poncafood.ui.theme.*
 
 @Composable
@@ -62,7 +60,7 @@ fun AdminReportScreen(
         factory = AdminReportViewModel.Factory(securityManager, context)
     )
     val verifWajahViewModel: AdminVerifWajahViewModel = viewModel()
-    val dashboardViewModel: id.amr.poncafood.ui.dashboard.DashboardViewModel = viewModel()
+    val dashboardViewModel: DashboardViewModel = viewModel()
     val profile by dashboardViewModel.profileState.collectAsState()
 
     val history by dashboardViewModel.historyState.collectAsState()
@@ -85,7 +83,7 @@ fun AdminReportScreen(
 
     Scaffold(
         topBar = {
-            id.amr.poncafood.ui.components.PoncaTopBar(
+            PoncaTopBar(
                 showNotification = true,
                 showProfile = true,
                 profilePhotoUrl = profile?.fotoProfil,
@@ -93,7 +91,7 @@ fun AdminReportScreen(
             )
         },
         bottomBar = {
-            id.amr.poncafood.ui.components.PoncaBottomBar(
+            PoncaBottomBar(
                 currentRoute = "admin_report",
                 userRole = "ADMIN",
                 onNavigate = { route ->
@@ -198,7 +196,7 @@ fun AdminReportScreen(
             HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
             
             when (selectedTabIndex) {
-                0 -> AdminReportTab(onNavigateToGeofencing, reportViewModel)
+                0 -> AdminReportTab(reportViewModel)
                 1 -> AdminEmployeeTab(employeeViewModel)
                 2 -> AdminIzinTab(securityManager.getToken() ?: "", izinViewModel)
                 3 -> AdminSalaryReportTab(reportViewModel)
@@ -210,7 +208,6 @@ fun AdminReportScreen(
 
 @Composable
 fun AdminReportTab(
-    onNavigateToGeofencing: () -> Unit = {},
     viewModel: AdminReportViewModel
 ) {
     val context = LocalContext.current

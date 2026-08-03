@@ -6,7 +6,6 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import id.amr.poncafood.data.api.PoncaApiService
 import id.amr.poncafood.data.api.ApiClient
 import id.amr.poncafood.data.dto.*
 import id.amr.poncafood.data.local.SecurityManager

@@ -9,7 +9,6 @@ import id.amr.poncafood.data.dto.*
 import id.amr.poncafood.data.local.SecurityManager
 import id.amr.poncafood.data.local.OfflineCacheManager
 import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -106,7 +105,7 @@ class AdminReportViewModel(
     private val _lokasiList = MutableStateFlow<List<MasterLokasiDto>>(emptyList())
     val lokasiList: StateFlow<List<MasterLokasiDto>> = _lokasiList.asStateFlow()
 
-    fun fetchLokasis(force: Boolean = false) {
+    fun fetchLokasis() {
         viewModelScope.launch {
             try {
                 val token = securityManager.getToken() ?: ""
@@ -115,7 +114,7 @@ class AdminReportViewModel(
                     val list = response.body()?.data ?: emptyList()
                     _lokasiList.value = list
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // Ignore error
             }
         }
@@ -139,7 +138,7 @@ class AdminReportViewModel(
                 val req = CreateLokasiRequest(namaPlace, tipe, alamat, latitude, longitude, radius, timezone)
                 val res = api.createLokasi("Bearer $token", req)
                 if (res.isSuccessful) {
-                    fetchLokasis(force = true)
+                    fetchLokasis()
                     onSuccess()
                 } else {
                     _error.value = res.errorBody()?.string() ?: "Gagal membuat lokasi baru"
@@ -220,7 +219,7 @@ class AdminReportViewModel(
                         timezone = timezone
                     )
                     _geofence.value = newGeofence
-                    fetchLokasis(force = true)
+                    fetchLokasis()
                     onSuccess.invoke()
                 } else {
                     _error.value = "Failed to update geofence"

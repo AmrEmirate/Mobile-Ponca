@@ -13,9 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,7 +29,6 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.MapUiSettings
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import androidx.compose.ui.graphics.toArgb
 
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -371,13 +368,14 @@ fun AdminGeofencingScreen(
                         cameraPositionState.position = CameraPosition.fromLatLngZoom(centerLatLng, 16f)
                     }
 
+                    val markerState = remember(centerLatLng) { MarkerState(position = centerLatLng) }
                     GoogleMap(
                         modifier = Modifier.fillMaxSize(),
                         cameraPositionState = cameraPositionState,
                         uiSettings = MapUiSettings(zoomControlsEnabled = true)
                     ) {
                         Marker(
-                            state = MarkerState(position = centerLatLng),
+                            state = markerState,
                             title = namaPlaceState.ifBlank { geofence.namaPlace ?: "Office" }
                         )
                         MapCircle(

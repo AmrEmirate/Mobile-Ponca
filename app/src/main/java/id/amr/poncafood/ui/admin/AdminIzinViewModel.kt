@@ -7,7 +7,6 @@ import id.amr.poncafood.data.api.ApiClient
 import id.amr.poncafood.data.dto.*
 import id.amr.poncafood.data.local.OfflineCacheManager
 import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

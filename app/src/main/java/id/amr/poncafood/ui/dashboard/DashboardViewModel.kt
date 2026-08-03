@@ -89,10 +89,6 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun loadProfile(token: String, force: Boolean = false) {
-        if (!force && profileLoaded && _profileState.value != null) {
-            // Sudah ter-load di memori, tapi tetap refresh async dari server
-        }
-
         // Load from cache first for instant display
         if (_profileState.value == null) {
             try {
