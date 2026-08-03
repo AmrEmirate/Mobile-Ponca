@@ -48,6 +48,10 @@ fun InitialLoginScreen(
 
     val loginState by viewModel.loginState.collectAsState()
     
+    LaunchedEffect(Unit) {
+        securityManager.clearAll()
+    }
+    
     // UI Colors matching the design mockup
     val goldColor = Color(0xFFFFD200)
     val inputBgColor = Color(0xFFEDEDF0) // lighter gray for input background

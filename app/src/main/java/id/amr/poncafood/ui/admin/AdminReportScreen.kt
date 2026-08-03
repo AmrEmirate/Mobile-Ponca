@@ -72,8 +72,10 @@ fun AdminReportScreen(
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
-            dashboardViewModel.loadProfile(token, force = false)
-            dashboardViewModel.loadHistory(token, force = false)
+            dashboardViewModel.loadProfile(token, force = true)
+            dashboardViewModel.loadHistory(token, force = true)
+            reportViewModel.fetchReport(force = true)
+            verifWajahViewModel.fetchPendingRequests(token, force = true)
         }
     }
 
