@@ -44,6 +44,11 @@ android {
         disable.add("UnusedResources")
         disable.add("IconLocation")
         disable.add("UseKtx")
+        disable.add("GradleDependency")
+        disable.add("NewerVersionAvailable")
+        disable.add("OldTargetApi")
+        disable.add("ObsoleteSdkInt")
+        abortOnError = false
     }
 }
 

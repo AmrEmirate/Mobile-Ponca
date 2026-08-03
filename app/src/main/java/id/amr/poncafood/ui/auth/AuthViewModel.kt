@@ -3,7 +3,6 @@ package id.amr.poncafood.ui.auth
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import id.amr.poncafood.data.api.PoncaApiService
 import id.amr.poncafood.data.api.ApiClient
 import id.amr.poncafood.data.dto.*
 import kotlinx.coroutines.flow.MutableStateFlow
