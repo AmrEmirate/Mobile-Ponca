@@ -35,8 +35,8 @@ fun SalarySlipDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val todayDateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", Locale("id", "ID")))
-    val formatRupiah = { num: Int -> "Rp ${String.format(Locale("id", "ID"), "%,d", num)}" }
+    val todayDateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", Locale.forLanguageTag("id-ID")))
+    val formatRupiah = { num: Int -> "Rp ${String.format(Locale.forLanguageTag("id-ID"), "%,d", num)}" }
     val terbilangStr = convertToTerbilang(item.totalGaji.toLong()) + " Rupiah"
 
     Dialog(
@@ -296,7 +296,7 @@ private fun MiniStatBox(label: String, value: String, color: Color, modifier: Mo
 }
 
 private fun printSalarySlipHtml(context: Context, item: SalaryReportItemDto, todayStr: String, terbilangStr: String) {
-    val formatRupiah = { num: Int -> "Rp ${String.format(Locale("id", "ID"), "%,d", num)}" }
+    val formatRupiah = { num: Int -> "Rp ${String.format(Locale.forLanguageTag("id-ID"), "%,d", num)}" }
     val htmlContent = """
         <!DOCTYPE html>
         <html>
