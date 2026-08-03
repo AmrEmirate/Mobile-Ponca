@@ -97,7 +97,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                     _profileState.value = gson.fromJson(cached, UserProfileResponse::class.java)
                 }
             } catch (e: Exception) {
-                // Ignore cache parse errors
+                android.util.Log.w("DashboardViewModel", "Failed to parse cached profile", e)
             }
         }
 
@@ -107,9 +107,9 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val response = api.getProfile("Bearer $token")
                 if (response.isSuccessful) {
                     val profile = response.body()
-                    _profileState.value = profile
-                    profileLoaded = true
                     if (profile != null) {
+                        _profileState.value = profile
+                        profileLoaded = true
                         if (profile.serverTime != null) {
                             try {
                                 val serverTimeMillis = java.time.ZonedDateTime.parse(profile.serverTime).toInstant().toEpochMilli()
@@ -118,9 +118,11 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                         }
                         cache.saveJson(OfflineCacheManager.KEY_PROFILE, gson.toJson(profile))
                     }
+                } else {
+                    android.util.Log.e("DashboardViewModel", "loadProfile HTTP Error ${response.code()}: ${response.errorBody()?.string()}")
                 }
             } catch (e: Exception) {
-                // Offline — cache sudah di-load di atas
+                android.util.Log.e("DashboardViewModel", "loadProfile exception", e)
             }
         }
     }

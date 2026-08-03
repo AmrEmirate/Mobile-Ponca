@@ -77,7 +77,7 @@ class SecurityManager(context: Context) {
         }
     }
 
-    private fun decrypt(encryptedValue: String): String {
+    private fun decrypt(encryptedValue: String): String? {
         return try {
             val decoded = Base64.decode(encryptedValue, Base64.NO_WRAP)
             val secretKey = getOrCreateSecretKey() ?: return fallbackDecrypt(encryptedValue)
@@ -134,7 +134,7 @@ class SecurityManager(context: Context) {
         }
     }
 
-    private fun fallbackDecrypt(encryptedValue: String): String {
+    private fun fallbackDecrypt(encryptedValue: String): String? {
         return try {
             val decoded = Base64.decode(encryptedValue, Base64.NO_WRAP)
             val key = deriveFallbackKey()
@@ -160,7 +160,7 @@ class SecurityManager(context: Context) {
         }
     }
 
-    private fun legacyXorDecrypt(encryptedValue: String): String {
+    private fun legacyXorDecrypt(encryptedValue: String): String? {
         return try {
             val decoded = Base64.decode(encryptedValue, Base64.NO_WRAP)
             val deviceIdKey = getDeviceId()
@@ -168,9 +168,10 @@ class SecurityManager(context: Context) {
             for (i in decoded.indices) {
                 result[i] = (decoded[i].toInt() xor deviceIdKey[i % deviceIdKey.length].code).toChar()
             }
-            String(result)
+            val res = String(result)
+            if (res.startsWith("ey") || res.length < 500) res else null
         } catch (e: Exception) {
-            encryptedValue
+            null
         }
     }
 
@@ -180,7 +181,8 @@ class SecurityManager(context: Context) {
 
     fun getToken(): String? {
         val encrypted = sharedPreferences.getString(KEY_TOKEN, null) ?: return null
-        return decrypt(encrypted)
+        val decrypted = decrypt(encrypted)
+        return if (decrypted != null && decrypted.isNotBlank() && (decrypted.startsWith("ey") || !encrypted.contains("="))) decrypted else null
     }
 
     fun savePin(pin: String) {
