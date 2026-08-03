@@ -29,7 +29,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                     if ((loginRes.user.role == "KARYAWAN" || loginRes.user.role == "ADMIN") && loginRes.user.fotoReferensi == null) {
                         _loginState.value = LoginState.RequireFaceRegistration(loginRes.token, loginRes.user.role)
                     } else {
-                        _loginState.value = LoginState.Success(loginRes.token, loginRes.user.role)
+                        _loginState.value = LoginState.Success(loginRes.token, loginRes.user.role, loginRes.user)
                     }
                 } else {
                     _loginState.value = LoginState.Error("Login gagal: Kredensial tidak valid")
@@ -89,6 +89,6 @@ sealed class LoginState {
     object Idle : LoginState()
     object Loading : LoginState()
     data class RequireFaceRegistration(val token: String, val role: String) : LoginState()
-    data class Success(val token: String, val role: String) : LoginState()
+    data class Success(val token: String, val role: String, val user: UserDto? = null) : LoginState()
     data class Error(val message: String) : LoginState()
 }

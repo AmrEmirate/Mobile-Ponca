@@ -300,6 +300,18 @@ fun InitialLoginScreen(
             securityManager.clearAll()
             securityManager.saveToken(successState.token)
             securityManager.saveRole(successState.role)
+            if (successState.user != null) {
+                try {
+                    val cache = id.amr.poncafood.data.local.OfflineCacheManager(context)
+                    val initialProfile = id.amr.poncafood.data.dto.UserProfileResponse(
+                        id = successState.user.id,
+                        nama = successState.user.nama,
+                        role = successState.user.role,
+                        fotoProfil = successState.user.fotoProfil
+                    )
+                    cache.saveJson(id.amr.poncafood.data.local.OfflineCacheManager.KEY_PROFILE, com.google.gson.Gson().toJson(initialProfile))
+                } catch (e: Exception) { /* Ignore cache error */ }
+            }
             onLoginSuccess()
         } else if (loginState is LoginState.RequireFaceRegistration) {
             val requireFaceState = loginState as LoginState.RequireFaceRegistration

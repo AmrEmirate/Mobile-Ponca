@@ -4,7 +4,13 @@ import com.google.gson.annotations.SerializedName
 
 data class LoginRequest(val email: String, val password: String)
 data class LoginResponse(val token: String, val user: UserDto)
-data class UserDto(val id: Int, val nama: String, val role: String, val fotoReferensi: String?)
+data class UserDto(
+    val id: Int,
+    val nama: String,
+    val role: String,
+    val fotoReferensi: String? = null,
+    @SerializedName("foto_profil", alternate = ["fotoProfil"]) val fotoProfil: String? = null
+)
 
 data class RegisterFaceRequest(val fotoWajah: String, val targetUserId: Int? = null)
 

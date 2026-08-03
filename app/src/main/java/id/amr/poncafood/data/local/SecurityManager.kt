@@ -181,8 +181,8 @@ class SecurityManager(context: Context) {
 
     fun getToken(): String? {
         val encrypted = sharedPreferences.getString(KEY_TOKEN, null) ?: return null
-        val decrypted = decrypt(encrypted)
-        return if (decrypted != null && decrypted.isNotBlank() && (decrypted.startsWith("ey") || !encrypted.contains("="))) decrypted else null
+        val decrypted = decrypt(encrypted)?.trim()
+        return if (!decrypted.isNullOrEmpty()) decrypted else null
     }
 
     fun savePin(pin: String) {
