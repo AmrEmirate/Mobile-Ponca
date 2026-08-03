@@ -47,6 +47,11 @@ class OfflineCacheManager(context: Context) {
         const val KEY_ADMIN_IZIN_ALL = "cache_admin_izin_all"
         const val KEY_ADMIN_FACE_VERIF = "cache_admin_face_verif"
 
+        /** Key profile per userId */
+        fun profileKey(userId: Int?): String {
+            return "cache_profile_${userId ?: "self"}"
+        }
+
         /** Key history per userId/month/year */
         fun historyKey(userId: Int?, month: Int?, year: Int?): String {
             return "cache_history_${userId ?: "self"}_${month ?: "all"}_${year ?: "all"}"
