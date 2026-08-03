@@ -1,4 +1,4 @@
-package id.amr.poncafood.ui.auth
+package id.amr.poncafood.ui.auth
 
 import androidx.compose.foundation.BorderStroke
 

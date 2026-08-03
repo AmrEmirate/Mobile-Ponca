@@ -1,4 +1,4 @@
-package id.amr.poncafood.ui.admin
+package id.amr.poncafood.ui.admin
 
 import androidx.compose.foundation.BorderStroke
 
