@@ -64,7 +64,10 @@ data class SalaryReportItemDto(
     val totalHadir: Int = 0,
     val totalTelat: Int = 0,
     val totalIzin: Int = 0,
-    val totalGaji: Int = 0
+    val totalAlpa: Int = 0,
+    val totalGaji: Int = 0,
+    val startDate: String? = null,
+    val endDate: String? = null
 )
 
 data class SalaryReportResponse(val data: List<SalaryReportItemDto>)

@@ -803,11 +803,33 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
     val startDay = calendar.get(java.util.Calendar.DAY_OF_MONTH)
     
     fun formatD(y: Int, m: Int, d: Int) = String.format("%04d-%02d-%02d", y, m, d)
-    
+
     var startDateStr by remember { mutableStateOf(formatD(startYear, startMonth, startDay)) }
     var endDateStr by remember { mutableStateOf(formatD(endYear, endMonth, endDay)) }
     var selectedLocationId by remember { mutableStateOf<Int?>(null) }
-    
+    var periodMode by remember { mutableStateOf("WEEKLY") } // "WEEKLY", "MONTHLY", "CUSTOM"
+    var selectedSlipItem by remember { mutableStateOf<SalaryReportItemDto?>(null) }
+
+    fun setWeeklyPeriod() {
+        val now = java.time.LocalDate.now()
+        val monday = now.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        val sunday = monday.plusDays(6)
+        startDateStr = monday.toString()
+        endDateStr = sunday.toString()
+    }
+
+    fun setMonthlyPeriod() {
+        val now = java.time.LocalDate.now()
+        val firstDay = now.withDayOfMonth(1)
+        val lastDay = now.withDayOfMonth(now.lengthOfMonth())
+        startDateStr = firstDay.toString()
+        endDateStr = lastDay.toString()
+    }
+
+    LaunchedEffect(Unit) {
+        setWeeklyPeriod()
+    }
+
     var dbLokasiList by remember { mutableStateOf<List<MasterLokasiDto>>(emptyList()) }
 
     LaunchedEffect(Unit) {
@@ -833,6 +855,13 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
     var showStartDatePicker by remember { mutableStateOf(false) }
     var showEndDatePicker by remember { mutableStateOf(false) }
 
+    if (selectedSlipItem != null) {
+        SalarySlipDialog(
+            item = selectedSlipItem!!,
+            onDismiss = { selectedSlipItem = null }
+        )
+    }
+
     if (showStartDatePicker) {
         val datePickerState = rememberDatePickerState()
         DatePickerDialog(
@@ -843,6 +872,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                         val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
                         cal.timeInMillis = millis
                         startDateStr = formatD(cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.DAY_OF_MONTH))
+                        periodMode = "CUSTOM"
                     }
                     showStartDatePicker = false
                 }) {
@@ -867,6 +897,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                         val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
                         cal.timeInMillis = millis
                         endDateStr = formatD(cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.DAY_OF_MONTH))
+                        periodMode = "CUSTOM"
                     }
                     showEndDatePicker = false
                 }) {
@@ -937,6 +968,39 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                             text = "Periode Gaji",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    // Quick Period Filter Buttons (Mingguan / Bulanan / Kustom)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        FilterChip(
+                            selected = periodMode == "WEEKLY",
+                            onClick = {
+                                periodMode = "WEEKLY"
+                                setWeeklyPeriod()
+                            },
+                            label = { Text("Mingguan (Senin)", fontSize = 11.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = md_theme_light_primaryContainer,
+                                selectedLabelColor = md_theme_light_onPrimaryContainer
+                            ),
+                            modifier = Modifier.weight(1f)
+                        )
+                        FilterChip(
+                            selected = periodMode == "MONTHLY",
+                            onClick = {
+                                periodMode = "MONTHLY"
+                                setMonthlyPeriod()
+                            },
+                            label = { Text("Bulanan", fontSize = 11.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = md_theme_light_primaryContainer,
+                                selectedLabelColor = md_theme_light_onPrimaryContainer
+                            ),
+                            modifier = Modifier.weight(1f)
                         )
                     }
 
@@ -1175,12 +1239,23 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                         }
                                     }
                                 }
+
+                                // Cetak Slip Gaji Button
+                                OutlinedButton(
+                                    onClick = { selectedSlipItem = item },
+                                    modifier = Modifier.fillMaxWidth().height(40.dp),
+                                    shape = RoundedCornerShape(8.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = md_theme_light_primaryContainer),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primaryContainer)
+                                ) {
+                                    Text("🖨️ Cetak Slip Gaji", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
                         if (index < salaryList.size - 1) {
                             HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.3f))
                         }
                     }
-                }
             }
         }
+    }
