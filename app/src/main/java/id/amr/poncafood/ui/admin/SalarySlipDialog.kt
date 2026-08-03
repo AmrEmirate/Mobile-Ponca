@@ -1,10 +1,14 @@
 package id.amr.poncafood.ui.admin
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.print.PrintAttributes
 import android.print.PrintManager
+import android.util.Base64
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -17,14 +21,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import id.amr.poncafood.R
 import id.amr.poncafood.data.dto.SalaryReportItemDto
-import id.amr.poncafood.ui.theme.*
+import java.io.ByteArrayOutputStream
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -46,206 +52,204 @@ fun SalarySlipDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.90f)
+                .fillMaxHeight(0.92f)
                 .padding(vertical = 8.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(12.dp),
             color = Color.White,
-            shadowElevation = 8.dp
+            shadowElevation = 6.dp
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(20.dp)
             ) {
-                // Scrollable Slip Content
+                // Scrollable Slip Content (Hitam Putih Standar Perusahaan)
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // --- Header Perusahaan ---
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "PONCA FOOD",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Black,
-                            color = md_theme_light_primaryContainer,
-                            letterSpacing = 1.sp
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "Jl. Cabe V No.12, RT.2/RW.5, Pd. Cabe Ilir, Kec. Pamulang",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = industrial_gray,
-                            textAlign = TextAlign.Center
-                        )
-                        Text(
-                            text = "Kota Tangerang Selatan, Banten 15418",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = industrial_gray,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-
-                    HorizontalDivider(color = md_theme_light_outlineVariant, thickness = 1.5.dp)
-
-                    // --- Judul & Meta Dokumen ---
+                    // --- Header Kop Perusahaan (Hitam Putih + Logo Ponca) ---
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
                     ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.logo_ponca),
+                            contentDescription = "Logo Ponca Food",
+                            modifier = Modifier.height(44.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "SLIP GAJI KARYAWAN",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                text = "PONCA FOOD",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Black,
+                                color = Color.Black,
+                                letterSpacing = 1.sp
                             )
                             Text(
-                                text = "No: INV/SLIP/${item.id}/${item.startDate?.replace("-", "") ?: "001"}",
+                                text = "Jl. Cabe V No.12, RT.2/RW.5, Pd. Cabe Ilir, Pamulang",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = industrial_gray
+                                color = Color.DarkGray
                             )
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = md_theme_light_primaryContainer.copy(alpha = 0.15f)
-                        ) {
                             Text(
-                                text = todayDateStr,
+                                text = "Tangerang Selatan, Banten 15418",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = md_theme_light_primaryContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                color = Color.DarkGray
                             )
                         }
                     }
 
-                    // --- Data Karyawan & Periode ---
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = surface_container_lowest,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f))
+                    // Double line separator
+                    Column {
+                        HorizontalDivider(color = Color.Black, thickness = 2.dp)
+                        Spacer(modifier = Modifier.height(2.dp))
+                        HorizontalDivider(color = Color.Black, thickness = 1.dp)
+                    }
+
+                    // --- Title ---
+                    Text(
+                        text = "SLIP GAJI KARYAWAN",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Black,
+                        color = Color.Black,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    // --- Table Metadata Karyawan ---
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, Color.Black, RoundedCornerShape(4.dp))
+                            .background(Color.White)
+                            .padding(10.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Nama Karyawan:", style = MaterialTheme.typography.bodySmall, color = industrial_gray)
-                                Text(item.nama ?: "-", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                Text("No. Invoice", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                                Text(": INV/SLIP/${item.id}/${item.startDate?.replace("-", "") ?: "001"}", modifier = Modifier.weight(2f), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                             }
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("NIK:", style = MaterialTheme.typography.bodySmall, color = industrial_gray)
-                                Text(item.nik ?: "-", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                Text("Nama Karyawan", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                                Text(": ${item.nama ?: "-"}", modifier = Modifier.weight(2f), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                             }
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Jabatan:", style = MaterialTheme.typography.bodySmall, color = industrial_gray)
-                                Text(item.jabatan ?: "Karyawan", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                Text("NIK / Jabatan", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                                Text(": ${item.nik ?: "-"} / ${item.jabatan ?: "Karyawan"}", modifier = Modifier.weight(2f), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                             }
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Periode Gaji:", style = MaterialTheme.typography.bodySmall, color = industrial_gray)
-                                Text("${item.startDate ?: "-"} s/d ${item.endDate ?: "-"}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                Text("Periode Gaji", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                                Text(": ${item.startDate ?: "-"} s/d ${item.endDate ?: "-"}", modifier = Modifier.weight(2f), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
 
-                    // --- Rekap Kehadiran (4 Ringkasan) ---
-                    Text("Rekap Kehadiran", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    // --- Rekap Kehadiran ---
+                    Text("1. REKAP KEHADIRAN", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.Black)
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, Color.Black, RoundedCornerShape(4.dp))
+                            .background(Color(0xFFF8F8F8))
+                            .padding(8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        MiniStatBox("Hadir", "${item.totalHadir} hr", success_color, Modifier.weight(1f))
-                        MiniStatBox("Telat", "${item.totalTelat} hr", warning_color, Modifier.weight(1f))
-                        MiniStatBox("Izin", "${item.totalIzin} hr", Color(0xFF0288D1), Modifier.weight(1f))
-                        MiniStatBox("Alpa", "${item.totalAlpa} hr", md_theme_light_error, Modifier.weight(1f))
+                        BwStatCol("Hadir", "${item.totalHadir} Hari")
+                        BwStatCol("Terlambat", "${item.totalTelat} Hari")
+                        BwStatCol("Izin/Sakit", "${item.totalIzin} Hari")
+                        BwStatCol("Alpa", "${item.totalAlpa} Hari")
                     }
 
-                    // --- Tabel Perhitungan Gaji ---
-                    Text("Rincian Gaji", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = surface_container_lowest,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f))
+                    // --- Tabel Rincian Gaji (Penerimaan vs Potongan) ---
+                    Text("2. RINCIAN GAJI & PENERIMAAN", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.Black)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, Color.Black, RoundedCornerShape(4.dp))
                     ) {
-                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Gaji Pokok / Hari", style = MaterialTheme.typography.bodySmall, color = industrial_gray)
-                                Text(formatRupiah(item.gajiPerhari), style = MaterialTheme.typography.bodySmall)
+                        Column {
+                            // Table Header
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color(0xFFE0E0E0))
+                                    .padding(8.dp)
+                            ) {
+                                Text("KOMPONEN PENERIMAAN", modifier = Modifier.weight(2f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                Text("JUMLAH", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
                             }
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Subtotal Kehadiran (${item.totalHadir} Hari)", style = MaterialTheme.typography.bodySmall, color = industrial_gray)
-                                Text(formatRupiah(item.totalGaji), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-                            }
-                            HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.3f))
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Total Penerimaan Kotor", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
-                                Text(formatRupiah(item.totalGaji), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                            HorizontalDivider(color = Color.Black, thickness = 1.dp)
+
+                            // Rows
+                            TableRowItem("Gaji Pokok / Hari", formatRupiah(item.gajiPerhari))
+                            HorizontalDivider(color = Color.LightGray)
+                            TableRowItem("Subtotal Kehadiran (${item.totalHadir} Hari Kerja)", formatRupiah(item.totalGaji))
+                            HorizontalDivider(color = Color.Black, thickness = 1.dp)
+                            
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color(0xFFF5F5F5))
+                                    .padding(8.dp)
+                            ) {
+                                Text("TOTAL PENERIMAAN KOTOR", modifier = Modifier.weight(2f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                Text(formatRupiah(item.totalGaji), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
                             }
                         }
                     }
 
-                    // --- Take Home Pay Box ---
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = success_color.copy(alpha = 0.08f),
-                        border = androidx.compose.foundation.BorderStroke(1.5.dp, success_color)
+                    // --- Take Home Pay Box (Hitam Putih Standar) ---
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(2.dp, Color.Black, RoundedCornerShape(4.dp))
+                            .background(Color(0xFFF0F0F0))
+                            .padding(12.dp)
                     ) {
                         Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("TOTAL GAJI BERSIH (TAKE HOME PAY)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = success_color)
+                            Text("TOTAL GAJI BERSIH (TAKE HOME PAY)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.Black)
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 formatRupiah(item.totalGaji),
                                 style = MaterialTheme.typography.headlineLarge,
                                 fontWeight = FontWeight.Black,
-                                color = success_color
+                                color = Color.Black
                             )
-                            Text("Terbilang: $terbilangStr", style = MaterialTheme.typography.labelSmall, color = industrial_gray, textAlign = TextAlign.Center)
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text("Terbilang: $terbilangStr", style = MaterialTheme.typography.labelSmall, color = Color.DarkGray, textAlign = TextAlign.Center)
                         }
                     }
 
-                    // --- Tanda Tangan ---
+                    // --- Tanda Tangan Block ---
+                    Spacer(modifier = Modifier.height(8.dp))
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 12.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Penerima,", style = MaterialTheme.typography.bodySmall, color = industrial_gray)
-                            Spacer(modifier = Modifier.height(40.dp))
-                            Text(
-                                "(${item.nama ?: "Karyawan"})",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold
-                            )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                            Text("Penerima,", style = MaterialTheme.typography.bodySmall, color = Color.Black)
+                            Spacer(modifier = Modifier.height(44.dp))
+                            Text("(${item.nama ?: "Karyawan"})", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                         }
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Finance Ponca Food,", style = MaterialTheme.typography.bodySmall, color = industrial_gray)
-                            Spacer(modifier = Modifier.height(40.dp))
-                            Text(
-                                "( Finance Ponca Food )",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold
-                            )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                            Text("Tangerang Selatan, $todayDateStr", style = MaterialTheme.typography.bodySmall, color = Color.Black)
+                            Text("Finance Ponca Food,", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                            Spacer(modifier = Modifier.height(30.dp))
+                            Text("( Finance Ponca Food )", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // --- Action Buttons (Cetak PDF & Tutup) ---
+                // Action Buttons
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -253,9 +257,10 @@ fun SalarySlipDialog(
                     OutlinedButton(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f).height(46.dp),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(8.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.Black)
                     ) {
-                        Text("Tutup", fontWeight = FontWeight.Bold)
+                        Text("Tutup", fontWeight = FontWeight.Bold, color = Color.Black)
                     }
 
                     Button(
@@ -263,10 +268,10 @@ fun SalarySlipDialog(
                             printSalarySlipHtml(context, item, todayDateStr, terbilangStr)
                         },
                         modifier = Modifier.weight(1f).height(46.dp),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = md_theme_light_primaryContainer,
-                            contentColor = md_theme_light_onPrimaryContainer
+                            containerColor = Color.Black,
+                            contentColor = Color.White
                         )
                     ) {
                         Text("🖨️ Cetak PDF", fontWeight = FontWeight.Bold)
@@ -278,25 +283,37 @@ fun SalarySlipDialog(
 }
 
 @Composable
-private fun MiniStatBox(label: String, value: String, color: Color, modifier: Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
-        color = color.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.3f))
+private fun BwStatCol(label: String, value: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = Color.DarkGray)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = Color.Black)
+    }
+}
+
+@Composable
+private fun TableRowItem(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = color)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = industrial_gray)
-        }
+        Text(label, modifier = Modifier.weight(2f), style = MaterialTheme.typography.bodySmall, color = Color.Black)
+        Text(value, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End, color = Color.Black)
     }
 }
 
 private fun printSalarySlipHtml(context: Context, item: SalaryReportItemDto, todayStr: String, terbilangStr: String) {
     val formatRupiah = { num: Int -> "Rp ${String.format(Locale.forLanguageTag("id-ID"), "%,d", num)}" }
+
+    // Encode drawable/logo_ponca to base64 PNG data URL
+    val logoBase64 = try {
+        val bitmap = BitmapFactory.decodeResource(context.resources, R.drawable.logo_ponca)
+        val byteArrayOutputStream = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream)
+        val byteArray = byteArrayOutputStream.toByteArray()
+        "data:image/png;base64," + Base64.encodeToString(byteArray, Base64.NO_WRAP)
+    } catch (e: Exception) { "" }
+
     val htmlContent = """
         <!DOCTYPE html>
         <html>
@@ -304,107 +321,124 @@ private fun printSalarySlipHtml(context: Context, item: SalaryReportItemDto, tod
             <meta charset="utf-8">
             <title>Slip Gaji - ${item.nama}</title>
             <style>
-                body { font-family: sans-serif; padding: 24px; color: #333; }
-                .header { text-align: center; border-bottom: 2px solid #ea580c; padding-bottom: 12px; margin-bottom: 16px; }
-                .company-title { font-size: 22px; font-weight: bold; color: #ea580c; }
-                .address { font-size: 11px; color: #666; margin-top: 4px; }
-                .meta-table { width: 100%; margin-bottom: 16px; font-size: 13px; border-collapse: collapse; }
-                .meta-table td { padding: 4px; }
-                .section-title { font-weight: bold; font-size: 14px; margin-top: 16px; margin-bottom: 8px; color: #111; }
-                .rekap-grid { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-                .rekap-grid td { border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 12px; }
-                .table-gaji { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
-                .table-gaji th, .table-gaji td { border: 1px solid #ddd; padding: 8px; }
-                .table-gaji th { background-color: #f3f4f6; text-align: left; }
-                .total-box { border: 2px solid #16a34a; background-color: #f0fdf4; padding: 14px; text-align: center; border-radius: 8px; margin-bottom: 30px; }
-                .total-amount { font-size: 24px; font-weight: bold; color: #16a34a; margin: 4px 0; }
-                .signature-container { display: flex; justify-content: space-between; margin-top: 40px; }
-                .sign-box { text-align: center; width: 40%; font-size: 12px; }
-                .sign-space { height: 60px; }
+                @page { size: A4; margin: 15mm; }
+                body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #000; background: #fff; line-height: 1.4; padding: 10px; }
+                .kop { text-align: center; margin-bottom: 10px; }
+                .logo { height: 50px; margin-bottom: 4px; }
+                .company-title { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #000; text-transform: uppercase; }
+                .address { font-size: 11px; color: #333; }
+                .double-divider { border-top: 2px solid #000; border-bottom: 1px solid #000; height: 2px; margin: 10px 0 16px 0; }
+                .doc-title { text-align: center; font-size: 16px; font-weight: bold; text-transform: uppercase; margin-bottom: 14px; letter-spacing: 0.5px; }
+                .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px; border: 1px solid #000; }
+                .meta-table td { padding: 6px 10px; }
+                .section-header { font-size: 12px; font-weight: bold; text-transform: uppercase; margin-top: 14px; margin-bottom: 6px; border-bottom: 1px solid #000; padding-bottom: 2px; }
+                .rekap-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px; }
+                .rekap-table th, .rekap-table td { border: 1px solid #000; padding: 6px; text-align: center; }
+                .rekap-table th { background-color: #f0f0f0; }
+                .gaji-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px; }
+                .gaji-table th, .gaji-table td { border: 1px solid #000; padding: 7px 10px; }
+                .gaji-table th { background-color: #e0e0e0; text-align: left; }
+                .thp-box { border: 2px solid #000; background-color: #f5f5f5; padding: 12px; text-align: center; margin-bottom: 24px; }
+                .thp-title { font-size: 11px; font-weight: bold; letter-spacing: 0.5px; }
+                .thp-amount { font-size: 22px; font-weight: 900; margin: 4px 0; }
+                .terbilang { font-size: 11px; font-style: italic; color: #333; }
+                .sign-table { width: 100%; margin-top: 30px; font-size: 12px; border-collapse: collapse; }
+                .sign-table td { text-align: center; vertical-align: top; width: 50%; }
+                .sign-space { height: 50px; }
             </style>
         </head>
         <body>
-            <div class="header">
+            <div class="kop">
+                ${if (logoBase64.isNotEmpty()) "<img class='logo' src='$logoBase64' alt='Ponca Food'><br>" else ""}
                 <div class="company-title">PONCA FOOD</div>
                 <div class="address">Jl. Cabe V No.12, RT.2/RW.5, Pd. Cabe Ilir, Kec. Pamulang</div>
                 <div class="address">Kota Tangerang Selatan, Banten 15418</div>
             </div>
 
-            <h3 style="text-align: center; margin-bottom: 20px;">SLIP GAJI KARYAWAN</h3>
+            <div class="double-divider"></div>
+
+            <div class="doc-title">SLIP GAJI KARYAWAN</div>
 
             <table class="meta-table">
                 <tr>
-                    <td width="15%"><strong>Nama</strong></td>
-                    <td width="35%">: ${item.nama ?: "-"}</td>
-                    <td width="15%"><strong>No. Slip</strong></td>
-                    <td width="35%">: INV/SLIP/${item.id}/${item.startDate?.replace("-", "") ?: "001"}</td>
+                    <td width="20%"><strong>No. Invoice</strong></td>
+                    <td width="30%">: INV/SLIP/${item.id}/${item.startDate?.replace("-", "") ?: "001"}</td>
+                    <td width="20%"><strong>Tanggal Cetak</strong></td>
+                    <td width="30%">: $todayStr</td>
                 </tr>
                 <tr>
-                    <td><strong>NIK</strong></td>
-                    <td>: ${item.nik ?: "-"}</td>
-                    <td><strong>Tanggal Cetak</strong></td>
-                    <td>: $todayStr</td>
-                </tr>
-                <tr>
-                    <td><strong>Jabatan</strong></td>
-                    <td>: ${item.jabatan ?: "Karyawan"}</td>
+                    <td><strong>Nama Karyawan</strong></td>
+                    <td>: ${item.nama ?: "-"}</td>
                     <td><strong>Periode Gaji</strong></td>
                     <td>: ${item.startDate ?: "-"} s/d ${item.endDate ?: "-"}</td>
                 </tr>
-            </table>
-
-            <div class="section-title">Rekap Kehadiran</div>
-            <table class="rekap-grid">
                 <tr>
-                    <td><strong>Hadir</strong><br>${item.totalHadir} Hari</td>
-                    <td><strong>Terlambat</strong><br>${item.totalTelat} Hari</td>
-                    <td><strong>Izin</strong><br>${item.totalIzin} Hari</td>
-                    <td><strong>Alpa</strong><br>${item.totalAlpa} Hari</td>
+                    <td><strong>NIK / Jabatan</strong></td>
+                    <td colspan="3">: ${item.nik ?: "-"} / ${item.jabatan ?: "Karyawan"}</td>
                 </tr>
             </table>
 
-            <div class="section-title">Rincian Gaji & Penerimaan</div>
-            <table class="table-gaji">
+            <div class="section-header">1. Rekap Kehadiran</div>
+            <table class="rekap-table">
                 <thead>
                     <tr>
-                        <th>Komponen</th>
-                        <th>Keterangan</th>
-                        <th style="text-align: right;">Jumlah</th>
+                        <th>Hadir</th>
+                        <th>Terlambat</th>
+                        <th>Izin / Sakit</th>
+                        <th>Alpa</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Gaji Pokok Harian</td>
-                        <td>${formatRupiah(item.gajiPerhari)} / Hari</td>
+                        <td><strong>${item.totalHadir} Hari</strong></td>
+                        <td><strong>${item.totalTelat} Hari</strong></td>
+                        <td><strong>${item.totalIzin} Hari</strong></td>
+                        <td><strong>${item.totalAlpa} Hari</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="section-header">2. Rincian Gaji & Penerimaan</div>
+            <table class="gaji-table">
+                <thead>
+                    <tr>
+                        <th>Komponen Penerimaan</th>
+                        <th style="text-align: right;">Jumlah (Rp)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Gaji Pokok / Hari (${formatRupiah(item.gajiPerhari)})</td>
                         <td style="text-align: right;">${formatRupiah(item.gajiPerhari)}</td>
                     </tr>
                     <tr>
-                        <td>Subtotal Kehadiran</td>
-                        <td>${item.totalHadir} Hari Hadir Kerja</td>
+                        <td>Subtotal Kehadiran (${item.totalHadir} Hari Kerja)</td>
                         <td style="text-align: right;">${formatRupiah(item.totalGaji)}</td>
                     </tr>
-                    <tr style="font-weight: bold; background-color: #f9fafb;">
-                        <td colspan="2">Total Penerimaan Kotor</td>
+                    <tr style="font-weight: bold; background-color: #f0f0f0;">
+                        <td>TOTAL PENERIMAAN KOTOR</td>
                         <td style="text-align: right;">${formatRupiah(item.totalGaji)}</td>
                     </tr>
                 </tbody>
             </table>
 
-            <div class="total-box">
-                <div style="font-size: 11px; font-weight: bold; color: #16a34a;">TOTAL GAJI BERSIH (TAKE HOME PAY)</div>
-                <div class="total-amount">${formatRupiah(item.totalGaji)}</div>
-                <div style="font-size: 11px; color: #555;">Terbilang: $terbilangStr</div>
+            <div class="thp-box">
+                <div class="thp-title">TOTAL GAJI BERSIH (TAKE HOME PAY)</div>
+                <div class="thp-amount">${formatRupiah(item.totalGaji)}</div>
+                <div class="terbilang">Terbilang: $terbilangStr</div>
             </div>
 
-            <table style="width: 100%; margin-top: 40px; text-align: center; font-size: 12px;">
+            <table class="sign-table">
                 <tr>
-                    <td width="50%">
-                        Penerima,<br><br><br><br>
+                    <td>
+                        Penerima (Karyawan),<br>
+                        <div class="sign-space"></div>
                         <strong>(${item.nama ?: "Karyawan"})</strong>
                     </td>
-                    <td width="50%">
-                        Tangerang Selatan, ${todayStr}<br>
-                        <strong>Finance Ponca Food</strong>,<br><br><br><br>
+                    <td>
+                        Tangerang Selatan, $todayStr<br>
+                        <strong>Finance Ponca Food</strong>,<br>
+                        <div class="sign-space"></div>
                         <strong>( Finance Ponca Food )</strong>
                     </td>
                 </tr>
