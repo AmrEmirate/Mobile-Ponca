@@ -96,7 +96,7 @@ fun CameraScreen(
     val shiftDate = if (now.hour < 5) now.minusDays(1) else now
     val dateFormatterStr = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")
     val todayStr = shiftDate.format(dateFormatterStr)
-    val todayHistory = history.firstOrNull { it.tanggal.startsWith(todayStr) }
+    val todayHistory = history.firstOrNull { it.tanggal?.startsWith(todayStr) == true }
 
     val hasCheckedIn = todayHistory?.waktuMasuk != null
     val hasCheckedOut = todayHistory?.waktuKeluar != null

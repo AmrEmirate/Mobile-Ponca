@@ -73,7 +73,7 @@ fun DashboardScreen(
     val dateFormatterStr = remember { java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd") }
     val shiftDate = if (currentTime.hour < 5) currentTime.minusDays(1) else currentTime
     val todayStr = shiftDate.format(dateFormatterStr)
-    val todayHistory = history.firstOrNull { it.tanggal.startsWith(todayStr) }
+    val todayHistory = history.firstOrNull { it.tanggal?.startsWith(todayStr) == true }
     
     val dateFormatter = remember { java.time.format.DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", java.util.Locale.forLanguageTag("id-ID")) }
     val timeFormatter = remember { java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss") }

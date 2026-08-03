@@ -1,5 +1,7 @@
 package id.amr.poncafood.data.dto
 
+import com.google.gson.annotations.SerializedName
+
 data class CheckInRequest(val latitude: Double, val longitude: Double, val fotoWajah: String, val targetUserId: Int? = null)
 data class CheckInResponse(val message: String)
 
@@ -7,21 +9,21 @@ data class CheckOutRequest(val latitude: Double, val longitude: Double, val foto
 data class CheckOutResponse(val message: String)
 data class UploadFaceRequest(val fotoWajah: String)
 
-data class HistoryItemUser(val nama: String, val fotoProfil: String? = null)
+data class HistoryItemUser(val nama: String? = null, val fotoProfil: String? = null)
 
 data class HistoryItemResponse(
     val id: Int,
-    val tanggal: String,
-    val waktuMasuk: String?,
-    val waktuKeluar: String?,
-    val status: String,
+    val tanggal: String? = null,
+    val waktuMasuk: String? = null,
+    val waktuKeluar: String? = null,
+    val status: String? = null,
     val keteranganIzin: String? = null,
     val user: HistoryItemUser? = null
 )
 
 data class GeofenceDto(
     val id: Int? = null,
-    val namaPlace: String? = null,
+    @SerializedName("nama_place", alternate = ["namaPlace"]) val namaPlace: String? = null,
     val tipe: String? = null,
     val latitude: Double,
     val longitude: Double,

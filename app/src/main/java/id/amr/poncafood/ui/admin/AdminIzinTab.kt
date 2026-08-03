@@ -51,7 +51,7 @@ fun AdminIzinTab(
     }
 
     val locationChips = remember(dbLokasiList) {
-        listOf(null to "Semua Lokasi") + dbLokasiList.map { it.id to it.namaPlace }
+        listOf(null to "Semua Lokasi") + dbLokasiList.map { it.id to (it.namaPlace.ifEmpty { "Lokasi ${it.id}" }) }
     }
 
     val filteredList = when (selectedFilter) {

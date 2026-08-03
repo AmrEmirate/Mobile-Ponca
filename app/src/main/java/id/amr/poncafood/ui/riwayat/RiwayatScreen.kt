@@ -66,7 +66,7 @@ fun RiwayatScreen(
     val now = remember { java.time.LocalDateTime.now() }
     val shiftDate = if (now.hour < 5) now.minusDays(1) else now
     val todayStr = shiftDate.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
-    val todayHistory = history.firstOrNull { it.tanggal.startsWith(todayStr) }
+    val todayHistory = history.firstOrNull { it.tanggal?.startsWith(todayStr) == true }
 
     Scaffold(
         topBar = {
@@ -169,11 +169,12 @@ fun RiwayatScreen(
                 // Summary Bento Cards
                 val tepatWaktuCount = history.count { it.status == "TEPAT_WAKTU" }
                 val terlambatCount = history.count { it.status == "TERLAMBAT" }
-                val alphaCount = history.count { it.status == "ALPA" }
+                val izinCount = history.count { it.status == "IZIN" || it.status == "SAKIT" || it.status == "CUTI" || !it.keteranganIzin.isNullOrEmpty() }
+                val alphaCount = history.count { (it.status == "ALPA" || it.status == "ABSEN") && it.keteranganIzin.isNullOrEmpty() }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     SummaryBentoCard(
                         label = "Tepat Waktu",
@@ -186,14 +187,21 @@ fun RiwayatScreen(
                         label = "Terlambat",
                         value = "$terlambatCount",
                         unit = "hr",
-                        borderColor = md_theme_light_error,
+                        borderColor = warning_color,
+                        modifier = Modifier.weight(1f)
+                    )
+                    SummaryBentoCard(
+                        label = "Izin",
+                        value = "$izinCount",
+                        unit = "hr",
+                        borderColor = androidx.compose.ui.graphics.Color(0xFF0288D1),
                         modifier = Modifier.weight(1f)
                     )
                     SummaryBentoCard(
                         label = "Alpha",
                         value = "$alphaCount",
                         unit = "hr",
-                        borderColor = md_theme_light_errorContainer,
+                        borderColor = md_theme_light_error,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -213,10 +221,10 @@ fun RiwayatScreen(
             } else {
                 items(history) { item ->
                     val dateLabel = try {
-                        val zdt = ZonedDateTime.parse(item.tanggal).withZoneSameInstant(ZoneId.of("Asia/Jakarta"))
+                        val zdt = ZonedDateTime.parse(item.tanggal ?: "").withZoneSameInstant(ZoneId.of("Asia/Jakarta"))
                         zdt.format(DateTimeFormatter.ofPattern("EEEE, dd MMM yyyy", java.util.Locale.forLanguageTag("id-ID")))
                     } catch (e: Exception) {
-                        item.tanggal.substringBefore("T")
+                        item.tanggal?.substringBefore("T") ?: "-"
                     }
 
                     val wMasuk = item.waktuMasuk?.let {

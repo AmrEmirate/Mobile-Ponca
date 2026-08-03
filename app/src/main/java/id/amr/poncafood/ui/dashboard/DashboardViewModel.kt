@@ -135,7 +135,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                         val dateFormatterStr = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")
                         val todayStr = shiftDate.format(dateFormatterStr)
                         
-                        val todayHistory = historyList.firstOrNull { it.tanggal.startsWith(todayStr) }
+                        val todayHistory = historyList.firstOrNull { it.tanggal?.startsWith(todayStr) == true }
                         if (todayHistory?.waktuMasuk != null && todayHistory?.waktuKeluar != null) {
                             securityManager.setLastCompletedAttendanceDate(todayStr)
                         }

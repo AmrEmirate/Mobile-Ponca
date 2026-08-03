@@ -64,7 +64,7 @@ fun IzinScreen(
     val now = remember { java.time.LocalDateTime.now() }
     val shiftDate = if (now.hour < 5) now.minusDays(1) else now
     val todayStr = shiftDate.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
-    val todayHistory = history.firstOrNull { it.tanggal.startsWith(todayStr) }
+    val todayHistory = history.firstOrNull { it.tanggal?.startsWith(todayStr) == true }
 
     LaunchedEffect(targetUserId) {
         val token = securityManager.getToken() ?: ""

@@ -69,7 +69,7 @@ fun AdminReportScreen(
     val now = remember { java.time.LocalDateTime.now() }
     val shiftDate = if (now.hour < 5) now.minusDays(1) else now
     val todayStr = shiftDate.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
-    val todayHistory = history.firstOrNull { it.tanggal.startsWith(todayStr) }
+    val todayHistory = history.firstOrNull { it.tanggal?.startsWith(todayStr) == true }
 
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
@@ -219,7 +219,7 @@ fun AdminReportTab(
     val reportList by viewModel.reportList.collectAsState()
     
     var selectedFilter by remember { mutableStateOf("Semua") }
-    val filterOptions = listOf("Semua", "Tepat Waktu", "Terlambat", "Absen")
+    val filterOptions = listOf("Semua", "Tepat Waktu", "Terlambat", "Izin", "Absen")
     
     var selectedLocationId by remember { mutableStateOf<Int?>(null) }
     
@@ -242,13 +242,14 @@ fun AdminReportTab(
     }
 
     val locationChips = remember(dbLokasiList) {
-        listOf(null to "Semua Lokasi") + dbLokasiList.map { it.id to it.namaPlace }
+        listOf(null to "Semua Lokasi") + dbLokasiList.map { it.id to (it.namaPlace.ifEmpty { "Lokasi ${it.id}" }) }
     }
 
     val filteredList = when (selectedFilter) {
         "Tepat Waktu" -> reportList.filter { it.status == "TEPAT_WAKTU" }
         "Terlambat" -> reportList.filter { it.status == "TERLAMBAT" }
-        "Absen" -> reportList.filter { it.status == "ALPA" || it.status == "IZIN" || it.status == "SAKIT" || it.status == "CUTI" }
+        "Izin" -> reportList.filter { it.status == "IZIN" || it.status == "SAKIT" || it.status == "CUTI" || !it.keteranganIzin.isNullOrEmpty() }
+        "Absen" -> reportList.filter { (it.status == "ALPA" || it.status == "ABSEN") && it.keteranganIzin.isNullOrEmpty() }
         else -> reportList
     }
 
@@ -288,16 +289,16 @@ fun AdminReportTab(
             
             Spacer(modifier = Modifier.height(4.dp))
 
-            // Summary statistics
+            // Summary statistics (Hadir, Terlambat, Izin, Absen)
             val totalHadir = reportList.count { it.status == "TEPAT_WAKTU" || it.status == "TERLAMBAT" }
             val totalTerlambat = reportList.count { it.status == "TERLAMBAT" }
-            val totalAlpa = reportList.count { it.status == "ALPA" || it.status == "IZIN" || it.status == "SAKIT" || it.status == "CUTI" }
-            val totalRecords = if (reportList.isEmpty()) 1 else reportList.size
+            val totalIzin = reportList.count { it.status == "IZIN" || it.status == "SAKIT" || it.status == "CUTI" || !it.keteranganIzin.isNullOrEmpty() }
+            val totalAlpa = reportList.count { (it.status == "ALPA" || it.status == "ABSEN") && it.keteranganIzin.isNullOrEmpty() }
             
-            // Stats row - 3 mini cards
+            // Stats row - 4 mini cards
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 MiniStatCard(
                     icon = "✅",
@@ -314,6 +315,13 @@ fun AdminReportTab(
                     modifier = Modifier.weight(1f)
                 )
                 MiniStatCard(
+                    icon = "📝",
+                    value = "$totalIzin",
+                    label = "Izin",
+                    color = Color(0xFF0288D1),
+                    modifier = Modifier.weight(1f)
+                )
+                MiniStatCard(
                     icon = "🚫",
                     value = "$totalAlpa",
                     label = "Absen",
@@ -322,12 +330,15 @@ fun AdminReportTab(
                 )
             }
 
-            // Filter chips
-            Row(
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Attendance Filter chips (Scrollable)
+            androidx.compose.foundation.lazy.LazyRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                filterOptions.forEach { filter ->
+                items(filterOptions.size) { idx ->
+                    val filter = filterOptions[idx]
                     val isSelected = selectedFilter == filter
                     FilterChip(
                         selected = isSelected,
@@ -812,7 +823,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
     }
 
     val locationChips = remember(dbLokasiList) {
-        listOf(null to "Semua Lokasi") + dbLokasiList.map { it.id to it.namaPlace }
+        listOf(null to "Semua Lokasi") + dbLokasiList.map { it.id to (it.namaPlace.ifEmpty { "Lokasi ${it.id}" }) }
     }
 
     LaunchedEffect(startDateStr, endDateStr, selectedLocationId) {

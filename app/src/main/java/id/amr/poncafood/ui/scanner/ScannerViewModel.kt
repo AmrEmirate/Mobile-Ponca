@@ -88,7 +88,7 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
                 if (response.isSuccessful && response.body() != null) {
                     val history = response.body()!!
                     val todayStr = java.time.LocalDate.now().toString()
-                    val todayHistory = history.firstOrNull { it.tanggal.startsWith(todayStr) }
+                    val todayHistory = history.firstOrNull { it.tanggal?.startsWith(todayStr) == true }
                     
                     val hasCheckedIn = todayHistory?.waktuMasuk != null
                     val hasCheckedOut = todayHistory?.waktuKeluar != null
