@@ -263,11 +263,16 @@ fun ProfilScreen(
                     ProfileInfoCard(icon = "🏭", label = "Jabatan", value = profile?.jabatan ?: (if (profile?.role == "ADMIN") "Administrator" else "Karyawan"))
                     
                     val joinDate = remember(profile?.createdAt) {
-                        if (profile?.createdAt != null) {
+                        val raw = profile?.createdAt
+                        if (!raw.isNullOrBlank()) {
                             try {
-                                val time = java.time.ZonedDateTime.parse(profile!!.createdAt)
-                                val formatter = java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy", java.util.Locale.forLanguageTag("id-ID"))
-                                time.format(formatter)
+                                val dateStr = if (raw.contains("T")) raw.substringBefore("T") else raw.substringBefore(" ")
+                                val parts = dateStr.split("-")
+                                if (parts.size == 3) {
+                                    val localDate = java.time.LocalDate.of(parts[0].toInt(), parts[1].toInt(), parts[2].toInt())
+                                    val formatter = java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy", java.util.Locale.forLanguageTag("id-ID"))
+                                    localDate.format(formatter)
+                                } else raw
                             } catch(e: Exception) { "-" }
                         } else "-"
                     }
