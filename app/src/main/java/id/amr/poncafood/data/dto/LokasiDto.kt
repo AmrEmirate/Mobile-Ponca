@@ -10,6 +10,8 @@ data class MasterLokasiDto(
     val latitude: Double = 0.0,
     val longitude: Double = 0.0,
     val radius: Float = 100f,
+    val timezone: String = "Asia/Jakarta",
+    @SerializedName("timezone_abbr", alternate = ["timezoneAbbr"]) val timezoneAbbr: String = "WIB",
     @SerializedName("is_active", alternate = ["isActive"]) val isActive: Boolean = true
 )
 
@@ -21,7 +23,8 @@ data class CreateLokasiRequest(
     val alamat: String? = null,
     val latitude: Double,
     val longitude: Double,
-    val radius: Float = 100f
+    val radius: Float = 100f,
+    val timezone: String = "Asia/Jakarta"
 )
 
 data class UpdateLokasiRequest(
@@ -31,6 +34,7 @@ data class UpdateLokasiRequest(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val radius: Float? = null,
+    val timezone: String? = null,
     @SerializedName("is_active") val is_active: Boolean? = null
 )
 

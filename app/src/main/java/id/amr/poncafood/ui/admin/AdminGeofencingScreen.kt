@@ -61,6 +61,7 @@ fun AdminGeofencingScreen(
     var radius by remember(geofence) { mutableFloatStateOf(geofence.radius) }
     var radiusText by remember(geofence) { mutableStateOf(geofence.radius.toInt().toString()) }
     var namaPlaceState by remember(geofence) { mutableStateOf(geofence.namaPlace ?: "") }
+    var timezoneState by remember(geofence) { mutableStateOf(geofence.timezone ?: "Asia/Jakarta") }
 
     val lokasiList by viewModel.lokasiList.collectAsState()
     var selectedLokasiId by remember { mutableStateOf<Int?>(null) }
@@ -69,6 +70,7 @@ fun AdminGeofencingScreen(
     var newNamaPlace by remember { mutableStateOf("") }
     var newTipe by remember { mutableStateOf("OUTLET") }
     var newAlamat by remember { mutableStateOf("") }
+    var newTimezone by remember { mutableStateOf("Asia/Jakarta") }
 
     LaunchedEffect(Unit) {
         viewModel.fetchLokasis()
@@ -88,6 +90,7 @@ fun AdminGeofencingScreen(
             longitude = first.longitude.toString()
             radius = first.radius
             radiusText = first.radius.toInt().toString()
+            timezoneState = first.timezone
         }
     }
 
@@ -128,6 +131,24 @@ fun AdminGeofencingScreen(
                             label = { Text("PEMASARAN") }
                         )
                     }
+                    Text("Zona Waktu (Timezone):", style = MaterialTheme.typography.labelMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = newTimezone == "Asia/Jakarta",
+                            onClick = { newTimezone = "Asia/Jakarta" },
+                            label = { Text("WIB") }
+                        )
+                        FilterChip(
+                            selected = newTimezone == "Asia/Makassar",
+                            onClick = { newTimezone = "Asia/Makassar" },
+                            label = { Text("WITA") }
+                        )
+                        FilterChip(
+                            selected = newTimezone == "Asia/Jayapura",
+                            onClick = { newTimezone = "Asia/Jayapura" },
+                            label = { Text("WIT") }
+                        )
+                    }
                     OutlinedTextField(
                         value = newAlamat,
                         onValueChange = { newAlamat = it },
@@ -145,7 +166,7 @@ fun AdminGeofencingScreen(
                         }
                         val currentLat = latitude.toDoubleOrNull() ?: -6.200000
                         val currentLng = longitude.toDoubleOrNull() ?: 106.816667
-                        viewModel.createLokasi(newNamaPlace, newTipe, newAlamat, currentLat, currentLng, radius) {
+                        viewModel.createLokasi(newNamaPlace, newTipe, newAlamat, currentLat, currentLng, radius, newTimezone) {
                             android.widget.Toast.makeText(context, "Lokasi baru berhasil dibuat!", android.widget.Toast.LENGTH_SHORT).show()
                             showAddLokasiDialog = false
                             newNamaPlace = ""
@@ -298,22 +319,19 @@ fun AdminGeofencingScreen(
                             val lng = longitude.trim().replace(',', '.').toDoubleOrNull()
                             
                             if (lat == null || lng == null) {
-                                android.widget.Toast.makeText(context, "Format koordinat tidak valid", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, "Koordinat Latitude dan Longitude tidak valid", android.widget.Toast.LENGTH_SHORT).show()
                                 return@Button
                             }
                             
-                            val activeLokasi = lokasiList.find { it.id == selectedLokasiId }
-                            val updatedName = namaPlaceState.ifBlank { activeLokasi?.namaPlace ?: "Pabrik Utama" }
                             viewModel.updateGeofence(
                                 id = selectedLokasiId,
-                                namaPlace = updatedName,
-                                tipe = activeLokasi?.tipe,
+                                namaPlace = namaPlaceState.ifBlank { null },
                                 latitude = lat,
                                 longitude = lng,
-                                radius = radius
+                                radius = radius,
+                                timezone = timezoneState
                             ) {
-                                viewModel.fetchLokasis(force = true)
-                                android.widget.Toast.makeText(context, "Pengaturan lokasi $updatedName berhasil disimpan", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, "Pengaturan lokasi & geofence berhasil disimpan!", android.widget.Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier.weight(1f).height(48.dp),
@@ -419,6 +437,33 @@ fun AdminGeofencingScreen(
                                 unfocusedBorderColor = md_theme_light_outlineVariant
                             )
                         )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Timezone Selector
+                        Text(
+                            text = "Zona Waktu Pabrik (Timezone)",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = md_theme_light_onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = timezoneState == "Asia/Jakarta",
+                                onClick = { timezoneState = "Asia/Jakarta" },
+                                label = { Text("WIB") }
+                            )
+                            FilterChip(
+                                selected = timezoneState == "Asia/Makassar",
+                                onClick = { timezoneState = "Asia/Makassar" },
+                                label = { Text("WITA") }
+                            )
+                            FilterChip(
+                                selected = timezoneState == "Asia/Jayapura",
+                                onClick = { timezoneState = "Asia/Jayapura" },
+                                label = { Text("WIT") }
+                            )
+                        }
 
                         Spacer(modifier = Modifier.height(12.dp))
 

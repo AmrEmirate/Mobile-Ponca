@@ -128,6 +128,7 @@ class AdminReportViewModel(
         latitude: Double,
         longitude: Double,
         radius: Float,
+        timezone: String = "Asia/Jakarta",
         onSuccess: () -> Unit
     ) {
         viewModelScope.launch {
@@ -135,7 +136,7 @@ class AdminReportViewModel(
             _error.value = null
             try {
                 val token = securityManager.getToken() ?: ""
-                val req = CreateLokasiRequest(namaPlace, tipe, alamat, latitude, longitude, radius)
+                val req = CreateLokasiRequest(namaPlace, tipe, alamat, latitude, longitude, radius, timezone)
                 val res = api.createLokasi("Bearer $token", req)
                 if (res.isSuccessful) {
                     fetchLokasis(force = true)
@@ -190,6 +191,7 @@ class AdminReportViewModel(
         latitude: Double,
         longitude: Double,
         radius: Float,
+        timezone: String = "Asia/Jakarta",
         onSuccess: () -> Unit
     ) {
         viewModelScope.launch {
@@ -203,7 +205,8 @@ class AdminReportViewModel(
                     tipe = tipe ?: _geofence.value.tipe,
                     latitude = latitude,
                     longitude = longitude,
-                    radius = radius
+                    radius = radius,
+                    timezone = timezone
                 )
                 val response = api.updateGeofence("Bearer $token", request)
                 if (response.isSuccessful) {
@@ -213,7 +216,8 @@ class AdminReportViewModel(
                         tipe = tipe ?: _geofence.value.tipe,
                         latitude = latitude,
                         longitude = longitude,
-                        radius = radius
+                        radius = radius,
+                        timezone = timezone
                     )
                     _geofence.value = newGeofence
                     fetchLokasis(force = true)

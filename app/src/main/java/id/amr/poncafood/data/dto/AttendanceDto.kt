@@ -27,7 +27,9 @@ data class GeofenceDto(
     val tipe: String? = null,
     val latitude: Double,
     val longitude: Double,
-    val radius: Float
+    val radius: Float,
+    val timezone: String? = "Asia/Jakarta",
+    @SerializedName("timezone_abbr", alternate = ["timezoneAbbr"]) val timezoneAbbr: String? = "WIB"
 )
 
 data class GeofenceResponse(val data: GeofenceDto)
@@ -38,5 +40,6 @@ data class UpdateGeofenceRequest(
     val tipe: String? = null,
     val latitude: Double,
     val longitude: Double,
-    val radius: Float
+    val radius: Float,
+    val timezone: String? = "Asia/Jakarta"
 )
