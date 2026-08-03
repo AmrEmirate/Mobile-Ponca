@@ -576,22 +576,20 @@ fun DashboardScreen(
                                                 color = statusTextColor
                                             )
                                         }
-                                    }
-                                }
-
-                                // Jam Masuk
+                                                   // Jam Masuk
                                 val jamMasukStr = todayHistory?.waktuMasuk?.let { 
                                     try {
                                         val time = java.time.ZonedDateTime.parse(it).withZoneSameInstant(java.time.ZoneId.of("Asia/Jakarta"))
-                                        String.format("%02d:%02d", time.hour, time.minute)
-                                    } catch(e: Exception) { "--:--" }
+                                        String.format(java.util.Locale.getDefault(), "%02d:%02d", time.hour, time.minute)
+                                    } catch(_: Exception) { "--:--" }
                                 } ?: "--:--"
                                 
                                 val jamKeluarStr = todayHistory?.waktuKeluar?.let { 
                                     try {
                                         val time = java.time.ZonedDateTime.parse(it).withZoneSameInstant(java.time.ZoneId.of("Asia/Jakarta"))
-                                        String.format("%02d:%02d", time.hour, time.minute)
-                                    } catch(e: Exception) { "--:--" }
+                                        String.format(java.util.Locale.getDefault(), "%02d:%02d", time.hour, time.minute)
+                                    } catch(_: Exception) { "--:--" }
+                                } ?: "--:--" "--:--" }
                                 } ?: "--:--"
 
                                 Row(
