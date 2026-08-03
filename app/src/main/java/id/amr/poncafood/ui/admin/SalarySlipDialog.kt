@@ -42,20 +42,20 @@ fun SalarySlipDialog(
 ) {
     val context = LocalContext.current
     val todayDateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", Locale.forLanguageTag("id-ID")))
-    val formatRupiah = { num: Int -> "Rp ${String.format(Locale.forLanguageTag("id-ID"), "%,d", num)}" }
+    val formatRupiah = { num: Number -> "Rp ${String.format(Locale.forLanguageTag("id-ID"), "%,d", num.toLong())}" }
 
     // --- State Opsi Komponen Slip Gaji ---
     var includeUangMakan by remember { mutableStateOf(true) }
     var includeUangTransport by remember { mutableStateOf(true) }
     var insentifInput by remember { mutableStateOf("0") }
 
-    // Kalkulasi Dinamis
-    val totalUangMakan = if (includeUangMakan) item.totalHadir * 15000 else 0
-    val totalUangTransport = if (includeUangTransport) item.totalHadir * 10000 else 0
-    val insentifValue = insentifInput.filter { it.isDigit() }.toIntOrNull() ?: 0
+    // Kalkulasi Dinamis dengan Long untuk mencegah integer overflow
+    val totalUangMakan = if (includeUangMakan) item.totalHadir.toLong() * 15000L else 0L
+    val totalUangTransport = if (includeUangTransport) item.totalHadir.toLong() * 10000L else 0L
+    val insentifValue = insentifInput.filter { it.isDigit() }.take(10).toLongOrNull() ?: 0L
 
-    val totalTakeHomePay = item.totalGaji + totalUangMakan + totalUangTransport + insentifValue
-    val terbilangStr = convertToTerbilang(totalTakeHomePay.toLong()) + " Rupiah"
+    val totalTakeHomePay = item.totalGaji.toLong() + totalUangMakan + totalUangTransport + insentifValue
+    val terbilangStr = convertToTerbilang(totalTakeHomePay) + " Rupiah"
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -144,7 +144,7 @@ fun SalarySlipDialog(
                                 OutlinedTextField(
                                     value = insentifInput,
                                     onValueChange = { newValue ->
-                                        if (newValue.all { it.isDigit() }) {
+                                        if (newValue.all { it.isDigit() } && newValue.length <= 10) {
                                             insentifInput = newValue
                                         }
                                     },
@@ -425,13 +425,13 @@ private fun printSalarySlipHtml(
     todayStr: String,
     terbilangStr: String,
     includeUangMakan: Boolean,
-    totalUangMakan: Int,
+    totalUangMakan: Long,
     includeUangTransport: Boolean,
-    totalUangTransport: Int,
-    insentifValue: Int,
-    totalTakeHomePay: Int
+    totalUangTransport: Long,
+    insentifValue: Long,
+    totalTakeHomePay: Long
 ) {
-    val formatRupiah = { num: Int -> "Rp ${String.format(Locale.forLanguageTag("id-ID"), "%,d", num)}" }
+    val formatRupiah = { num: Number -> "Rp ${String.format(Locale.forLanguageTag("id-ID"), "%,d", num.toLong())}" }
 
     // Encode drawable/logo_ponca to base64 PNG data URL
     val logoBase64 = try {
@@ -597,6 +597,7 @@ private fun convertToTerbilang(number: Long): String {
     val absNum = kotlin.math.abs(number)
     val angka = arrayOf("", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas")
     return when {
+        absNum == 0L -> "Nol"
         absNum < 12 -> " " + angka[absNum.toInt()]
         absNum < 20 -> convertToTerbilang(absNum - 10) + " Belas"
         absNum < 100 -> convertToTerbilang(absNum / 10) + " Puluh" + convertToTerbilang(absNum % 10)
@@ -605,6 +606,7 @@ private fun convertToTerbilang(number: Long): String {
         absNum < 2000 -> " Seribu" + convertToTerbilang(absNum - 1000)
         absNum < 1000000 -> convertToTerbilang(absNum / 1000) + " Ribu" + convertToTerbilang(absNum % 1000)
         absNum < 1000000000 -> convertToTerbilang(absNum / 1000000) + " Juta" + convertToTerbilang(absNum % 1000000)
+        absNum < 1000000000000L -> convertToTerbilang(absNum / 1000000000) + " Miliar" + convertToTerbilang(absNum % 1000000000)
         else -> ""
     }.trim()
 }
