@@ -54,10 +54,10 @@ fun DashboardScreen(
     val profile by viewModel.profileState.collectAsState()
     val history by viewModel.historyState.collectAsState()
     val geofence by viewModel.geofenceState.collectAsState()
-    var currentTime by remember { mutableStateOf(java.time.LocalDateTime.now()) }
+    var currentTime by remember { mutableStateOf(viewModel.getServerTime().toLocalDateTime()) }
     LaunchedEffect(Unit) {
         while (true) {
-            currentTime = java.time.LocalDateTime.now()
+            currentTime = viewModel.getServerTime().toLocalDateTime()
             kotlinx.coroutines.delay(1000)
         }
     }
@@ -701,9 +701,13 @@ fun DashboardScreen(
                                             currentTime
                                         }
                                         val duration = java.time.Duration.between(masuk, keluar)
-                                        val hours = duration.toHours()
-                                        val minutes = duration.toMinutes() % 60
-                                        "${hours} Jam ${minutes} Menit"
+                                        if (duration.isNegative || duration.isZero) {
+                                            "0 Jam 0 Menit"
+                                        } else {
+                                            val hours = duration.toHours()
+                                            val minutes = duration.toMinutes() % 60
+                                            "${hours} Jam ${minutes} Menit"
+                                        }
                                     } catch(e: Exception) { "0 Jam 0 Menit" }
                                 } else {
                                     "0 Jam 0 Menit"

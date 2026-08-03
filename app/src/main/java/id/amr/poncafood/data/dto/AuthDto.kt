@@ -17,7 +17,8 @@ data class UserProfileResponse(
     val jamMasukKerja: String?,
     val jamKeluarKerja: String?,
     val faceReverificationStatus: String?,
-    val createdAt: String?
+    val createdAt: String?,
+    val serverTime: String? = null
 )
 
 data class FaceReverificationUserDto(

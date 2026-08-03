@@ -79,6 +79,13 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    private var serverTimeOffsetMillis: Long = 0L
+
+    fun getServerTime(): java.time.ZonedDateTime {
+        val currentMillis = System.currentTimeMillis() + serverTimeOffsetMillis
+        return java.time.Instant.ofEpochMilli(currentMillis).atZone(java.time.ZoneId.of("Asia/Jakarta"))
+    }
+
     fun loadProfile(token: String, force: Boolean = false) {
         if (!force && profileLoaded && _profileState.value != null) {
             // Sudah ter-load di memori, tapi tetap refresh async dari server
@@ -105,6 +112,12 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                     _profileState.value = profile
                     profileLoaded = true
                     if (profile != null) {
+                        if (profile.serverTime != null) {
+                            try {
+                                val serverTimeMillis = java.time.ZonedDateTime.parse(profile.serverTime).toInstant().toEpochMilli()
+                                serverTimeOffsetMillis = serverTimeMillis - System.currentTimeMillis()
+                            } catch (e: Exception) { /* Ignore */ }
+                        }
                         cache.saveJson(OfflineCacheManager.KEY_PROFILE, gson.toJson(profile))
                     }
                 }
