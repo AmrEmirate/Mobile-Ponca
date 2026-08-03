@@ -79,7 +79,7 @@ fun FaceRegistrationScreen(
         } else if (currentState is LoginState.Error) {
             android.widget.Toast.makeText(
                 context,
-                (currentState as LoginState.Error).message,
+                currentState.message,
                 android.widget.Toast.LENGTH_LONG
             ).show()
         }

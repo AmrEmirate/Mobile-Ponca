@@ -156,19 +156,17 @@ fun AdminReportScreen(
             }
 
             // Scrollable Tab Row with icons
-            ScrollableTabRow(
+            SecondaryScrollableTabRow(
                 selectedTabIndex = selectedTabIndex,
                 containerColor = Color.Transparent,
                 contentColor = md_theme_light_onPrimaryContainer,
                 edgePadding = 16.dp,
-                indicator = { tabPositions ->
-                    if (selectedTabIndex < tabPositions.size) {
-                        TabRowDefaults.SecondaryIndicator(
-                            Modifier.tabIndicatorOffset(tabPositions[selectedTabIndex]),
-                            height = 3.dp,
-                            color = md_theme_light_primaryContainer
-                        )
-                    }
+                indicator = {
+                    TabRowDefaults.SecondaryIndicator(
+                        Modifier.tabIndicatorOffset(selectedTabIndex),
+                        height = 3.dp,
+                        color = md_theme_light_primaryContainer
+                    )
                 },
                 divider = {}
             ) {
@@ -1116,7 +1114,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                             contentAlignment = Alignment.Center
                                         ) {
                                             if (!item.fotoProfil.isNullOrEmpty()) {
-                                                val photoUrl = item.fotoProfil!!
+                                                val photoUrl = item.fotoProfil
                                                 coil.compose.AsyncImage(
                                                     model = if (photoUrl.startsWith("http")) photoUrl else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + photoUrl,
                                                     contentDescription = "Profile",
