@@ -36,13 +36,23 @@ fun AdminIzinTab(
         viewModel.loadAllIzin(token, force = true, locationId = selectedLocationId)
     }
 
-    val locationChips = remember { listOf(
-        null to "Semua Lokasi",
-        1 to "Pabrik HQ",
-        2 to "Outlet Depok",
-        3 to "Outlet Karawang",
-        4 to "Area Pemasaran"
-    ) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var dbLokasiList by remember { mutableStateOf<List<MasterLokasiDto>>(emptyList()) }
+
+    LaunchedEffect(Unit) {
+        try {
+            val res = ApiClient.getClient(context).getLokasis("Bearer $token")
+            if (res.isSuccessful) {
+                dbLokasiList = res.body()?.data ?: emptyList()
+            }
+        } catch (e: Exception) {
+            // Ignore
+        }
+    }
+
+    val locationChips = remember(dbLokasiList) {
+        listOf(null to "Semua Lokasi") + dbLokasiList.map { it.id to it.namaPlace }
+    }
 
     val filteredList = when (selectedFilter) {
         "Pending" -> allIzinList.filter { it.status == "PENDING" }

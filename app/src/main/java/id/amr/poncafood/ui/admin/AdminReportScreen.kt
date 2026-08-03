@@ -227,13 +227,23 @@ fun AdminReportTab(
         viewModel.fetchReport(force = true, locationId = selectedLocationId)
     }
 
-    val locationChips = remember { listOf(
-        null to "Semua Lokasi",
-        1 to "Pabrik HQ",
-        2 to "Outlet Depok",
-        3 to "Outlet Karawang",
-        4 to "Area Pemasaran"
-    ) }
+    var dbLokasiList by remember { mutableStateOf<List<MasterLokasiDto>>(emptyList()) }
+
+    LaunchedEffect(Unit) {
+        try {
+            val token = securityManager.getToken() ?: ""
+            val res = ApiClient.getClient(context).getLokasis("Bearer $token")
+            if (res.isSuccessful) {
+                dbLokasiList = res.body()?.data ?: emptyList()
+            }
+        } catch (e: Exception) {
+            // Ignore
+        }
+    }
+
+    val locationChips = remember(dbLokasiList) {
+        listOf(null to "Semua Lokasi") + dbLokasiList.map { it.id to it.namaPlace }
+    }
 
     val filteredList = when (selectedFilter) {
         "Tepat Waktu" -> reportList.filter { it.status == "TEPAT_WAKTU" }
@@ -757,13 +767,23 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
     var endDateStr by remember { mutableStateOf(formatD(endYear, endMonth, endDay)) }
     var selectedLocationId by remember { mutableStateOf<Int?>(null) }
     
-    val locationChips = remember { listOf(
-        null to "Semua Lokasi",
-        1 to "Pabrik HQ",
-        2 to "Outlet Depok",
-        3 to "Outlet Karawang",
-        4 to "Area Pemasaran"
-    ) }
+    var dbLokasiList by remember { mutableStateOf<List<MasterLokasiDto>>(emptyList()) }
+
+    LaunchedEffect(Unit) {
+        try {
+            val token = securityManager.getToken() ?: ""
+            val res = ApiClient.getClient(context).getLokasis("Bearer $token")
+            if (res.isSuccessful) {
+                dbLokasiList = res.body()?.data ?: emptyList()
+            }
+        } catch (e: Exception) {
+            // Ignore
+        }
+    }
+
+    val locationChips = remember(dbLokasiList) {
+        listOf(null to "Semua Lokasi") + dbLokasiList.map { it.id to it.namaPlace }
+    }
 
     LaunchedEffect(startDateStr, endDateStr, selectedLocationId) {
         viewModel.fetchSalaryReport(startDateStr, endDateStr, force = true, locationId = selectedLocationId)

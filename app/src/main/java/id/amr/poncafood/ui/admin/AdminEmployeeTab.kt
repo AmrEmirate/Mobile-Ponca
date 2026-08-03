@@ -108,8 +108,20 @@ fun AdminEmployeeTab(
         }
     }
 
+    val securityManager = remember { id.amr.poncafood.data.local.SecurityManager(context) }
+    var dbLokasiList by remember { mutableStateOf<List<MasterLokasiDto>>(emptyList()) }
+
     LaunchedEffect(Unit) {
         viewModel.fetchEmployees()
+        try {
+            val token = securityManager.getToken() ?: ""
+            val res = id.amr.poncafood.data.api.ApiClient.getClient(context).getLokasis("Bearer $token")
+            if (res.isSuccessful) {
+                dbLokasiList = res.body()?.data ?: emptyList()
+            }
+        } catch (e: Exception) {
+            // Ignore
+        }
     }
 
     val filteredEmployees = if (searchQuery.isBlank()) employees
@@ -125,13 +137,9 @@ fun AdminEmployeeTab(
         viewModel.fetchEmployees(force = true, locationId = selectedLocationId)
     }
 
-    val locationChips = remember { listOf(
-        null to "Semua Lokasi",
-        1 to "Pabrik HQ",
-        2 to "Outlet Depok",
-        3 to "Outlet Karawang",
-        4 to "Area Pemasaran"
-    ) }
+    val locationChips = remember(dbLokasiList) {
+        listOf(null to "Semua Lokasi") + dbLokasiList.map { it.id to it.namaPlace }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         if (isLoading && employees.isEmpty()) {
