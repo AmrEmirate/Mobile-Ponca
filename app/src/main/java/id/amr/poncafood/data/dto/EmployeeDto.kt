@@ -43,6 +43,7 @@ data class ReportItemDto(
     val waktuMasuk: String?,
     val waktuKeluar: String?,
     val status: String,
+    val keteranganIzin: String? = null,
     val user: ReportUserDto
 )
 data class ReportResponse(val data: List<ReportItemDto>)

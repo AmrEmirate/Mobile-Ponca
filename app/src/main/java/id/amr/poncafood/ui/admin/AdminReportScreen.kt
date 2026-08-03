@@ -455,12 +455,16 @@ fun AdminReportTab(
                 val statusColor = when (log.status) {
                     "TEPAT_WAKTU" -> success_color
                     "TERLAMBAT" -> warning_color
-                    else -> md_theme_light_error
+                    "IZIN", "SAKIT", "CUTI" -> warning_color
+                    else -> if (!log.keteranganIzin.isNullOrEmpty()) warning_color else md_theme_light_error
                 }
                 val displayStatus = when (log.status) {
                     "TEPAT_WAKTU" -> "Tepat Waktu"
                     "TERLAMBAT" -> "Terlambat"
-                    else -> "Absen"
+                    "IZIN" -> "Izin"
+                    "SAKIT" -> "Sakit"
+                    "CUTI" -> "Cuti"
+                    else -> if (!log.keteranganIzin.isNullOrEmpty()) "Izin" else "Absen"
                 }
                 val initials = log.user.nama.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("")
                 fun parseIsoTimeToLocalTime(isoString: String?): String {
@@ -492,7 +496,7 @@ fun AdminReportTab(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column {
-                        LogItem(initials, log.user.nama, tanggal, wMasuk, wKeluar, displayStatus, statusColor, log.user.fotoProfil)
+                        LogItem(initials, log.user.nama, tanggal, wMasuk, wKeluar, displayStatus, statusColor, log.user.fotoProfil, log.keteranganIzin)
                         if (index < filteredList.lastIndex) {
                             HorizontalDivider(
                                 color = md_theme_light_outlineVariant.copy(alpha = 0.3f),
@@ -602,7 +606,8 @@ private fun LogItem(
     checkOut: String,
     status: String,
     statusColor: Color,
-    fotoProfil: String? = null
+    fotoProfil: String? = null,
+    keteranganIzin: String? = null
 ) {
     Column(
         modifier = Modifier
@@ -683,6 +688,30 @@ private fun LogItem(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = statusColor
+                    )
+                }
+            }
+        }
+
+        if (!keteranganIzin.isNullOrBlank()) {
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = warning_color.copy(alpha = 0.12f),
+                border = androidx.compose.foundation.BorderStroke(0.5.dp, warning_color.copy(alpha = 0.3f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("📝", fontSize = 13.sp)
+                    Text(
+                        text = keteranganIzin,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }

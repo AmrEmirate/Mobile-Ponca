@@ -234,10 +234,14 @@ fun RiwayatScreen(
                     } ?: "--:--"
 
                     val isLate = item.status == "TERLAMBAT"
+                    val isIzin = item.status == "IZIN" || item.status == "SAKIT" || item.status == "CUTI" || !item.keteranganIzin.isNullOrEmpty()
                     val statusLabel = when (item.status) {
                         "TEPAT_WAKTU" -> "TEPAT WAKTU"
                         "TERLAMBAT" -> "TERLAMBAT"
-                        else -> "ABSEN"
+                        "IZIN" -> "IZIN"
+                        "SAKIT" -> "SAKIT"
+                        "CUTI" -> "CUTI"
+                        else -> if (isIzin) "IZIN" else "ABSEN"
                     }
 
                     val finalDateLabel = if (item.user != null) {
@@ -250,8 +254,10 @@ fun RiwayatScreen(
                         date = finalDateLabel,
                         status = statusLabel,
                         isLate = isLate,
+                        isIzin = isIzin,
                         checkIn = wMasuk,
-                        checkOut = wKeluar
+                        checkOut = wKeluar,
+                        keteranganIzin = item.keteranganIzin
                     )
                 }
             }
@@ -319,12 +325,14 @@ private fun AttendanceRecordCard(
     date: String,
     status: String,
     isLate: Boolean,
+    isIzin: Boolean = false,
     checkIn: String,
-    checkOut: String
+    checkOut: String,
+    keteranganIzin: String? = null
 ) {
-    val borderColor = if (isLate) md_theme_light_error else success_color
-    val statusBgColor = if (isLate) md_theme_light_error.copy(alpha = 0.1f) else success_color.copy(alpha = 0.1f)
-    val statusTextColor = if (isLate) md_theme_light_error else success_color
+    val borderColor = if (isIzin) warning_color else if (isLate) md_theme_light_error else success_color
+    val statusBgColor = if (isIzin) warning_color.copy(alpha = 0.1f) else if (isLate) md_theme_light_error.copy(alpha = 0.1f) else success_color.copy(alpha = 0.1f)
+    val statusTextColor = if (isIzin) warning_color else if (isLate) md_theme_light_error else success_color
 
     Surface(
         modifier = Modifier
@@ -387,6 +395,30 @@ private fun AttendanceRecordCard(
                                 fontWeight = FontWeight.Bold,
                                 color = statusTextColor,
                                 letterSpacing = 0.5.sp
+                            )
+                        }
+                    }
+                }
+
+                if (!keteranganIzin.isNullOrBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = warning_color.copy(alpha = 0.12f),
+                        border = androidx.compose.foundation.BorderStroke(0.5.dp, warning_color.copy(alpha = 0.3f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("📝", fontSize = 13.sp)
+                            Text(
+                                text = keteranganIzin,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
