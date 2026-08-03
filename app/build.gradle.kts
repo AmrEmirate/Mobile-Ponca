@@ -70,11 +70,11 @@ dependencies {
     implementation("androidx.core:core-splashscreen:1.0.1")
     
     // CameraX
-    val camerax_version = "1.6.1"
-    implementation("androidx.camera:camera-core:${camerax_version}")
-    implementation("androidx.camera:camera-camera2:${camerax_version}")
-    implementation("androidx.camera:camera-lifecycle:${camerax_version}")
-    implementation("androidx.camera:camera-view:${camerax_version}")
+    val cameraxVersion = "1.6.1"
+    implementation("androidx.camera:camera-core:${cameraxVersion}")
+    implementation("androidx.camera:camera-camera2:${cameraxVersion}")
+    implementation("androidx.camera:camera-lifecycle:${cameraxVersion}")
+    implementation("androidx.camera:camera-view:${cameraxVersion}")
     
     // Google Play Services Location & Maps
     implementation("com.google.android.gms:play-services-location:21.3.0")

@@ -36,7 +36,7 @@ data class GeofenceResponse(val data: GeofenceDto)
 
 data class UpdateGeofenceRequest(
     val id: Int? = null,
-    val nama_place: String? = null,
+    @SerializedName("nama_place") val namaPlace: String? = null,
     val tipe: String? = null,
     val latitude: Double,
     val longitude: Double,

@@ -87,7 +87,7 @@ fun FaceRegistrationScreen(
 
     val imageCapture = remember { ImageCapture.Builder().build() }
 
-    var livenessStep by remember { mutableStateOf(0) }
+    var livenessStep by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     var instructionText by remember { mutableStateOf("Tengok ke Kanan") }
     var isCapturing by remember { mutableStateOf(false) }
 

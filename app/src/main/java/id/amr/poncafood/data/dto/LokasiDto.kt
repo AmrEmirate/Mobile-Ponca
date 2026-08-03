@@ -18,7 +18,7 @@ data class MasterLokasiDto(
 data class LokasiListResponse(val data: List<MasterLokasiDto>)
 
 data class CreateLokasiRequest(
-    @SerializedName("nama_place") val nama_place: String,
+    @SerializedName("nama_place") val namaPlace: String,
     val tipe: String = "OUTLET",
     val alamat: String? = null,
     val latitude: Double,
@@ -28,13 +28,13 @@ data class CreateLokasiRequest(
 )
 
 data class UpdateLokasiRequest(
-    @SerializedName("nama_place") val nama_place: String? = null,
+    @SerializedName("nama_place") val namaPlace: String? = null,
     val tipe: String? = null,
     val alamat: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
     val radius: Float? = null,
     val timezone: String? = null,
-    @SerializedName("is_active") val is_active: Boolean? = null
+    @SerializedName("is_active") val isActive: Boolean? = null
 )
 

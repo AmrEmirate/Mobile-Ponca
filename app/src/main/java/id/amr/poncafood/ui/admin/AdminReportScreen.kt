@@ -77,7 +77,7 @@ fun AdminReportScreen(
         }
     }
 
-    var selectedTabIndex by remember { mutableStateOf(0) }
+    var selectedTabIndex by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val tabIcons = listOf("📊", "👥", "📝", "💰", "📷")
     val tabLabels = listOf("Rekap", "Karyawan", "Perizinan", "Gaji", "Verif Wajah")
 
@@ -755,7 +755,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
     val startMonth = calendar.get(java.util.Calendar.MONTH) + 1
     val startDay = calendar.get(java.util.Calendar.DAY_OF_MONTH)
     
-    fun formatD(y: Int, m: Int, d: Int) = String.format(java.util.Locale.forLanguageTag("id-ID"), "%04d-%02d-%02d", y, m, d)
+    fun formatD(y: Int, m: Int, d: Int) = String.format("%04d-%02d-%02d", y, m, d)
 
     var startDateStr by remember { mutableStateOf(formatD(startYear, startMonth, startDay)) }
     var endDateStr by remember { mutableStateOf(formatD(endYear, endMonth, endDay)) }
@@ -1141,7 +1141,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                         color = success_color.copy(alpha = 0.1f)
                                     ) {
                                         Text(
-                                            text = "Rp ${String.format(java.util.Locale.forLanguageTag("id-ID"), "%,d", item.totalGaji)}",
+                                            text = "Rp ${String.format("%,d", item.totalGaji)}",
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
                                             color = success_color,
@@ -1188,7 +1188,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
                                             Text("Gaji/Hari", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
-                                            Text("Rp ${String.format(java.util.Locale.forLanguageTag("id-ID"), "%,d", item.gajiPerhari)}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                            Text("Rp ${String.format("%,d", item.gajiPerhari)}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }

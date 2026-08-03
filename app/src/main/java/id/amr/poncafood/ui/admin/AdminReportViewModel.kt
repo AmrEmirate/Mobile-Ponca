@@ -200,7 +200,7 @@ class AdminReportViewModel(
                 val token = securityManager.getToken() ?: ""
                 val request = UpdateGeofenceRequest(
                     id = id ?: _geofence.value.id,
-                    nama_place = namaPlace ?: _geofence.value.namaPlace,
+                    namaPlace = namaPlace ?: _geofence.value.namaPlace,
                     tipe = tipe ?: _geofence.value.tipe,
                     latitude = latitude,
                     longitude = longitude,

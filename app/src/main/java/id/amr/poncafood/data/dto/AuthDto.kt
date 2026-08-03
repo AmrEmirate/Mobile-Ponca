@@ -37,4 +37,7 @@ data class FaceReverificationUserDto(
 
 data class FaceReverificationListResponse(val data: List<FaceReverificationUserDto>)
 
-data class ChangePasswordRequest(val password_lama: String, val password_baru: String)
+data class ChangePasswordRequest(
+    @SerializedName("password_lama") val passwordLama: String,
+    @SerializedName("password_baru") val passwordBaru: String
+)
