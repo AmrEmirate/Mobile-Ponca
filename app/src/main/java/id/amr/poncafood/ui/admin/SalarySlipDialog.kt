@@ -30,6 +30,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import id.amr.poncafood.R
 import id.amr.poncafood.data.dto.SalaryReportItemDto
+import java.io.ByteArrayOutputStream
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun SalarySlipDialog(

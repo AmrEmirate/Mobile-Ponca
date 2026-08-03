@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import id.amr.poncafood.ui.izin.formatDate
 import id.amr.poncafood.ui.theme.*
 import id.amr.poncafood.data.api.ApiClient
