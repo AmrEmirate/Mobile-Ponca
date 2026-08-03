@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -13,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
@@ -44,7 +42,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import id.amr.poncafood.data.dto.*
 import id.amr.poncafood.ui.theme.*
-import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -119,7 +116,7 @@ fun AdminEmployeeTab(
             if (res.isSuccessful) {
                 dbLokasiList = res.body()?.data ?: emptyList()
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             // Ignore
         }
     }
@@ -316,7 +313,7 @@ fun AdminEmployeeTab(
             onDismiss = { showAddDialog = false },
             onSave = { nik, nama, email, jabatan, pwd, gaji, hari, jMasuk, jKeluar, masterLokasiId ->
                 val nikSuffix = if (nik.length >= 3) nik.takeLast(3) else "001"
-                val finalPwd = if (pwd.isNullOrBlank()) "PoncaAbsensi$nikSuffix" else pwd!!
+                val finalPwd = if (pwd.isNullOrBlank()) "PoncaAbsensi$nikSuffix" else pwd
                 viewModel.createEmployee(nik, nama, email, jabatan, finalPwd, gaji, hari, jMasuk, jKeluar, masterLokasiId)
                 showAddDialog = false
             }
@@ -1176,7 +1173,7 @@ fun EmployeeItem(
                         ) {
                             Text("Gaji/Hari", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
                             Text(
-                                "Rp ${String.format("%,d", employee.gajiPerhari)}",
+                                "Rp ${String.format(java.util.Locale.forLanguageTag("id-ID"), "%,d", employee.gajiPerhari)}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = success_color,
@@ -1239,7 +1236,7 @@ fun EmployeeDialog(
     val context = androidx.compose.ui.platform.LocalContext.current
     val securityManager = remember { id.amr.poncafood.data.local.SecurityManager(context) }
     var lokasiList by remember { mutableStateOf<List<MasterLokasiDto>>(emptyList()) }
-    var selectedLokasiId by remember { mutableStateOf<Int?>(employee?.masterLokasiId) }
+    var selectedLokasiId by remember { mutableStateOf(employee?.masterLokasiId) }
 
     val nextNik by viewModel.nextNik.collectAsState()
     var nik by remember { mutableStateOf(employee?.nik ?: "") }
@@ -1254,7 +1251,7 @@ fun EmployeeDialog(
             if (res.isSuccessful) {
                 lokasiList = res.body()?.data ?: emptyList()
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             // Ignore
         }
     }
