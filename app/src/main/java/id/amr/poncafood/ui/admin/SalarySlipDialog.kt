@@ -1,4 +1,6 @@
-package id.amr.poncafood.ui.admin
+package id.amr.poncafood.ui.admin
+
+import androidx.compose.foundation.BorderStroke
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -87,7 +89,7 @@ fun SalarySlipDialog(
                         colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth(),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFCBD5E1))
+                        border = BorderStroke(1.dp, Color(0xFFCBD5E1))
                     ) {
                         Column(
                             modifier = Modifier.padding(12.dp),
@@ -364,7 +366,7 @@ fun SalarySlipDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f).height(46.dp),
                         shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.Black)
+                        border = BorderStroke(1.dp, Color.Black)
                     ) {
                         Text("Tutup", fontWeight = FontWeight.Bold, color = Color.Black)
                     }

@@ -33,10 +33,16 @@ object NavRoutes {
     const val SPLASH = "splash"
     const val INITIAL_LOGIN = "initial_login"
     const val LOGIN = "login"
-
+    const val SET_PIN = "set_pin"
+    const val FACE_REGISTER = "register_face"
     const val DASHBOARD = "dashboard"
+    const val CAMERA = "camera"
+    const val IZIN = "izin"
+    const val RIWAYAT = "riwayat"
     const val PROFIL = "profil"
     const val ADMIN_REPORT = "admin_report"
+    const val ADMIN_GEOFENCING = "admin_geofencing"
+    const val SCANNER_KARYAWAN = "scanner_karyawan"
 }
 
 fun NavHostController.navigateBottomTab(route: String) {

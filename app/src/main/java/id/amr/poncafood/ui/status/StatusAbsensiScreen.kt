@@ -1,4 +1,6 @@
-package id.amr.poncafood.ui.status
+package id.amr.poncafood.ui.status
+
+import androidx.compose.foundation.BorderStroke
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -129,7 +131,7 @@ fun StatusAbsensiScreen(
             shape = RoundedCornerShape(12.dp),
             color = surface_container_lowest,
             shadowElevation = 2.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_surfaceVariant),
+            border = BorderStroke(1.dp, md_theme_light_surfaceVariant),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 32.dp)

@@ -1,4 +1,6 @@
-package id.amr.poncafood.ui.admin
+package id.amr.poncafood.ui.admin
+
+import androidx.compose.foundation.BorderStroke
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -164,7 +166,7 @@ fun AdminEmployeeTab(
                             shape = RoundedCornerShape(12.dp),
                             color = surface_container_lowest,
                             shadowElevation = 1.dp,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
+                            border = BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
                             modifier = Modifier.weight(1f)
                         ) {
                             Row(modifier = Modifier.height(IntrinsicSize.Min)) {
@@ -184,7 +186,7 @@ fun AdminEmployeeTab(
                             shape = RoundedCornerShape(12.dp),
                             color = surface_container_lowest,
                             shadowElevation = 1.dp,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
+                            border = BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
                             modifier = Modifier.weight(1f)
                         ) {
                             Row(modifier = Modifier.height(IntrinsicSize.Min)) {
@@ -481,7 +483,7 @@ fun PoncaNotificationDialog(
                                 onClick = onDismiss,
                                 modifier = Modifier.weight(1f).height(46.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant),
+                                border = BorderStroke(1.dp, md_theme_light_outlineVariant),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = industrial_gray)
                             ) {
                                 Text(dismissText, fontWeight = FontWeight.Bold)
@@ -629,7 +631,7 @@ fun ImportExcelDialog(
                             onClick = { onNextStep(step - 1) },
                             modifier = Modifier.weight(1f).height(46.dp),
                             shape = RoundedCornerShape(12.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant),
+                            border = BorderStroke(1.dp, md_theme_light_outlineVariant),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Black)
                         ) {
                             Text("← Kembali", fontWeight = FontWeight.Bold)
@@ -639,7 +641,7 @@ fun ImportExcelDialog(
                             onClick = onDismiss,
                             modifier = Modifier.weight(1f).height(46.dp),
                             shape = RoundedCornerShape(12.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant),
+                            border = BorderStroke(1.dp, md_theme_light_outlineVariant),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Black)
                         ) {
                             Text("Batal", fontWeight = FontWeight.Bold)
@@ -701,7 +703,7 @@ private fun ImportStep1Content() {
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = warning_color.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, warning_color.copy(alpha = 0.3f))
+        border = BorderStroke(1.dp, warning_color.copy(alpha = 0.3f))
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -742,7 +744,7 @@ private fun ImportStep1Content() {
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = surface_container_lowest,
-        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.6f))
+        border = BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.6f))
     ) {
         Column {
             Row(
@@ -815,7 +817,7 @@ private fun ImportStep1Content() {
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = bg_base,
-        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.4f))
+        border = BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.4f))
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -852,7 +854,7 @@ private fun ImportStep1Content() {
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = md_theme_light_primaryContainer.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primaryContainer.copy(alpha = 0.3f))
+        border = BorderStroke(1.dp, md_theme_light_primaryContainer.copy(alpha = 0.3f))
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -931,7 +933,7 @@ private fun ImportStep2Content(onPickFile: () -> Unit) {
             onClick = onPickFile,
             shape = RoundedCornerShape(12.dp),
             color = bg_base,
-            border = androidx.compose.foundation.BorderStroke(
+            border = BorderStroke(
                 2.dp,
                 md_theme_light_outlineVariant
             ),
@@ -990,7 +992,7 @@ private fun ImportStep3Content(fileName: String) {
         Surface(
             shape = RoundedCornerShape(12.dp),
             color = surface_container_lowest,
-            border = androidx.compose.foundation.BorderStroke(1.dp, success_color.copy(alpha = 0.3f)),
+            border = BorderStroke(1.dp, success_color.copy(alpha = 0.3f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -1063,7 +1065,7 @@ fun EmployeeItem(
         shape = RoundedCornerShape(12.dp),
         color = surface_container_lowest,
         shadowElevation = 1.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
+        border = BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
@@ -1149,7 +1151,7 @@ fun EmployeeItem(
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = bg_base,
-                    border = androidx.compose.foundation.BorderStroke(0.5.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f))
+                    border = BorderStroke(0.5.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f))
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
@@ -1191,7 +1193,7 @@ fun EmployeeItem(
                         onClick = onUploadFace,
                         modifier = Modifier.weight(1f).height(36.dp),
                         shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primary.copy(alpha = 0.5f)),
+                        border = BorderStroke(1.dp, md_theme_light_primary.copy(alpha = 0.5f)),
                         contentPadding = PaddingValues(horizontal = 8.dp)
                     ) {
                         Icon(Icons.Default.Person, contentDescription = "Face", modifier = Modifier.size(14.dp), tint = md_theme_light_primary)
@@ -1202,7 +1204,7 @@ fun EmployeeItem(
                         onClick = onEdit,
                         modifier = Modifier.weight(1f).height(36.dp),
                         shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_secondary.copy(alpha = 0.5f)),
+                        border = BorderStroke(1.dp, md_theme_light_secondary.copy(alpha = 0.5f)),
                         contentPadding = PaddingValues(horizontal = 8.dp)
                     ) {
                         Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(14.dp), tint = md_theme_light_secondary)
@@ -1213,7 +1215,7 @@ fun EmployeeItem(
                         onClick = onDelete,
                         modifier = Modifier.weight(1f).height(36.dp),
                         shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
+                        border = BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
                         contentPadding = PaddingValues(horizontal = 8.dp)
                     ) {
                         Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(14.dp), tint = md_theme_light_error)
@@ -1467,7 +1469,7 @@ fun EmployeeDialog(
                             onClick = onDismiss,
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(12.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant),
+                            border = BorderStroke(1.dp, md_theme_light_outlineVariant),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Black)
                         ) {
                             Text("Batal", fontWeight = FontWeight.Bold)
@@ -1580,7 +1582,7 @@ private fun PoncaSelectBox(
                 onClick = { expanded = !expanded },
                 shape = RoundedCornerShape(10.dp),
                 color = surface_container_lowest,
-                border = androidx.compose.foundation.BorderStroke(
+                border = BorderStroke(
                     width = if (expanded) 1.5.dp else 1.dp,
                     color = if (expanded) md_theme_light_primaryContainer else md_theme_light_outlineVariant
                 ),
@@ -1701,7 +1703,7 @@ private fun PoncaTimePicker(
             onClick = { showDialog = true },
             shape = RoundedCornerShape(10.dp),
             color = surface_container_lowest,
-            border = androidx.compose.foundation.BorderStroke(
+            border = BorderStroke(
                 width = 1.dp,
                 color = md_theme_light_outlineVariant
             ),
@@ -1827,7 +1829,7 @@ private fun PoncaTimePicker(
                             onClick = { showDialog = false },
                             modifier = Modifier.weight(1f).height(44.dp),
                             shape = RoundedCornerShape(12.dp),
-                            border = androidx.compose.foundation.BorderStroke(
+                            border = BorderStroke(
                                 1.dp, md_theme_light_outlineVariant
                             ),
                             colors = ButtonDefaults.outlinedButtonColors(

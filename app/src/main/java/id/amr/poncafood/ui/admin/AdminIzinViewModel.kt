@@ -19,7 +19,8 @@ class AdminIzinViewModel(application: Application) : AndroidViewModel(applicatio
     private val _allIzinList = MutableStateFlow<List<IzinItemResponse>>(emptyList())
     val allIzinList: StateFlow<List<IzinItemResponse>> = _allIzinList
 
-
+    private val _statusMessage = MutableStateFlow<String?>(null)
+    val statusMessage: StateFlow<String?> = _statusMessage
 
     private var izinLoaded = false
 
@@ -51,14 +52,24 @@ class AdminIzinViewModel(application: Application) : AndroidViewModel(applicatio
                 val request = StatusRequest(newStatus)
                 val response = api.updateIzinStatus("Bearer $token", id, request)
                 if (response.isSuccessful) {
+                    _statusMessage.value = "Berhasil mengubah status izin."
                     loadAllIzin(token, force = true) // Force reload setelah update status
                 } else {
-
+                    val errorMsg = try {
+                        val obj = org.json.JSONObject(response.errorBody()?.string() ?: "")
+                        obj.optString("error", "Gagal mengubah status.")
+                    } catch (e: Exception) {
+                        "Gagal mengubah status."
+                    }
+                    _statusMessage.value = errorMsg
                 }
             } catch (e: Exception) {
+                _statusMessage.value = e.message ?: "Terjadi kesalahan"
             }
         }
     }
 
-
+    fun clearMessage() {
+        _statusMessage.value = null
+    }
 }

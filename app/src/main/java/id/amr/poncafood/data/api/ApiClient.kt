@@ -15,8 +15,8 @@ object ApiClient {
         if (apiService == null) {
             val securityManager = SecurityManager(context)
             val client = OkHttpClient.Builder()
-                .connectTimeout(java.time.Duration.ofSeconds(60))
-                .readTimeout(java.time.Duration.ofSeconds(60))
+                .connectTimeout(60, TimeUnit.SECONDS)
+                .readTimeout(60, TimeUnit.SECONDS)
                 .addInterceptor { chain ->
                     val request = chain.request().newBuilder()
                         .addHeader("x-device-id", securityManager.getDeviceId())

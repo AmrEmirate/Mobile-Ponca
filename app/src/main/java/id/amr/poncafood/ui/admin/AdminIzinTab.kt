@@ -1,4 +1,6 @@
-package id.amr.poncafood.ui.admin
+package id.amr.poncafood.ui.admin
+
+import androidx.compose.foundation.BorderStroke
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -208,7 +210,7 @@ fun AdminIzinTab(
                         shape = RoundedCornerShape(12.dp),
                         color = surface_container_lowest,
                         shadowElevation = 1.dp,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
+                        border = BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
@@ -266,7 +268,7 @@ fun AdminIzinTab(
                                     Surface(
                                         shape = RoundedCornerShape(12.dp),
                                         color = statusColor.copy(alpha = 0.1f),
-                                        border = androidx.compose.foundation.BorderStroke(0.5.dp, statusColor.copy(alpha = 0.2f))
+                                        border = BorderStroke(0.5.dp, statusColor.copy(alpha = 0.2f))
                                     ) {
                                         Row(
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -288,7 +290,7 @@ fun AdminIzinTab(
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
                                     color = bg_base,
-                                    border = androidx.compose.foundation.BorderStroke(0.5.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f))
+                                    border = BorderStroke(0.5.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f))
                                 ) {
                                     Column(
                                         modifier = Modifier.padding(12.dp),
@@ -346,7 +348,7 @@ fun AdminIzinTab(
                                             onClick = { viewModel.updateStatus(token, izin.id, "REJECTED") },
                                             modifier = Modifier.weight(1f).height(40.dp),
                                             shape = RoundedCornerShape(10.dp),
-                                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
+                                            border = BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = md_theme_light_error)
                                         ) {
                                             Text("❌", fontSize = 14.sp)
@@ -390,7 +392,7 @@ private fun IzinStatCard(
         shape = RoundedCornerShape(12.dp),
         color = surface_container_lowest,
         shadowElevation = 1.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f))
+        border = BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f))
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
             Box(

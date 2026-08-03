@@ -1,4 +1,6 @@
-package id.amr.poncafood.ui.auth
+package id.amr.poncafood.ui.auth
+
+import androidx.compose.foundation.BorderStroke
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -277,7 +279,7 @@ fun LoginScreen(
                         .fillMaxWidth()
                         .height(56.dp),
                     shape = RoundedCornerShape(28.dp),
-                    border = androidx.compose.foundation.BorderStroke(
+                    border = BorderStroke(
                         2.dp,
                         md_theme_light_secondary
                     ),

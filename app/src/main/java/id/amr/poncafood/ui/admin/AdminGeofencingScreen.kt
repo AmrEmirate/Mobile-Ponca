@@ -1,4 +1,6 @@
-package id.amr.poncafood.ui.admin
+package id.amr.poncafood.ui.admin
+
+import androidx.compose.foundation.BorderStroke
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -222,7 +224,7 @@ fun AdminGeofencingScreen(
                     shape = RoundedCornerShape(12.dp),
                     color = surface_container_lowest,
                     shadowElevation = 1.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant),
+                    border = BorderStroke(1.dp, md_theme_light_outlineVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -303,7 +305,7 @@ fun AdminGeofencingScreen(
                         },
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(2.dp, md_theme_light_secondary),
+                        border = BorderStroke(2.dp, md_theme_light_secondary),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = md_theme_light_secondary)
                     ) {
                         Text("🔄", fontSize = 16.sp)
@@ -349,7 +351,7 @@ fun AdminGeofencingScreen(
                     shape = RoundedCornerShape(12.dp),
                     color = surface_container_lowest,
                     shadowElevation = 2.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant),
+                    border = BorderStroke(1.dp, md_theme_light_outlineVariant),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(300.dp)
@@ -393,7 +395,7 @@ fun AdminGeofencingScreen(
                     shape = RoundedCornerShape(12.dp),
                     color = surface_container_lowest,
                     shadowElevation = 1.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant),
+                    border = BorderStroke(1.dp, md_theme_light_outlineVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
@@ -519,7 +521,7 @@ fun AdminGeofencingScreen(
                             },
                             modifier = Modifier.fillMaxWidth().height(48.dp),
                             shape = RoundedCornerShape(8.dp),
-                            border = androidx.compose.foundation.BorderStroke(2.dp, md_theme_light_outlineVariant)
+                            border = BorderStroke(2.dp, md_theme_light_outlineVariant)
                         ) {
                             Text("📍", fontSize = 16.sp)
                             Spacer(modifier = Modifier.width(8.dp))
@@ -537,7 +539,7 @@ fun AdminGeofencingScreen(
                     shape = RoundedCornerShape(12.dp),
                     color = surface_container_lowest,
                     shadowElevation = 1.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant),
+                    border = BorderStroke(1.dp, md_theme_light_outlineVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
@@ -629,7 +631,7 @@ fun AdminGeofencingScreen(
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = warning_color.copy(alpha = 0.1f),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, warning_color.copy(alpha = 0.3f))
+                            border = BorderStroke(1.dp, warning_color.copy(alpha = 0.3f))
                         ) {
                             Row(
                                 modifier = Modifier.padding(12.dp),

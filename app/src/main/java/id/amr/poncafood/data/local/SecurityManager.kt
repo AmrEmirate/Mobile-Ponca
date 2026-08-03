@@ -83,7 +83,7 @@ class SecurityManager(context: Context) {
             val secretKey = getOrCreateSecretKey() ?: return fallbackDecrypt(encryptedValue)
 
             val ivSize = decoded[0].toInt()
-            if (ivSize !in 1..32 || decoded.size <= 1 + ivSize) {
+            if (ivSize <= 0 || ivSize > 32 || decoded.size <= 1 + ivSize) {
                 return fallbackDecrypt(encryptedValue)
             }
 
@@ -140,7 +140,7 @@ class SecurityManager(context: Context) {
             val key = deriveFallbackKey()
 
             val ivSize = decoded[0].toInt()
-            if (ivSize !in 1..32 || decoded.size <= 1 + ivSize) {
+            if (ivSize <= 0 || ivSize > 32 || decoded.size <= 1 + ivSize) {
                 return legacyXorDecrypt(encryptedValue)
             }
 
@@ -204,7 +204,10 @@ class SecurityManager(context: Context) {
         return getPin() != null
     }
 
-
+    fun clearToken() {
+        sharedPreferences.edit().remove(KEY_TOKEN).remove(KEY_ROLE).remove(KEY_PIN).remove(KEY_LAST_COMPLETED_DATE).apply()
+        offlineCache.clearAll()
+    }
 
     fun setLastCompletedAttendanceDate(dateStr: String) {
         sharedPreferences.edit().putString(KEY_LAST_COMPLETED_DATE, dateStr).apply()

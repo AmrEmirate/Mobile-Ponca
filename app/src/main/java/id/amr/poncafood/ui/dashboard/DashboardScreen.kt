@@ -1,5 +1,7 @@
 package id.amr.poncafood.ui.dashboard
 
+import kotlin.time.Duration.Companion.seconds
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -81,9 +83,9 @@ fun DashboardScreen(
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
-            viewModel.loadProfile(token)
-            viewModel.loadHistory(token)
-            viewModel.loadGeofence(token)
+            viewModel.loadProfile(token, force = true)
+            viewModel.loadHistory(token, force = true)
+            viewModel.loadGeofence(token, force = true)
         }
     }
 

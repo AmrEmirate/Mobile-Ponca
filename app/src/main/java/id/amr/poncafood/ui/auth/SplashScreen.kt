@@ -20,7 +20,7 @@ fun SplashScreen(
     var hasNavigated by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        delay(1000L)
+        delay(1000)
         if (!hasNavigated) {
             hasNavigated = true
             onSplashFinished()

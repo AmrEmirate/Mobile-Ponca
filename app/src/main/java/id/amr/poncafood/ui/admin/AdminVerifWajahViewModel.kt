@@ -47,6 +47,9 @@ class AdminVerifWajahViewModel(application: Application) : AndroidViewModel(appl
             } catch (e: Exception) {
                 // Ignore cache parse errors
             }
+        } else if (!force) {
+            hasFetched = true
+            return
         }
 
         viewModelScope.launch {

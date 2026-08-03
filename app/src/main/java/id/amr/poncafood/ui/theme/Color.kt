@@ -7,13 +7,20 @@ val md_theme_light_primary = Color(0xFFF26522) // Orange Ponca
 val md_theme_light_onPrimary = Color(0xFFFFFFFF)
 val md_theme_light_primaryContainer = Color(0xFFFFD200) // Yellow Ponca
 val md_theme_light_onPrimaryContainer = Color(0xFF000000)
+val md_theme_light_primaryFixed = Color(0xFFFFE07C)
+val md_theme_light_primaryFixedDim = Color(0xFFECC200)
 val md_theme_light_onPrimaryFixed = Color(0xFF231B00)
+val md_theme_light_onPrimaryFixedVariant = Color(0xFFF26522)
 
 // === Secondary ===
 val md_theme_light_secondary = Color(0xFFFFC107) // Amber/Yellow
 val md_theme_light_onSecondary = Color(0xFF000000)
 val md_theme_light_secondaryContainer = Color(0xFFFFF8E1)
 val md_theme_light_onSecondaryContainer = Color(0xFFF57F17)
+val md_theme_light_secondaryFixed = Color(0xFFFFDBCB)
+val md_theme_light_secondaryFixedDim = Color(0xFFFFB693)
+val md_theme_light_onSecondaryFixed = Color(0xFF341000)
+val md_theme_light_onSecondaryFixedVariant = Color(0xFFF26522)
 
 // === Tertiary ===
 val md_theme_light_tertiary = Color(0xFFE65100) // Dark Orange
@@ -34,11 +41,14 @@ val md_theme_light_surface = Color(0xFFF9F9FC)
 val md_theme_light_onSurface = Color(0xFF1A1C1E)
 val md_theme_light_surfaceVariant = Color(0xFFE2E2E5)
 val md_theme_light_onSurfaceVariant = Color(0xFF424242)
+val md_theme_light_surfaceBright = Color(0xFFF9F9FC)
+val md_theme_light_surfaceDim = Color(0xFFDADADC)
 val md_theme_light_surfaceTint = Color(0xFFF26522)
 
 // === Surface Containers (Elevation hierarchy) ===
 val surface_container_lowest = Color(0xFFFFFFFF)
 val surface_container_low = Color(0xFFF3F3F6)
+val surface_container = Color(0xFFEEEEF0)
 val surface_container_high = Color(0xFFE8E8EA)
 val surface_container_highest = Color(0xFFE2E2E5)
 

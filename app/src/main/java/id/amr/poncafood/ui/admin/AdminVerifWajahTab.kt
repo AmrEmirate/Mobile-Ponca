@@ -1,4 +1,6 @@
-package id.amr.poncafood.ui.admin
+package id.amr.poncafood.ui.admin
+
+import androidx.compose.foundation.BorderStroke
 
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -84,7 +86,7 @@ fun AdminVerifWajahTab(
                         shape = RoundedCornerShape(12.dp),
                         color = surface_container_lowest,
                         shadowElevation = 1.dp,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
+                        border = BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {

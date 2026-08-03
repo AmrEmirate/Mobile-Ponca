@@ -33,6 +33,7 @@ class AdminReportViewModel(
     val geofence: StateFlow<GeofenceDto> = _geofence.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()

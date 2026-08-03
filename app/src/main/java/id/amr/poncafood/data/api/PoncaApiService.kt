@@ -87,7 +87,11 @@ interface PoncaApiService {
         @Body request: UpdateEmployeeRequest
     ): Response<EmployeeResponse>
 
-
+    @GET("api/admin/employees/{id}")
+    suspend fun getEmployeeById(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): Response<EmployeeResponse>
 
     @GET("api/admin/face-reverifications")
     suspend fun getPendingFaceReverifications(
@@ -184,7 +188,18 @@ interface PoncaApiService {
         @Body request: CreateLokasiRequest
     ): Response<SimpleMessageResponse>
 
+    @PUT("api/admin/lokasi/{id}")
+    suspend fun updateLokasi(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Body request: UpdateLokasiRequest
+    ): Response<SimpleMessageResponse>
 
+    @DELETE("api/admin/lokasi/{id}")
+    suspend fun deleteLokasi(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): Response<SimpleMessageResponse>
 
     @GET("api/admin/salary-report")
     suspend fun getSalaryReport(
