@@ -101,7 +101,15 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             }
         }
 
-        // Fetch dari API di background (SWR - Stale While Revalidate)
+        val currentProfile = _profileState.value
+        val isComplete = currentProfile?.nik != null && currentProfile.email != null
+
+        // Jika data profil sudah lengkap di memori/cache dan tidak dipaksa reload (force=false), tidak perlu get ke API lagi
+        if (!force && isComplete && profileLoaded) {
+            return
+        }
+
+        // Fetch dari API jika data belum lengkap / belum pernah dipanggil / force = true
         viewModelScope.launch {
             try {
                 val response = api.getProfile("Bearer $token")

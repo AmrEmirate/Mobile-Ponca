@@ -65,7 +65,7 @@ fun ProfilScreen(
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
-            viewModel.loadProfile(token, force = true)
+            viewModel.loadProfile(token, force = false)
             viewModel.loadHistory(token, force = true)
         }
     }
