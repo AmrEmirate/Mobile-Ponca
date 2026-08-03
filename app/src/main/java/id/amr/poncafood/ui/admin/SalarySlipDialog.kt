@@ -471,9 +471,9 @@ private fun printSalarySlipHtml(
                 .thp-title { font-size: 11px; font-weight: bold; letter-spacing: 0.5px; }
                 .thp-amount { font-size: 22px; font-weight: 900; margin: 4px 0; }
                 .terbilang { font-size: 11px; font-style: italic; color: #333; }
-                .sign-table { width: 100%; margin-top: 30px; font-size: 12px; border-collapse: collapse; }
-                .sign-table td { text-align: center; vertical-align: top; width: 50%; }
-                .sign-space { height: 50px; }
+                .sign-table { width: 100%; margin-top: 30px; font-size: 12px; border-collapse: collapse; page-break-inside: avoid; }
+                .sign-table td { text-align: center; vertical-align: top; }
+                .sign-space { height: 58px; }
             </style>
         </head>
         <body>
@@ -564,16 +564,18 @@ private fun printSalarySlipHtml(
 
             <table class="sign-table">
                 <tr>
-                    <td>
-                        Penerima (Karyawan),<br>
+                    <td style="width: 48%;">
+                        <div style="visibility: hidden;">Tangerang Selatan, $todayStr</div>
+                        <div>Penerima (Karyawan),</div>
                         <div class="sign-space"></div>
-                        <strong>(${item.nama ?: "Karyawan"})</strong>
+                        <div><strong>( ${item.nama ?: "Karyawan"} )</strong></div>
                     </td>
-                    <td>
-                        Tangerang Selatan, $todayStr<br>
-                        <strong>Finance Ponca Food</strong>,<br>
+                    <td style="width: 4%;"></td>
+                    <td style="width: 48%;">
+                        <div>Tangerang Selatan, $todayStr</div>
+                        <div>Finance Ponca Food,</div>
                         <div class="sign-space"></div>
-                        <strong>( Finance Ponca Food )</strong>
+                        <div><strong>( Finance / Manager )</strong></div>
                     </td>
                 </tr>
             </table>
