@@ -142,24 +142,28 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun loadHistory(token: String, targetUserId: Int? = null, month: Int? = null, year: Int? = null, force: Boolean = false) {
         val sameParams = lastTargetUserId == targetUserId && lastMonth == month && lastYear == year
-        
-        lastTargetUserId = targetUserId
-        lastMonth = month
-        lastYear = year
-
         val cacheKey = OfflineCacheManager.historyKey(targetUserId, month, year)
 
         // Load from cache first for instant display
         try {
             val cached = cache.getJson(cacheKey)
-            if (cached != null) {
+            if (cached != null && _historyState.value.isEmpty()) {
                 val type = object : TypeToken<List<HistoryItemResponse>>() {}.type
                 val cachedList: List<HistoryItemResponse> = gson.fromJson(cached, type)
                 _historyState.value = cachedList
+                if (sameParams) historyLoaded = true
             }
         } catch (e: Exception) {
             // Ignore cache parse errors
         }
+
+        if (!force && sameParams && historyLoaded && _historyState.value.isNotEmpty()) {
+            return
+        }
+        
+        lastTargetUserId = targetUserId
+        lastMonth = month
+        lastYear = year
 
         // Fetch dari API di background (SWR - Stale While Revalidate)
         viewModelScope.launch {
@@ -200,6 +204,10 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             } catch (e: Exception) {
                 // Ignore cache parse errors
             }
+        }
+
+        if (!force && geofenceLoaded && _geofenceState.value != null) {
+            return
         }
 
         // Fetch dari API di background (SWR - Stale While Revalidate)

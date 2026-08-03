@@ -60,8 +60,8 @@ fun RiwayatScreen(
     LaunchedEffect(targetUserId, selectedMonth, selectedYear) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
-            viewModel.loadProfile(token, force = true)
-            viewModel.loadHistory(token, targetUserId, selectedMonth, selectedYear, force = true)
+            viewModel.loadProfile(token, force = false)
+            viewModel.loadHistory(token, targetUserId, selectedMonth, selectedYear, force = false)
         }
     }
     val now = remember { java.time.LocalDateTime.now() }

@@ -69,9 +69,9 @@ fun IzinScreen(
     LaunchedEffect(targetUserId) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
-            dashboardViewModel.loadProfile(token, force = true)
-            dashboardViewModel.loadHistory(token, force = true)
-            izinViewModel.loadMyIzin(token, targetUserId, force = true)
+            dashboardViewModel.loadProfile(token, force = false)
+            dashboardViewModel.loadHistory(token, force = false)
+            izinViewModel.loadMyIzin(token, targetUserId, force = false)
         }
     }
 
