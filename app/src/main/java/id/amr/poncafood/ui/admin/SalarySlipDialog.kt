@@ -16,7 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,7 +43,19 @@ fun SalarySlipDialog(
     val context = LocalContext.current
     val todayDateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", Locale.forLanguageTag("id-ID")))
     val formatRupiah = { num: Int -> "Rp ${String.format(Locale.forLanguageTag("id-ID"), "%,d", num)}" }
-    val terbilangStr = convertToTerbilang(item.totalGaji.toLong()) + " Rupiah"
+
+    // --- State Opsi Komponen Slip Gaji ---
+    var includeUangMakan by remember { mutableStateOf(true) }
+    var includeUangTransport by remember { mutableStateOf(true) }
+    var insentifInput by remember { mutableStateOf("0") }
+
+    // Kalkulasi Dinamis
+    val totalUangMakan = if (includeUangMakan) item.totalHadir * 15000 else 0
+    val totalUangTransport = if (includeUangTransport) item.totalHadir * 10000 else 0
+    val insentifValue = insentifInput.filter { it.isDigit() }.toIntOrNull() ?: 0
+
+    val totalTakeHomePay = item.totalGaji + totalUangMakan + totalUangTransport + insentifValue
+    val terbilangStr = convertToTerbilang(totalTakeHomePay.toLong()) + " Rupiah"
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -63,23 +75,101 @@ fun SalarySlipDialog(
                     .fillMaxSize()
                     .padding(20.dp)
             ) {
-                // Scrollable Slip Content (Hitam Putih Standar Perusahaan)
+                // Scrollable Slip Content
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // --- Header Kop Perusahaan (Hitam Putih + Logo Ponca) ---
+                    // --- Form Pengaturan Komponen Gaji Sebelum Cetak ---
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFCBD5E1))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "⚙️ Pengaturan Komponen Gaji Slip",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.Black
+                            )
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Checkbox(
+                                    checked = includeUangMakan,
+                                    onCheckedChange = { includeUangMakan = it }
+                                )
+                                Text(
+                                    text = "Uang Makan (Rp 15.000 / hari × ${item.totalHadir} hari = ${formatRupiah(item.totalHadir * 15000)})",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.Black
+                                )
+                            }
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Checkbox(
+                                    checked = includeUangTransport,
+                                    onCheckedChange = { includeUangTransport = it }
+                                )
+                                Text(
+                                    text = "Uang Transport (Rp 10.000 / hari × ${item.totalHadir} hari = ${formatRupiah(item.totalHadir * 10000)})",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.Black
+                                )
+                            }
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    text = "Insentif Tambahan (Rp):",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.Black
+                                )
+                                OutlinedTextField(
+                                    value = insentifInput,
+                                    onValueChange = { newValue ->
+                                        if (newValue.all { it.isDigit() }) {
+                                            insentifInput = newValue
+                                        }
+                                    },
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f).height(50.dp),
+                                    textStyle = LocalTextStyle.current.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                                    placeholder = { Text("0", fontSize = 13.sp) }
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    // --- Header Kop Perusahaan (Logo Pojok Kiri + Teks Sejajar Ke Atas) ---
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                        horizontalArrangement = Arrangement.Start
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.logo_ponca),
                             contentDescription = "Logo Ponca Food",
-                            modifier = Modifier.height(44.dp)
+                            modifier = Modifier.height(50.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
@@ -188,6 +278,22 @@ fun SalarySlipDialog(
                             TableRowItem("Gaji Pokok / Hari", formatRupiah(item.gajiPerhari))
                             HorizontalDivider(color = Color.LightGray)
                             TableRowItem("Subtotal Kehadiran (${item.totalHadir} Hari Kerja)", formatRupiah(item.totalGaji))
+                            
+                            if (includeUangMakan) {
+                                HorizontalDivider(color = Color.LightGray)
+                                TableRowItem("Uang Makan (${item.totalHadir} Hari × Rp 15.000)", formatRupiah(totalUangMakan))
+                            }
+
+                            if (includeUangTransport) {
+                                HorizontalDivider(color = Color.LightGray)
+                                TableRowItem("Uang Transport (${item.totalHadir} Hari × Rp 10.000)", formatRupiah(totalUangTransport))
+                            }
+
+                            if (insentifValue > 0) {
+                                HorizontalDivider(color = Color.LightGray)
+                                TableRowItem("Insentif Tambahan", formatRupiah(insentifValue))
+                            }
+
                             HorizontalDivider(color = Color.Black, thickness = 1.dp)
                             
                             Row(
@@ -197,7 +303,7 @@ fun SalarySlipDialog(
                                     .padding(8.dp)
                             ) {
                                 Text("TOTAL PENERIMAAN KOTOR", modifier = Modifier.weight(2f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                                Text(formatRupiah(item.totalGaji), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+                                Text(formatRupiah(totalTakeHomePay), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
                             }
                         }
                     }
@@ -217,7 +323,7 @@ fun SalarySlipDialog(
                             Text("TOTAL GAJI BERSIH (TAKE HOME PAY)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.Black)
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                formatRupiah(item.totalGaji),
+                                formatRupiah(totalTakeHomePay),
                                 style = MaterialTheme.typography.headlineLarge,
                                 fontWeight = FontWeight.Black,
                                 color = Color.Black
@@ -265,7 +371,18 @@ fun SalarySlipDialog(
 
                     Button(
                         onClick = {
-                            printSalarySlipHtml(context, item, todayDateStr, terbilangStr)
+                            printSalarySlipHtml(
+                                context = context,
+                                item = item,
+                                todayStr = todayDateStr,
+                                terbilangStr = terbilangStr,
+                                includeUangMakan = includeUangMakan,
+                                totalUangMakan = totalUangMakan,
+                                includeUangTransport = includeUangTransport,
+                                totalUangTransport = totalUangTransport,
+                                insentifValue = insentifValue,
+                                totalTakeHomePay = totalTakeHomePay
+                            )
                         },
                         modifier = Modifier.weight(1f).height(46.dp),
                         shape = RoundedCornerShape(8.dp),
@@ -302,7 +419,18 @@ private fun TableRowItem(label: String, value: String) {
     }
 }
 
-private fun printSalarySlipHtml(context: Context, item: SalaryReportItemDto, todayStr: String, terbilangStr: String) {
+private fun printSalarySlipHtml(
+    context: Context,
+    item: SalaryReportItemDto,
+    todayStr: String,
+    terbilangStr: String,
+    includeUangMakan: Boolean,
+    totalUangMakan: Int,
+    includeUangTransport: Boolean,
+    totalUangTransport: Int,
+    insentifValue: Int,
+    totalTakeHomePay: Int
+) {
     val formatRupiah = { num: Int -> "Rp ${String.format(Locale.forLanguageTag("id-ID"), "%,d", num)}" }
 
     // Encode drawable/logo_ponca to base64 PNG data URL
@@ -323,10 +451,11 @@ private fun printSalarySlipHtml(context: Context, item: SalaryReportItemDto, tod
             <style>
                 @page { size: A4; margin: 15mm; }
                 body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #000; background: #fff; line-height: 1.4; padding: 10px; }
-                .kop { text-align: center; margin-bottom: 10px; }
-                .logo { height: 50px; margin-bottom: 4px; }
-                .company-title { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #000; text-transform: uppercase; }
-                .address { font-size: 11px; color: #333; }
+                .kop { display: flex; align-items: center; justify-content: flex-start; margin-bottom: 10px; }
+                .logo { height: 48px; margin-right: 14px; }
+                .kop-text { text-align: left; }
+                .company-title { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #000; text-transform: uppercase; margin: 0; line-height: 1.1; }
+                .address { font-size: 11px; color: #333; margin-top: 2px; }
                 .double-divider { border-top: 2px solid #000; border-bottom: 1px solid #000; height: 2px; margin: 10px 0 16px 0; }
                 .doc-title { text-align: center; font-size: 16px; font-weight: bold; text-transform: uppercase; margin-bottom: 14px; letter-spacing: 0.5px; }
                 .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px; border: 1px solid #000; }
@@ -349,10 +478,12 @@ private fun printSalarySlipHtml(context: Context, item: SalaryReportItemDto, tod
         </head>
         <body>
             <div class="kop">
-                ${if (logoBase64.isNotEmpty()) "<img class='logo' src='$logoBase64' alt='Ponca Food'><br>" else ""}
-                <div class="company-title">PONCA FOOD</div>
-                <div class="address">Jl. Cabe V No.12, RT.2/RW.5, Pd. Cabe Ilir, Kec. Pamulang</div>
-                <div class="address">Kota Tangerang Selatan, Banten 15418</div>
+                ${if (logoBase64.isNotEmpty()) "<img class='logo' src='$logoBase64' alt='Ponca Food'>" else ""}
+                <div class="kop-text">
+                    <div class="company-title">PONCA FOOD</div>
+                    <div class="address">Jl. Cabe V No.12, RT.2/RW.5, Pd. Cabe Ilir, Kec. Pamulang</div>
+                    <div class="address">Kota Tangerang Selatan, Banten 15418</div>
+                </div>
             </div>
 
             <div class="double-divider"></div>
@@ -415,16 +546,19 @@ private fun printSalarySlipHtml(context: Context, item: SalaryReportItemDto, tod
                         <td>Subtotal Kehadiran (${item.totalHadir} Hari Kerja)</td>
                         <td style="text-align: right;">${formatRupiah(item.totalGaji)}</td>
                     </tr>
+                    ${if (includeUangMakan) "<tr><td>Uang Makan (${item.totalHadir} Hari &times; Rp 15.000)</td><td style='text-align: right;'>${formatRupiah(totalUangMakan)}</td></tr>" else ""}
+                    ${if (includeUangTransport) "<tr><td>Uang Transport (${item.totalHadir} Hari &times; Rp 10.000)</td><td style='text-align: right;'>${formatRupiah(totalUangTransport)}</td></tr>" else ""}
+                    ${if (insentifValue > 0) "<tr><td>Insentif Tambahan</td><td style='text-align: right;'>${formatRupiah(insentifValue)}</td></tr>" else ""}
                     <tr style="font-weight: bold; background-color: #f0f0f0;">
                         <td>TOTAL PENERIMAAN KOTOR</td>
-                        <td style="text-align: right;">${formatRupiah(item.totalGaji)}</td>
+                        <td style="text-align: right;">${formatRupiah(totalTakeHomePay)}</td>
                     </tr>
                 </tbody>
             </table>
 
             <div class="thp-box">
                 <div class="thp-title">TOTAL GAJI BERSIH (TAKE HOME PAY)</div>
-                <div class="thp-amount">${formatRupiah(item.totalGaji)}</div>
+                <div class="thp-amount">${formatRupiah(totalTakeHomePay)}</div>
                 <div class="terbilang">Terbilang: $terbilangStr</div>
             </div>
 
