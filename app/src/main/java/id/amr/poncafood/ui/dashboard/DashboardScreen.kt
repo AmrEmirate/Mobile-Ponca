@@ -230,8 +230,10 @@ fun DashboardScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(8.dp))
+                        val tzAbbr = profile?.timezoneAbbr ?: "WIB"
+                        val locNama = profile?.masterLokasiNama ?: "Pabrik Penugasan"
                         Text(
-                            text = "Waktu Server (WIB)",
+                            text = "Waktu Server ($tzAbbr) • $locNama",
                             style = MaterialTheme.typography.labelMedium,
                             color = industrial_gray
                         )

@@ -83,7 +83,9 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun getServerTime(): java.time.ZonedDateTime {
         val currentMillis = System.currentTimeMillis() + serverTimeOffsetMillis
-        return java.time.Instant.ofEpochMilli(currentMillis).atZone(java.time.ZoneId.of("Asia/Jakarta"))
+        val tzId = _profileState.value?.timezone ?: "Asia/Jakarta"
+        val zoneId = try { java.time.ZoneId.of(tzId) } catch (e: Exception) { java.time.ZoneId.of("Asia/Jakarta") }
+        return java.time.Instant.ofEpochMilli(currentMillis).atZone(zoneId)
     }
 
     fun loadProfile(token: String, force: Boolean = false) {
