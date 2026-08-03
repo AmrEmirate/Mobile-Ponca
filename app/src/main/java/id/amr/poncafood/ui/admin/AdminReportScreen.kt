@@ -466,7 +466,8 @@ fun AdminReportTab(
                     "CUTI" -> "Cuti"
                     else -> if (!log.keteranganIzin.isNullOrEmpty()) "Izin" else "Absen"
                 }
-                val initials = log.user.nama.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("")
+                val userName = log.user?.nama ?: "Karyawan"
+                val initials = userName.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("").ifEmpty { "KY" }
                 fun parseIsoTimeToLocalTime(isoString: String?): String {
                     if (isoString.isNullOrBlank() || isoString == "-") return "-"
                     try {
@@ -484,7 +485,7 @@ fun AdminReportTab(
                 
                 val wMasuk = parseIsoTimeToLocalTime(log.waktuMasuk)
                 val wKeluar = parseIsoTimeToLocalTime(log.waktuKeluar)
-                val tanggal = log.tanggal.substringBefore("T")
+                val tanggal = log.tanggal?.substringBefore("T") ?: "-"
 
                 val shape = if (index == filteredList.lastIndex) RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp) else RoundedCornerShape(0.dp)
                 
@@ -496,7 +497,7 @@ fun AdminReportTab(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column {
-                        LogItem(initials, log.user.nama, tanggal, wMasuk, wKeluar, displayStatus, statusColor, log.user.fotoProfil, log.keteranganIzin)
+                        LogItem(initials, userName, tanggal, wMasuk, wKeluar, displayStatus, statusColor, log.user?.fotoProfil, log.keteranganIzin)
                         if (index < filteredList.lastIndex) {
                             HorizontalDivider(
                                 color = md_theme_light_outlineVariant.copy(alpha = 0.3f),
@@ -1050,7 +1051,8 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
         } else {
             items(salaryList.size) { index ->
                         val item = salaryList[index]
-                        val initials = item.nama.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("")
+                        val nameStr = item.nama ?: "Karyawan"
+                        val initials = nameStr.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("").ifEmpty { "KY" }
 
                         Row(
                             modifier = Modifier.height(IntrinsicSize.Min)
@@ -1084,8 +1086,9 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                             contentAlignment = Alignment.Center
                                         ) {
                                             if (!item.fotoProfil.isNullOrEmpty()) {
+                                                val photoUrl = item.fotoProfil!!
                                                 coil.compose.AsyncImage(
-                                                    model = if (item.fotoProfil.startsWith("http")) item.fotoProfil else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + item.fotoProfil,
+                                                    model = if (photoUrl.startsWith("http")) photoUrl else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + photoUrl,
                                                     contentDescription = "Profile",
                                                     modifier = Modifier.fillMaxSize(),
                                                     contentScale = androidx.compose.ui.layout.ContentScale.Crop
@@ -1101,8 +1104,8 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                             }
                                         }
                                         Column {
-                                            Text(item.nama, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                                            Text("${item.nik} • ${item.jabatan ?: "Karyawan"}", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
+                                            Text(nameStr, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                            Text("${item.nik ?: "-"} • ${item.jabatan ?: "Karyawan"}", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
                                         }
                                     }
                                     Surface(

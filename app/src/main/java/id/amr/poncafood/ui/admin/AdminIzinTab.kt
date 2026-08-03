@@ -201,7 +201,8 @@ fun AdminIzinTab(
                     }
                     val borderColor = statusColor
 
-                    val initials = (izin.user?.nama ?: "?").split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("")
+                    val userName = izin.user?.nama ?: "Unknown"
+                    val initials = userName.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("").ifEmpty { "?" }
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -250,7 +251,7 @@ fun AdminIzinTab(
                                         }
                                         Column {
                                             Text(
-                                                izin.user?.nama ?: "Unknown",
+                                                userName,
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 14.sp

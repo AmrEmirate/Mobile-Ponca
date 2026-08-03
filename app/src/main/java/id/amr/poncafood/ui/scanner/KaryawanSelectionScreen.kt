@@ -54,8 +54,8 @@ fun KaryawanSelectionScreen(
 
     val filteredList = remember(searchQuery, karyawanList, action, isCheckOutParam) {
         karyawanList.filter { karyawan ->
-            val matchesQuery = karyawan.nama.contains(searchQuery, ignoreCase = true) ||
-                               karyawan.nik.contains(searchQuery, ignoreCase = true)
+            val matchesQuery = (karyawan.nama ?: "").contains(searchQuery, ignoreCase = true) ||
+                               (karyawan.nik ?: "").contains(searchQuery, ignoreCase = true)
 
             if (!matchesQuery) return@filter false
 
@@ -246,10 +246,11 @@ fun KaryawanSelectionScreen(
                                     action = action,
                                     isLoading = isLoading,
                                     onClick = {
+                                        val nameStr = karyawan.nama ?: "Karyawan"
                                         if (action == "camera") {
-                                            onEmployeeSelected(karyawan.id, isCheckOutParam, karyawan.nama, karyawan.hasFotoReferensi)
+                                            onEmployeeSelected(karyawan.id, isCheckOutParam, nameStr, karyawan.hasFotoReferensi)
                                         } else {
-                                            onEmployeeSelected(karyawan.id, false, karyawan.nama, karyawan.hasFotoReferensi)
+                                            onEmployeeSelected(karyawan.id, false, nameStr, karyawan.hasFotoReferensi)
                                         }
                                     }
                                 )
@@ -276,6 +277,8 @@ private fun KaryawanCard(
     val faceStatusColor = if (hasFoto) success_color else warning_color
     val faceStatusText = if (hasFoto) "Wajah Terdaftar" else "Belum Daftar Wajah"
     val faceStatusIcon = if (hasFoto) "✅" else "⚠️"
+    val nameStr = karyawan.nama ?: "Karyawan"
+    val photoUrl = karyawan.fotoProfil
 
     Surface(
         modifier = Modifier
@@ -303,11 +306,11 @@ private fun KaryawanCard(
                     .background(md_theme_light_primaryContainer.copy(alpha = 0.35f)),
                 contentAlignment = Alignment.Center
             ) {
-                if (karyawan.fotoProfil != null) {
+                if (!photoUrl.isNullOrEmpty()) {
                     AsyncImage(
-                        model = if (karyawan.fotoProfil.startsWith("http")) karyawan.fotoProfil
-                                else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + karyawan.fotoProfil,
-                        contentDescription = "Foto ${karyawan.nama}",
+                        model = if (photoUrl.startsWith("http")) photoUrl
+                                else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + photoUrl,
+                        contentDescription = "Foto $nameStr",
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(CircleShape),
@@ -315,7 +318,7 @@ private fun KaryawanCard(
                     )
                 } else {
                     Text(
-                        text = karyawan.nama.take(1).uppercase(),
+                        text = nameStr.take(1).uppercase(),
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
                         color = md_theme_light_primary
@@ -329,7 +332,7 @@ private fun KaryawanCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = karyawan.nama,
+                    text = nameStr,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = md_theme_light_onSurface
@@ -345,7 +348,7 @@ private fun KaryawanCard(
                         color = md_theme_light_primaryContainer.copy(alpha = 0.3f)
                     ) {
                         Text(
-                            text = karyawan.nik,
+                            text = karyawan.nik ?: "-",
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
