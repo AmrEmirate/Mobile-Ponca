@@ -44,7 +44,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val response = api.requestFaceReverification("Bearer $token")
                 if (response.isSuccessful) {
                     _reverifStatus.value = "Berhasil diajukan"
-                    loadProfile(token, true) // Reload profile to get new status
+                    loadProfile(token) // Reload profile to get new status
                 } else {
                     _reverifStatus.value = "Gagal mengajukan"
                 }
@@ -88,7 +88,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         return java.time.Instant.ofEpochMilli(currentMillis).atZone(zoneId)
     }
 
-    fun loadProfile(token: String, force: Boolean = false) {
+    fun loadProfile(token: String) {
         // Load from cache first for instant display
         if (_profileState.value == null) {
             try {
@@ -130,7 +130,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private var lastYear: Int? = null
     private var historyLoaded = false
 
-    fun loadHistory(token: String, targetUserId: Int? = null, month: Int? = null, year: Int? = null, force: Boolean = false) {
+    fun loadHistory(token: String, targetUserId: Int? = null, month: Int? = null, year: Int? = null) {
         val sameParams = lastTargetUserId == targetUserId && lastMonth == month && lastYear == year
         
         lastTargetUserId = targetUserId
@@ -179,7 +179,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun loadGeofence(token: String, force: Boolean = false) {
+    fun loadGeofence(token: String) {
         // Load from cache first for instant display
         if (_geofenceState.value == null) {
             try {
@@ -218,7 +218,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val response = api.checkIn("Bearer $token", req)
                 if (response.isSuccessful) {
                     _attendanceState.value = AttendanceState.Success("Absen Masuk Berhasil!")
-                    loadHistory(token, force = true) // Force reload setelah check-in
+                    loadHistory(token) // Reload setelah check-in
                 } else {
                     val errorString = response.errorBody()?.string() ?: ""
                     var errorMessage = errorString
@@ -243,7 +243,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val response = api.checkOut("Bearer $token", req)
                 if (response.isSuccessful) {
                     _attendanceState.value = AttendanceState.Success("Absen Keluar Berhasil!")
-                    loadHistory(token, force = true) // Force reload setelah check-out
+                    loadHistory(token) // Reload setelah check-out
                 } else {
                     val errorString = response.errorBody()?.string() ?: ""
                     var errorMessage = errorString

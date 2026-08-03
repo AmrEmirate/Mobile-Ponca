@@ -23,6 +23,7 @@ import okhttp3.RequestBody.Companion.asRequestBody
 import java.io.File
 import java.io.FileOutputStream
 
+@android.annotation.SuppressLint("StaticFieldLeak")
 class AdminEmployeeViewModel(
     private val securityManager: SecurityManager,
     private val context: Context

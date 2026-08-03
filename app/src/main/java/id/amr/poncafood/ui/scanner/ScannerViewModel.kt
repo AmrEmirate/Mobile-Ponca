@@ -79,30 +79,5 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
             }
         }
     }
-    fun checkEmployeeStatus(token: String, userId: Int, onResult: (isCheckOut: Boolean) -> Unit) {
-        viewModelScope.launch {
-            _isLoading.value = true
-            _error.value = null
-            try {
-                val response = api.getHistory("Bearer $token", userId)
-                if (response.isSuccessful && response.body() != null) {
-                    val history = response.body()!!
-                    val todayStr = java.time.LocalDate.now().toString()
-                    val todayHistory = history.firstOrNull { it.tanggal?.startsWith(todayStr) == true }
-                    
-                    val hasCheckedIn = todayHistory?.waktuMasuk != null
-                    val hasCheckedOut = todayHistory?.waktuKeluar != null
-                    
-                    val isCheckOut = hasCheckedIn && !hasCheckedOut
-                    onResult(isCheckOut)
-                } else {
-                    _error.value = "Gagal memuat status karyawan"
-                }
-            } catch (e: Exception) {
-                _error.value = e.message ?: "Terjadi kesalahan jaringan"
-            } finally {
-                _isLoading.value = false
-            }
-        }
-    }
+
 }

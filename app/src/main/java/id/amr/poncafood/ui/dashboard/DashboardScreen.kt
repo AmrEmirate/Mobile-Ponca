@@ -58,7 +58,7 @@ fun DashboardScreen(
     LaunchedEffect(Unit) {
         while (true) {
             currentTime = viewModel.getServerTime().toLocalDateTime()
-            kotlinx.coroutines.delay(1000)
+            kotlinx.coroutines.delay(1000L)
         }
     }
 
@@ -81,9 +81,9 @@ fun DashboardScreen(
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
-            viewModel.loadProfile(token, force = true)
-            viewModel.loadHistory(token, force = true)
-            viewModel.loadGeofence(token, force = true)
+            viewModel.loadProfile(token)
+            viewModel.loadHistory(token)
+            viewModel.loadGeofence(token)
         }
     }
 
@@ -122,7 +122,7 @@ fun DashboardScreen(
                         currentLocation = null
                     }
                 }
-                kotlinx.coroutines.delay(10000)
+                kotlinx.coroutines.delay(10000L)
             }
         }
     }
@@ -583,14 +583,14 @@ fun DashboardScreen(
                                 val jamMasukStr = todayHistory?.waktuMasuk?.let { 
                                     try {
                                         val time = java.time.ZonedDateTime.parse(it).withZoneSameInstant(java.time.ZoneId.of("Asia/Jakarta"))
-                                        String.format("%02d:%02d", time.hour, time.minute)
+                                        String.format(java.util.Locale.US, "%02d:%02d", time.hour, time.minute)
                                     } catch(e: Exception) { "--:--" }
                                 } ?: "--:--"
                                 
                                 val jamKeluarStr = todayHistory?.waktuKeluar?.let { 
                                     try {
                                         val time = java.time.ZonedDateTime.parse(it).withZoneSameInstant(java.time.ZoneId.of("Asia/Jakarta"))
-                                        String.format("%02d:%02d", time.hour, time.minute)
+                                        String.format(java.util.Locale.US, "%02d:%02d", time.hour, time.minute)
                                     } catch(e: Exception) { "--:--" }
                                 } ?: "--:--"
 
@@ -708,7 +708,7 @@ fun DashboardScreen(
                                         } else {
                                             val hours = duration.toHours()
                                             val minutes = duration.toMinutes() % 60
-                                            "${hours} Jam ${minutes} Menit"
+                                            "$hours Jam $minutes Menit"
                                         }
                                     } catch(e: Exception) { "0 Jam 0 Menit" }
                                 } else {

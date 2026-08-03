@@ -23,9 +23,7 @@ class OfflineCacheManager(context: Context) {
         return prefs.getString(key, null)
     }
 
-    fun remove(key: String) {
-        prefs.edit().remove(key).apply()
-    }
+
 
     fun clearAll() {
         Log.d("OfflineCacheManager", "Clearing all offline cache")
@@ -38,11 +36,8 @@ class OfflineCacheManager(context: Context) {
         // Cache keys
         const val KEY_PROFILE = "cache_profile"
         const val KEY_GEOFENCE = "cache_geofence"
-        const val KEY_IZIN_MY = "cache_izin_my"
         const val KEY_KARYAWAN_LIST = "cache_karyawan_list"
         const val KEY_ADMIN_REPORT = "cache_admin_report"
-        const val KEY_ADMIN_GEOFENCE = "cache_admin_geofence"
-        const val KEY_ADMIN_SALARY = "cache_admin_salary"
         const val KEY_ADMIN_EMPLOYEES = "cache_admin_employees"
         const val KEY_ADMIN_IZIN_ALL = "cache_admin_izin_all"
         const val KEY_ADMIN_FACE_VERIF = "cache_admin_face_verif"

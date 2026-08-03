@@ -72,8 +72,8 @@ fun AdminReportScreen(
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
-            dashboardViewModel.loadProfile(token, force = true)
-            dashboardViewModel.loadHistory(token, force = true)
+            dashboardViewModel.loadProfile(token)
+            dashboardViewModel.loadHistory(token)
         }
     }
 
@@ -475,7 +475,7 @@ fun AdminReportTab(
                     else -> if (!log.keteranganIzin.isNullOrEmpty()) "Izin" else "Absen"
                 }
                 val userName = log.user?.nama ?: "Karyawan"
-                val initials = userName.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("").ifEmpty { "KY" }
+                val initials = userName.split(" ").mapNotNull { it.firstOrNull()?.uppercase(java.util.Locale.ROOT) }.take(2).joinToString("").ifEmpty { "KY" }
                 fun parseIsoTimeToLocalTime(isoString: String?): String {
                     if (isoString.isNullOrBlank() || isoString == "-") return "-"
                     try {
@@ -755,7 +755,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
     val startMonth = calendar.get(java.util.Calendar.MONTH) + 1
     val startDay = calendar.get(java.util.Calendar.DAY_OF_MONTH)
     
-    fun formatD(y: Int, m: Int, d: Int) = String.format("%04d-%02d-%02d", y, m, d)
+    fun formatD(y: Int, m: Int, d: Int) = String.format(java.util.Locale.US, "%04d-%02d-%02d", y, m, d)
 
     var startDateStr by remember { mutableStateOf(formatD(startYear, startMonth, startDay)) }
     var endDateStr by remember { mutableStateOf(formatD(endYear, endMonth, endDay)) }
@@ -1080,7 +1080,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
             items(salaryList.size) { index ->
                         val item = salaryList[index]
                         val nameStr = item.nama ?: "Karyawan"
-                        val initials = nameStr.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("").ifEmpty { "KY" }
+                        val initials = nameStr.split(" ").mapNotNull { it.firstOrNull()?.uppercase(java.util.Locale.ROOT) }.take(2).joinToString("").ifEmpty { "KY" }
 
                         Row(
                             modifier = Modifier.height(IntrinsicSize.Min)
@@ -1141,7 +1141,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                         color = success_color.copy(alpha = 0.1f)
                                     ) {
                                         Text(
-                                            text = "Rp ${String.format("%,d", item.totalGaji)}",
+                                            text = "Rp ${String.format(java.util.Locale.US, "%,d", item.totalGaji)}",
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
                                             color = success_color,
@@ -1188,7 +1188,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
                                             Text("Gaji/Hari", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
-                                            Text("Rp ${String.format("%,d", item.gajiPerhari)}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                            Text("Rp ${String.format(java.util.Locale.US, "%,d", item.gajiPerhari)}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }

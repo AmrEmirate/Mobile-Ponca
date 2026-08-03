@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "id.amr.poncafood"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "id.amr.poncafood"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 216
         versionName = "2.1.6"
 
@@ -53,7 +53,7 @@ android {
 }
 
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -67,7 +67,7 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
     implementation(libs.biometric)
-    implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("androidx.core:core-splashscreen:1.2.0")
     
     // CameraX
     val cameraxVersion = "1.6.1"
@@ -77,13 +77,13 @@ dependencies {
     implementation("androidx.camera:camera-view:${cameraxVersion}")
     
     // Google Play Services Location & Maps
-    implementation("com.google.android.gms:play-services-location:21.3.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
+    implementation("com.google.android.gms:play-services-location:21.4.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0")
     implementation(libs.maps.compose)
     implementation(libs.play.services.maps)
     
     // Coil for images
-    implementation("io.coil-kt:coil-compose:2.6.0")
+    implementation("io.coil-kt:coil-compose:2.7.0")
     
     // ML Kit Face Detection for Liveness
     implementation("com.google.mlkit:face-detection:16.1.7")

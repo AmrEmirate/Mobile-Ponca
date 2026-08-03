@@ -14,10 +14,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.Image
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import id.amr.poncafood.R
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.BorderStroke
+import id.amr.poncafood.ui.components.PoncaTopBar
 import id.amr.poncafood.ui.components.PoncaBottomBar
 import id.amr.poncafood.ui.theme.*
 
@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalContext
 import id.amr.poncafood.data.dto.*
 import id.amr.poncafood.data.local.SecurityManager
@@ -52,15 +53,15 @@ fun RiwayatScreen(
     val history by viewModel.historyState.collectAsState()
     val profile by viewModel.profileState.collectAsState()
 
-    var selectedMonth by remember { mutableStateOf(java.time.LocalDate.now().monthValue) }
-    var selectedYear by remember { mutableStateOf(java.time.LocalDate.now().year) }
+    var selectedMonth by remember { mutableIntStateOf(java.time.LocalDate.now().monthValue) }
+    var selectedYear by remember { mutableIntStateOf(java.time.LocalDate.now().year) }
     var showMonthPicker by remember { mutableStateOf(false) }
 
     LaunchedEffect(targetUserId, selectedMonth, selectedYear) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
-            viewModel.loadProfile(token, force = true)
-            viewModel.loadHistory(token, targetUserId, selectedMonth, selectedYear, force = true)
+            viewModel.loadProfile(token)
+            viewModel.loadHistory(token, targetUserId, selectedMonth, selectedYear)
         }
     }
     val now = remember { java.time.LocalDateTime.now() }
@@ -71,7 +72,7 @@ fun RiwayatScreen(
     Scaffold(
         topBar = {
             // Top bar
-            id.amr.poncafood.ui.components.PoncaTopBar(
+            PoncaTopBar(
                 showNotification = true,
                 showProfile = true,
                 profilePhotoUrl = profile?.fotoProfil,
@@ -79,7 +80,7 @@ fun RiwayatScreen(
             )
         },
         bottomBar = {
-            id.amr.poncafood.ui.components.PoncaBottomBar(
+            PoncaBottomBar(
                 currentRoute = "riwayat",
                 userRole = securityManager.getRole(),
                 onNavigate = { route ->
@@ -125,7 +126,7 @@ fun RiwayatScreen(
                             shape = RoundedCornerShape(20.dp),
                             color = surface_container_lowest,
                             shadowElevation = 1.dp,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant)
+                            border = BorderStroke(1.dp, md_theme_light_outlineVariant)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -179,28 +180,24 @@ fun RiwayatScreen(
                     SummaryBentoCard(
                         label = "Tepat Waktu",
                         value = "$tepatWaktuCount",
-                        unit = "hr",
                         borderColor = success_color,
                         modifier = Modifier.weight(1f)
                     )
                     SummaryBentoCard(
                         label = "Terlambat",
                         value = "$terlambatCount",
-                        unit = "hr",
                         borderColor = warning_color,
                         modifier = Modifier.weight(1f)
                     )
                     SummaryBentoCard(
                         label = "Izin",
                         value = "$izinCount",
-                        unit = "hr",
-                        borderColor = androidx.compose.ui.graphics.Color(0xFF0288D1),
+                        borderColor = Color(0xFF0288D1),
                         modifier = Modifier.weight(1f)
                     )
                     SummaryBentoCard(
                         label = "Alpha",
                         value = "$alphaCount",
-                        unit = "hr",
                         borderColor = md_theme_light_error,
                         modifier = Modifier.weight(1f)
                     )
@@ -277,8 +274,7 @@ fun RiwayatScreen(
 private fun SummaryBentoCard(
     label: String,
     value: String,
-    unit: String,
-    borderColor: androidx.compose.ui.graphics.Color,
+    borderColor: Color,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -317,7 +313,7 @@ private fun SummaryBentoCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = unit,
+                        text = "hr",
                         style = MaterialTheme.typography.bodyMedium,
                         color = md_theme_light_onSurfaceVariant,
                         fontSize = 12.sp
@@ -349,7 +345,7 @@ private fun AttendanceRecordCard(
         shape = RoundedCornerShape(12.dp),
         color = surface_container_lowest,
         shadowElevation = 1.dp,
-        border = androidx.compose.foundation.BorderStroke(0.5.dp, md_theme_light_surfaceVariant.copy(alpha = 0.5f))
+        border = BorderStroke(0.5.dp, md_theme_light_surfaceVariant.copy(alpha = 0.5f))
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
             Box(
@@ -376,12 +372,12 @@ private fun AttendanceRecordCard(
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                         maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis
                     )
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = statusBgColor,
-                        border = androidx.compose.foundation.BorderStroke(
+                        border = BorderStroke(
                             0.5.dp,
                             statusTextColor.copy(alpha = 0.2f)
                         )
@@ -412,7 +408,7 @@ private fun AttendanceRecordCard(
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = warning_color.copy(alpha = 0.12f),
-                        border = androidx.compose.foundation.BorderStroke(0.5.dp, warning_color.copy(alpha = 0.3f)),
+                        border = BorderStroke(0.5.dp, warning_color.copy(alpha = 0.3f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -436,7 +432,7 @@ private fun AttendanceRecordCard(
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = md_theme_light_surface,
-                    border = androidx.compose.foundation.BorderStroke(0.5.dp, md_theme_light_surfaceVariant.copy(alpha = 0.6f))
+                    border = BorderStroke(0.5.dp, md_theme_light_surfaceVariant.copy(alpha = 0.6f))
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)

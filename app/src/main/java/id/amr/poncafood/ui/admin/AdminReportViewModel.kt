@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 
 class AdminReportViewModel(
     private val securityManager: SecurityManager,
-    private val context: Context
+    context: Context
 ) : ViewModel() {
 
     private val api = ApiClient.getClient(context)
