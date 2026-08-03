@@ -72,8 +72,8 @@ fun AdminReportScreen(
     LaunchedEffect(Unit) {
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
-            dashboardViewModel.loadProfile(token, force = true)
-            dashboardViewModel.loadHistory(token, force = true)
+            dashboardViewModel.loadProfile(token, force = false)
+            dashboardViewModel.loadHistory(token, force = false)
         }
     }
 
@@ -221,7 +221,7 @@ fun AdminReportTab(
     var selectedLocationId by remember { mutableStateOf<Int?>(null) }
     
     LaunchedEffect(selectedLocationId) {
-        viewModel.fetchReport(force = true, locationId = selectedLocationId)
+        viewModel.fetchReport(force = false, locationId = selectedLocationId)
     }
 
     var dbLokasiList by remember { mutableStateOf<List<MasterLokasiDto>>(emptyList()) }
@@ -802,7 +802,7 @@ fun AdminSalaryReportTab(viewModel: AdminReportViewModel) {
     }
 
     LaunchedEffect(startDateStr, endDateStr, selectedLocationId) {
-        viewModel.fetchSalaryReport(startDateStr, endDateStr, force = true, locationId = selectedLocationId)
+        viewModel.fetchSalaryReport(startDateStr, endDateStr, force = false, locationId = selectedLocationId)
     }
 
     var showStartDatePicker by remember { mutableStateOf(false) }

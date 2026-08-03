@@ -133,7 +133,7 @@ fun AdminEmployeeTab(
     var selectedLocationId by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(selectedLocationId) {
-        viewModel.fetchEmployees(force = true, locationId = selectedLocationId)
+        viewModel.fetchEmployees(force = false, locationId = selectedLocationId)
     }
 
     val locationChips = remember(dbLokasiList) {
