@@ -519,50 +519,6 @@ fun AdminReportTab(
                 }
             }
         }
-
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Navigate to Geofencing - styled as a card
-            Surface(
-                onClick = onNavigateToGeofencing,
-                shape = RoundedCornerShape(12.dp),
-                color = surface_container_lowest,
-                shadowElevation = 1.dp,
-                border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(md_theme_light_primaryContainer.copy(alpha = 0.3f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("📍", fontSize = 20.sp)
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Pengaturan Geofencing",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Atur zona lokasi absensi karyawan",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = industrial_gray
-                        )
-                    }
-                    Text("→", fontSize = 20.sp, color = industrial_gray)
-                }
-            }
-        }
     }
 }
 
