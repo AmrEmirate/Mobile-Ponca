@@ -18,6 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import id.amr.poncafood.ui.components.PoncaTopBar
 import id.amr.poncafood.ui.theme.*
 
@@ -57,6 +59,7 @@ fun AdminGeofencingScreen(
     var latitude by remember(geofence) { mutableStateOf(geofence.latitude.toString()) }
     var longitude by remember(geofence) { mutableStateOf(geofence.longitude.toString()) }
     var radius by remember(geofence) { mutableFloatStateOf(geofence.radius) }
+    var radiusText by remember(geofence) { mutableStateOf(geofence.radius.toInt().toString()) }
 
     val lokasiList by viewModel.lokasiList.collectAsState()
     var selectedLokasiId by remember { mutableStateOf<Int?>(null) }
@@ -82,6 +85,7 @@ fun AdminGeofencingScreen(
             latitude = first.latitude.toString()
             longitude = first.longitude.toString()
             radius = first.radius
+            radiusText = first.radius.toInt().toString()
         }
     }
 
@@ -250,6 +254,7 @@ fun AdminGeofencingScreen(
                                             latitude = item.latitude.toString()
                                             longitude = item.longitude.toString()
                                             radius = item.radius
+                                            radiusText = item.radius.toInt().toString()
                                             viewModel.fetchGeofence(item.id)
                                             dropdownExpanded = false
                                         }
@@ -271,6 +276,7 @@ fun AdminGeofencingScreen(
                                 latitude = it.latitude.toString()
                                 longitude = it.longitude.toString()
                                 radius = it.radius
+                                radiusText = it.radius.toInt().toString()
                             }
                         },
                         modifier = Modifier.weight(1f).height(48.dp),
@@ -490,16 +496,34 @@ fun AdminGeofencingScreen(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // Large radius display
+                        // Radius editable text field & meter label
                         Row(
-                            verticalAlignment = Alignment.Bottom,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(
-                                text = "${radius.toInt()}",
-                                style = MaterialTheme.typography.displayLarge,
-                                fontSize = 48.sp,
-                                color = MaterialTheme.colorScheme.onSurface
+                            OutlinedTextField(
+                                value = radiusText,
+                                onValueChange = { input ->
+                                    val filtered = input.filter { char -> char.isDigit() }
+                                    radiusText = filtered
+                                    val parsed = filtered.toFloatOrNull()
+                                    if (parsed != null) {
+                                        radius = parsed.coerceIn(1f, 10000f)
+                                    }
+                                },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                singleLine = true,
+                                textStyle = MaterialTheme.typography.headlineMedium.copy(
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                ),
+                                modifier = Modifier.width(160.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = md_theme_light_primaryContainer,
+                                    unfocusedBorderColor = md_theme_light_outlineVariant
+                                )
                             )
                             Text(
                                 text = "Meters",
@@ -512,8 +536,11 @@ fun AdminGeofencingScreen(
 
                         // Slider
                         Slider(
-                            value = radius,
-                            onValueChange = { radius = it },
+                            value = radius.coerceIn(1f, 5000f),
+                            onValueChange = {
+                                radius = it
+                                radiusText = it.toInt().toString()
+                            },
                             valueRange = 1f..5000f,
                             modifier = Modifier.fillMaxWidth(),
                             colors = SliderDefaults.colors(
