@@ -145,19 +145,7 @@ fun ProfilScreen(
                                 Text("👤", fontSize = 40.sp)
                             }
                         }
-                        if (profile?.role != "SCANNER") {
-                            // Edit button
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .align(Alignment.BottomEnd)
-                                    .clip(CircleShape)
-                                    .background(md_theme_light_primary),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("✏️", fontSize = 14.sp)
-                            }
-                        }
+
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
