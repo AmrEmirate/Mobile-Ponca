@@ -168,7 +168,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                         val todayStr = shiftDate.format(dateFormatterStr)
                         
                         val todayHistory = historyList.firstOrNull { it.tanggal?.startsWith(todayStr) == true }
-                        if (todayHistory?.waktuMasuk != null && todayHistory?.waktuKeluar != null) {
+                        if (todayHistory?.waktuMasuk != null && todayHistory.waktuKeluar != null) {
                             securityManager.setLastCompletedAttendanceDate(todayStr)
                         }
                     }

@@ -62,7 +62,7 @@ fun PoncaTopBar(
                         ) {
                             if (profilePhotoUrl != null) {
                                 coil.compose.AsyncImage(
-                                    model = if (profilePhotoUrl?.startsWith("http") == true) profilePhotoUrl else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + profilePhotoUrl,
+                                    model = if (profilePhotoUrl.startsWith("http")) profilePhotoUrl else id.amr.poncafood.data.api.ApiClient.BASE_URL.removeSuffix("/") + profilePhotoUrl,
                                     contentDescription = "Profile",
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
