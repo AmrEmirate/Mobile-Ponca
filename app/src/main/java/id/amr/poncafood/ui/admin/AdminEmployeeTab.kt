@@ -307,7 +307,8 @@ fun AdminEmployeeTab(
             viewModel = viewModel,
             onDismiss = { showAddDialog = false },
             onSave = { nik, nama, email, jabatan, pwd, gaji, hari, jMasuk, jKeluar, masterLokasiId ->
-                val finalPwd = if (pwd.isNullOrBlank()) "PoncaAbsensi001" else pwd!!
+                val nikSuffix = if (nik.length >= 3) nik.takeLast(3) else "001"
+                val finalPwd = if (pwd.isNullOrBlank()) "PoncaAbsensi$nikSuffix" else pwd!!
                 viewModel.createEmployee(nik, nama, email, jabatan, finalPwd, gaji, hari, jMasuk, jKeluar, masterLokasiId)
                 showAddDialog = false
             }
