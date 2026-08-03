@@ -1,5 +1,7 @@
 package id.amr.poncafood.data.dto
 
+import com.google.gson.annotations.SerializedName
+
 data class LoginRequest(val email: String, val password: String)
 data class LoginResponse(val token: String, val user: UserDto)
 data class UserDto(val id: Int, val nama: String, val role: String, val fotoReferensi: String?)
@@ -18,10 +20,10 @@ data class UserProfileResponse(
     val jamKeluarKerja: String?,
     val faceReverificationStatus: String?,
     val createdAt: String?,
-    val serverTime: String? = null,
+    @SerializedName("server_time", alternate = ["serverTime"]) val serverTime: String? = null,
     val timezone: String? = null,
-    val timezoneAbbr: String? = null,
-    val masterLokasiNama: String? = null
+    @SerializedName("timezone_abbr", alternate = ["timezoneAbbr"]) val timezoneAbbr: String? = null,
+    @SerializedName("master_lokasi_nama", alternate = ["masterLokasiNama"]) val masterLokasiNama: String? = null
 )
 
 data class FaceReverificationUserDto(
