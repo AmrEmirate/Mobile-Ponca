@@ -215,15 +215,11 @@ fun CameraScreen(
         }
     }
 
-    
-
-    val actualIsCheckOut = isCheckOut
-
     val statusText: String
     val statusColor: Color
     val statusIcon: String
 
-    if (actualIsCheckOut) {
+    if (isCheckOut) {
         if (currentTime.isBefore(jamPulangBatas)) {
             statusText = "Pulang Cepat"
             statusColor = MaterialTheme.colorScheme.error
@@ -297,7 +293,7 @@ fun CameraScreen(
                             val lat = loc?.latitude ?: 0.0
                             val lng = loc?.longitude ?: 0.0
                             val token = securityManager.getToken() ?: ""
-                            if (actualIsCheckOut) {
+                            if (isCheckOut) {
                                 viewModel.checkOut(token, lat, lng, base64Photo, targetUserId)
                             } else {
                                 viewModel.checkIn(token, lat, lng, base64Photo, targetUserId)
@@ -344,7 +340,7 @@ fun CameraScreen(
                     cameraProviderFuture.addListener({
                         val cameraProvider = cameraProviderFuture.get()
                         val preview = Preview.Builder().build().also {
-                            it.setSurfaceProvider(previewView.surfaceProvider)
+                            it.surfaceProvider = previewView.surfaceProvider
                         }
                         
                         val cameraSelector = CameraSelector.DEFAULT_FRONT_CAMERA
@@ -539,7 +535,7 @@ fun CameraScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = if (actualIsCheckOut) "Absen Keluar" else "Absen Masuk",
+                                    text = if (isCheckOut) "Absen Keluar" else "Absen Masuk",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = md_theme_light_onSurfaceVariant
                                 )

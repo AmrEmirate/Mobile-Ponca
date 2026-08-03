@@ -147,7 +147,7 @@ fun FaceRegistrationScreen(
             .fillMaxSize()
             .background(md_theme_light_inverseSurface)
     ) {
-        if (currentState is LoginState.Loading) {
+        if (currentState == LoginState.Loading) {
             // Processing Screen
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -183,7 +183,7 @@ fun FaceRegistrationScreen(
                     cameraProviderFuture.addListener({
                         val cameraProvider = cameraProviderFuture.get()
                         val preview = Preview.Builder().build().also {
-                            it.setSurfaceProvider(previewView.surfaceProvider)
+                            it.surfaceProvider = previewView.surfaceProvider
                         }
                         
                         val cameraSelector = CameraSelector.DEFAULT_FRONT_CAMERA
@@ -249,7 +249,7 @@ fun FaceRegistrationScreen(
             }
         }
 
-        if (currentState !is LoginState.Loading) {
+        if (currentState != LoginState.Loading) {
             // Tombol Kembali
         androidx.compose.material3.IconButton(
             onClick = onCancel,

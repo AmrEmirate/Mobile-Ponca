@@ -73,20 +73,18 @@ fun KaryawanSelectionScreen(
         }
     }
 
-    val titleText = when {
-        action == "camera" && isCheckOutParam  -> "Pilih Karyawan (Absen Keluar)"
-        action == "camera" && !isCheckOutParam -> "Pilih Karyawan (Absen Masuk)"
-        action == "izin"    -> "Pilih Karyawan untuk Izin"
-        action == "riwayat" -> "Pilih Karyawan untuk Riwayat"
-        else      -> "Pilih Karyawan"
+    val titleText = when (action) {
+        "camera" -> if (isCheckOutParam) "Pilih Karyawan (Absen Keluar)" else "Pilih Karyawan (Absen Masuk)"
+        "izin" -> "Pilih Karyawan untuk Izin"
+        "riwayat" -> "Pilih Karyawan untuk Riwayat"
+        else -> "Pilih Karyawan"
     }
 
-    val titleIcon = when {
-        action == "camera" && isCheckOutParam  -> "⬅️"
-        action == "camera" && !isCheckOutParam -> "➡️"
-        action == "izin"    -> "📋"
-        action == "riwayat" -> "📊"
-        else      -> "👤"
+    val titleIcon = when (action) {
+        "camera" -> if (isCheckOutParam) "⬅️" else "➡️"
+        "izin" -> "📋"
+        "riwayat" -> "📊"
+        else -> "👤"
     }
 
     val subtitleText = when {
