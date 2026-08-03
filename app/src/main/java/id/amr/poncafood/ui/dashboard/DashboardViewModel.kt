@@ -58,6 +58,27 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         _reverifStatus.value = null
     }
 
+    fun changePassword(token: String, oldPass: String, newPass: String, onResult: (Boolean, String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val req = ChangePasswordRequest(oldPass, newPass)
+                val response = api.changePassword("Bearer $token", req)
+                if (response.isSuccessful) {
+                    onResult(true, response.body()?.message ?: "Password berhasil diperbarui")
+                } else {
+                    val errorStr = response.errorBody()?.string() ?: ""
+                    val message = try {
+                        val obj = org.json.JSONObject(errorStr)
+                        obj.optString("error", obj.optString("message", "Gagal memperbarui password"))
+                    } catch (e: Exception) { "Gagal memperbarui password" }
+                    onResult(false, message)
+                }
+            } catch (e: Exception) {
+                onResult(false, e.message ?: "Terjadi kesalahan koneksi")
+            }
+        }
+    }
+
     fun loadProfile(token: String, force: Boolean = false) {
         if (!force && profileLoaded && _profileState.value != null) {
             // Sudah ter-load di memori, tapi tetap refresh async dari server

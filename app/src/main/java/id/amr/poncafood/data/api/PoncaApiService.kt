@@ -35,6 +35,12 @@ interface PoncaApiService {
         @Header("Authorization") token: String
     ): Response<SimpleMessageResponse>
 
+    @POST("api/auth/change-password")
+    suspend fun changePassword(
+        @Header("Authorization") token: String,
+        @Body request: ChangePasswordRequest
+    ): Response<SimpleMessageResponse>
+
     @POST("api/attendance/check-in")
     suspend fun checkIn(
         @Header("Authorization") token: String,

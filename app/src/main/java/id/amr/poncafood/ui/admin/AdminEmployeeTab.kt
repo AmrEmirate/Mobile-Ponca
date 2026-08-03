@@ -1378,11 +1378,16 @@ fun EmployeeDialog(
                     SectionHeader(icon = "🔒", title = "Keamanan")
 
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Password", style = MaterialTheme.typography.labelMedium, color = industrial_gray, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            text = if (employee == null) "Password Login" else "Reset Password (Kosongkan jika tidak diubah)",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = industrial_gray,
+                            fontWeight = FontWeight.SemiBold
+                        )
                         OutlinedTextField(
                             value = password,
                             onValueChange = { password = it },
-                            placeholder = { Text("••••••••••", color = Color.Gray, fontSize = 14.sp) },
+                            placeholder = { Text(if (employee == null) "••••••••••" else "Masukkan password baru jika lupa", color = Color.Gray, fontSize = 14.sp) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().height(52.dp),
                             shape = RoundedCornerShape(10.dp),
@@ -1406,7 +1411,7 @@ fun EmployeeDialog(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "💡 Password default dapat diubah oleh karyawan setelah login pertama.",
+                                text = if (employee == null) "💡 Password default ini dapat diubah oleh karyawan lewat menu Profil setelah login." else "💡 Isikan password baru jika karyawan lupa password. Kosongkan jika tidak ingin mengubah password.",
                                 fontSize = 11.sp,
                                 color = industrial_gray,
                                 lineHeight = 14.sp,

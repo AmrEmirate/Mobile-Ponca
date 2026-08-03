@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Color
 import id.amr.poncafood.R
 import id.amr.poncafood.ui.components.PoncaBottomBar
 import id.amr.poncafood.ui.theme.*
@@ -43,6 +44,9 @@ fun ProfilScreen(
     val securityManager = remember { SecurityManager(context) }
     val profile by viewModel.profileState.collectAsState()
     val reverifStatus by viewModel.reverifStatus.collectAsState()
+
+    var showChangePasswordDialog by remember { mutableStateOf(false) }
+    var isChangingPassword by remember { mutableStateOf(false) }
 
     LaunchedEffect(reverifStatus) {
         reverifStatus?.let {
@@ -334,6 +338,46 @@ fun ProfilScreen(
 
                             HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
 
+                            // Change Password Login
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { showChangePasswordDialog = true }
+                                    .padding(12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(md_theme_light_primaryContainer.copy(alpha = 0.5f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("🔒", fontSize = 16.sp)
+                                    }
+                                    Column {
+                                        Text(
+                                            text = "Ganti Password Login",
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                        Text(
+                                            text = "Perbarui kata sandi akun Anda",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = md_theme_light_onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                Text("›", fontSize = 24.sp, color = md_theme_light_onSurfaceVariant)
+                            }
+
+                            HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
+
                             // Face Reverification
                             Row(
                                 modifier = Modifier
@@ -476,6 +520,26 @@ fun ProfilScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
         }
+
+        if (showChangePasswordDialog) {
+            ChangePasswordDialog(
+                onDismiss = { showChangePasswordDialog = false },
+                onSubmit = { oldPass, newPass ->
+                    val token = securityManager.getToken() ?: ""
+                    if (token.isNotEmpty()) {
+                        isChangingPassword = true
+                        viewModel.changePassword(token, oldPass, newPass) { success, message ->
+                            isChangingPassword = false
+                            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+                            if (success) {
+                                showChangePasswordDialog = false
+                            }
+                        }
+                    }
+                },
+                isLoading = isChangingPassword
+            )
+        }
     }
 }
 
@@ -518,6 +582,176 @@ private fun ProfileInfoCard(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChangePasswordDialog(
+    onDismiss: () -> Unit,
+    onSubmit: (oldPass: String, newPass: String) -> Unit,
+    isLoading: Boolean
+) {
+    var oldPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+
+    var oldPasswordVisible by remember { mutableStateOf(false) }
+    var newPasswordVisible by remember { mutableStateOf(false) }
+    var confirmPasswordVisible by remember { mutableStateOf(false) }
+
+    var localError by remember { mutableStateOf<String?>(null) }
+
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.92f)
+                .wrapContentHeight(),
+            shape = RoundedCornerShape(16.dp),
+            color = Color.White,
+            shadowElevation = 8.dp
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("🔒", fontSize = 20.sp)
+                        Text(
+                            text = "Ganti Password Login",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
+                        )
+                    }
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
+                        Text("✕", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
+                    }
+                }
+
+                HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
+
+                if (localError != null) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color(0xFFFEE2E2),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = localError!!,
+                            color = Color(0xFFDC2626),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Password saat ini", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                    OutlinedTextField(
+                        value = oldPassword,
+                        onValueChange = { oldPassword = it; localError = null },
+                        singleLine = true,
+                        placeholder = { Text("Masukkan password lama", fontSize = 13.sp) },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        visualTransformation = if (oldPasswordVisible) androidx.compose.ui.text.input.VisualTransformation.None else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { oldPasswordVisible = !oldPasswordVisible }) {
+                                Text(if (oldPasswordVisible) "👁️" else "🙈", fontSize = 14.sp)
+                            }
+                        }
+                    )
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Password baru", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                    OutlinedTextField(
+                        value = newPassword,
+                        onValueChange = { newPassword = it; localError = null },
+                        singleLine = true,
+                        placeholder = { Text("Minimal 6 karakter", fontSize = 13.sp) },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        visualTransformation = if (newPasswordVisible) androidx.compose.ui.text.input.VisualTransformation.None else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { newPasswordVisible = !newPasswordVisible }) {
+                                Text(if (newPasswordVisible) "👁️" else "🙈", fontSize = 14.sp)
+                            }
+                        }
+                    )
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Konfirmasi password baru", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                    OutlinedTextField(
+                        value = confirmPassword,
+                        onValueChange = { confirmPassword = it; localError = null },
+                        singleLine = true,
+                        placeholder = { Text("Ketik ulang password baru", fontSize = 13.sp) },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        visualTransformation = if (confirmPasswordVisible) androidx.compose.ui.text.input.VisualTransformation.None else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
+                                Text(if (confirmPasswordVisible) "👁️" else "🙈", fontSize = 14.sp)
+                            }
+                        }
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f).height(46.dp),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text("Batal", color = Color.Black, fontWeight = FontWeight.Bold)
+                    }
+
+                    Button(
+                        onClick = {
+                            if (oldPassword.isBlank()) {
+                                localError = "Password saat ini wajib diisi"
+                                return@Button
+                            }
+                            if (newPassword.length < 6) {
+                                localError = "Password baru minimal 6 karakter"
+                                return@Button
+                            }
+                            if (newPassword != confirmPassword) {
+                                localError = "Konfirmasi password baru tidak cocok"
+                                return@Button
+                            }
+                            onSubmit(oldPassword, newPassword)
+                        },
+                        enabled = !isLoading,
+                        modifier = Modifier.weight(1f).height(46.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = md_theme_light_primaryContainer, contentColor = md_theme_light_onPrimaryContainer)
+                    ) {
+                        if (isLoading) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
+                        } else {
+                            Text("Simpan", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
             }
         }
     }
