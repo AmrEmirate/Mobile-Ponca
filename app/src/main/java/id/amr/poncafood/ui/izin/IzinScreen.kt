@@ -291,21 +291,34 @@ fun AddIzinDialog(
             }
         },
         confirmButton = {
+            var isSubmitting by remember { mutableStateOf(false) }
+
             Button(
                 onClick = {
-                    var base64: String? = null
-                    selectedBitmap?.let {
-                        val outputStream = ByteArrayOutputStream()
-                        it.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)
-                        val byteArray = outputStream.toByteArray()
-                        base64 = Base64.encodeToString(byteArray, Base64.DEFAULT)
+                    if (!isSubmitting && deskripsi.isNotBlank()) {
+                        isSubmitting = true
+                        var base64: String? = null
+                        selectedBitmap?.let {
+                            val outputStream = ByteArrayOutputStream()
+                            it.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)
+                            val byteArray = outputStream.toByteArray()
+                            base64 = Base64.encodeToString(byteArray, Base64.DEFAULT)
+                        }
+                        val jenisIzinValue = jenisIzinDisplay.uppercase()
+                        onSubmit(jenisIzinValue, deskripsi, base64, tanggal.takeIf { it.isNotBlank() })
                     }
-                    val jenisIzinValue = jenisIzinDisplay.uppercase()
-                    onSubmit(jenisIzinValue, deskripsi, base64, tanggal.takeIf { it.isNotBlank() })
                 },
-                enabled = deskripsi.isNotBlank()
+                enabled = deskripsi.isNotBlank() && !isSubmitting
             ) {
-                Text("Kirim")
+                if (isSubmitting) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        color = Color.White,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text("Kirim")
+                }
             }
         },
         dismissButton = {

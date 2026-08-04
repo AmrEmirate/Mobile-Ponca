@@ -1,7 +1,6 @@
 package id.amr.poncafood.ui.admin
 
 import androidx.compose.foundation.BorderStroke
-
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -32,6 +31,7 @@ fun AdminVerifWajahTab(
     val pendingRequests by viewModel.pendingRequests.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val actionStatus by viewModel.actionStatus.collectAsState()
+    var activeProcessingId by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.fetchPendingRequests(token)
@@ -40,6 +40,7 @@ fun AdminVerifWajahTab(
     LaunchedEffect(actionStatus) {
         actionStatus?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            activeProcessingId = null
             viewModel.clearStatus()
         }
     }
@@ -81,7 +82,8 @@ fun AdminVerifWajahTab(
                 items(pendingRequests.size) { index ->
                     val user = pendingRequests[index]
                     val initials = user.nama.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("")
-                    
+                    val isItemProcessing = activeProcessingId == user.id
+
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = surface_container_lowest,
@@ -134,7 +136,13 @@ fun AdminVerifWajahTab(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Button(
-                                    onClick = { viewModel.rejectRequest(token, user.id) },
+                                    onClick = {
+                                        if (activeProcessingId == null) {
+                                            activeProcessingId = user.id
+                                            viewModel.rejectRequest(token, user.id)
+                                        }
+                                    },
+                                    enabled = activeProcessingId == null,
                                     modifier = Modifier.weight(1f),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -142,10 +150,20 @@ fun AdminVerifWajahTab(
                                     ),
                                     shape = RoundedCornerShape(8.dp)
                                 ) {
-                                    Text("Tolak", fontWeight = FontWeight.Bold)
+                                    if (isItemProcessing) {
+                                        CircularProgressIndicator(modifier = Modifier.size(18.dp), color = MaterialTheme.colorScheme.onErrorContainer, strokeWidth = 2.dp)
+                                    } else {
+                                        Text("Tolak", fontWeight = FontWeight.Bold)
+                                    }
                                 }
                                 Button(
-                                    onClick = { viewModel.approveRequest(token, user.id) },
+                                    onClick = {
+                                        if (activeProcessingId == null) {
+                                            activeProcessingId = user.id
+                                            viewModel.approveRequest(token, user.id)
+                                        }
+                                    },
+                                    enabled = activeProcessingId == null,
                                     modifier = Modifier.weight(1f),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = success_color,
@@ -153,7 +171,11 @@ fun AdminVerifWajahTab(
                                     ),
                                     shape = RoundedCornerShape(8.dp)
                                 ) {
-                                    Text("Setujui", fontWeight = FontWeight.Bold)
+                                    if (isItemProcessing) {
+                                        CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
+                                    } else {
+                                        Text("Setujui", fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
                         }

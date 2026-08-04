@@ -1607,6 +1607,8 @@ fun EmployeeDialog(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
+                    var isSubmitting by remember { mutableStateOf(false) }
+
                     // Buttons
                     Row(
                         modifier = Modifier
@@ -1617,6 +1619,7 @@ fun EmployeeDialog(
                     ) {
                         OutlinedButton(
                             onClick = onDismiss,
+                            enabled = !isSubmitting,
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(1.dp, md_theme_light_outlineVariant),
@@ -1626,14 +1629,18 @@ fun EmployeeDialog(
                         }
                         Button(
                             onClick = {
-                                val finalNama = if (nama.isBlank() && isScannerForm) {
-                                    val locName = selectedLokasiObj?.namaPlace ?: "Pabrik"
-                                    "Scanner $locName"
-                                } else nama
+                                if (!isSubmitting) {
+                                    isSubmitting = true
+                                    val finalNama = if (nama.isBlank() && isScannerForm) {
+                                        val locName = selectedLokasiObj?.namaPlace ?: "Pabrik"
+                                        "Scanner $locName"
+                                    } else nama
 
-                                val gajiInt = if (isScannerForm) 0 else (gajiPerhari.toIntOrNull() ?: 0)
-                                onSave(nik, finalNama, email, jabatan, password, isActive, gajiInt, hariKerja, jamMasuk, jamKeluar, selectedLokasiId)
+                                    val gajiInt = if (isScannerForm) 0 else (gajiPerhari.toIntOrNull() ?: 0)
+                                    onSave(nik, finalNama, email, jabatan, password, isActive, gajiInt, hariKerja, jamMasuk, jamKeluar, selectedLokasiId)
+                                }
                             },
+                            enabled = !isSubmitting,
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -1642,7 +1649,15 @@ fun EmployeeDialog(
                             ),
                             elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
                         ) {
-                            Text("💾 Simpan", fontWeight = FontWeight.Bold)
+                            if (isSubmitting) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = md_theme_light_onPrimaryContainer,
+                                    strokeWidth = 2.dp
+                                )
+                            } else {
+                                Text("💾 Simpan", fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
