@@ -1267,16 +1267,19 @@ fun EmployeeItem(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = onUploadFace,
-                        modifier = Modifier.weight(1f).height(36.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, md_theme_light_primary.copy(alpha = 0.5f)),
-                        contentPadding = PaddingValues(horizontal = 8.dp)
-                    ) {
-                        Icon(Icons.Default.Person, contentDescription = "Face", modifier = Modifier.size(14.dp), tint = md_theme_light_primary)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Wajah", style = MaterialTheme.typography.labelSmall, color = md_theme_light_primary, fontWeight = FontWeight.Bold)
+                    val isScannerItem = employee.role == "SCANNER" || employee.jabatan?.equals("Scanner", ignoreCase = true) == true
+                    if (!isScannerItem) {
+                        OutlinedButton(
+                            onClick = onUploadFace,
+                            modifier = Modifier.weight(1f).height(36.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, md_theme_light_primary.copy(alpha = 0.5f)),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(Icons.Default.Person, contentDescription = "Face", modifier = Modifier.size(14.dp), tint = md_theme_light_primary)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Wajah", style = MaterialTheme.typography.labelSmall, color = md_theme_light_primary, fontWeight = FontWeight.Bold)
+                        }
                     }
                     OutlinedButton(
                         onClick = onEdit,
@@ -1436,19 +1439,42 @@ fun EmployeeDialog(
                         .verticalScroll(scrollState),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+                    val isScannerForm = jabatan.equals("Scanner", ignoreCase = true)
+
                     // Section: Informasi Dasar
-                    SectionHeader(icon = "👤", title = "Informasi Dasar")
+                    SectionHeader(icon = if (isScannerForm) "📷" else "👤", title = if (isScannerForm) "Informasi Akun Scanner" else "Informasi Dasar")
+
+                    if (isScannerForm) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = md_theme_light_primaryContainer.copy(alpha = 0.15f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("💡", fontSize = 16.sp)
+                                Text(
+                                    text = "Akun Role Scanner khusus untuk alat pemindai absensi lokasi pabrik/outlet. Cukup isi Email/Username, Password, dan Lokasi Penugasan.",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = industrial_gray
+                                )
+                            }
+                        }
+                    }
 
                     FormField(label = "Nomor Induk Karyawan (NIK)", value = nik, onValueChange = { nik = it }, placeholder = "NIK Otomatis", enabled = false)
-                    FormField(label = "Nama Lengkap", value = nama, onValueChange = { nama = it }, placeholder = "Masukkan nama lengkap")
-                    FormField(label = "Email / Username", value = email, onValueChange = { email = it }, placeholder = "Email atau username (misal: budi / budi@gmail.com)", keyboardType = KeyboardType.Text)
+                    FormField(label = "Nama Lengkap", value = nama, onValueChange = { nama = it }, placeholder = if (isScannerForm) "Nama Scanner (Opsional - default nama lokasi)" else "Masukkan nama lengkap")
+                    FormField(label = "Email / Username", value = email, onValueChange = { email = it }, placeholder = "Email atau username (misal: scanner_pabrik1)", keyboardType = KeyboardType.Text)
 
                     // Jabatan dropdown
                     PoncaSelectBox(
-                        label = "Jabatan",
+                        label = "Jabatan / Role",
                         value = jabatan,
                         placeholder = "Pilih Jabatan",
-                        options = listOf("admin", "Karyawan"),
+                        options = listOf("Karyawan", "admin", "Scanner"),
                         onOptionSelected = { jabatan = it }
                     )
 
@@ -1488,7 +1514,7 @@ fun EmployeeDialog(
                                     color = if (isActive) success_color else md_theme_light_error
                                 )
                                 Text(
-                                    text = if (isActive) "Karyawan dapat login & melakukan absensi" else "Karyawan tidak dapat login atau absensi",
+                                    text = if (isActive) "Akun dapat digunakan untuk memindai absensi" else "Akun tidak dapat digunakan",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = industrial_gray
                                 )
@@ -1539,54 +1565,43 @@ fun EmployeeDialog(
                             ),
                             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp)
                         )
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = md_theme_light_primaryContainer.copy(alpha = 0.1f),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = if (employee == null) "💡 Password default ini dapat diubah oleh karyawan lewat menu Profil setelah login." else "💡 Isikan password baru jika karyawan lupa password. Kosongkan jika tidak ingin mengubah password.",
-                                fontSize = 11.sp,
-                                color = industrial_gray,
-                                lineHeight = 14.sp,
-                                modifier = Modifier.padding(8.dp)
-                            )
-                        }
                     }
 
-                    HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
+                    if (!isScannerForm) {
+                        HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
 
-                    // Section: Pengaturan Kerja
-                    SectionHeader(icon = "⏰", title = "Pengaturan Kerja")
+                        // Section: Pengaturan Kerja
+                        SectionHeader(icon = "⏰", title = "Pengaturan Kerja")
 
-                    FormField(label = "Gaji Perhari (Rp)", value = gajiPerhari, onValueChange = { gajiPerhari = it }, placeholder = "0", keyboardType = KeyboardType.Number)
+                        FormField(label = "Gaji Perhari (Rp)", value = gajiPerhari, onValueChange = { gajiPerhari = it }, placeholder = "0", keyboardType = KeyboardType.Number)
 
-                    // Hari Kerja dropdown
-                    PoncaSelectBox(
-                        label = "Hari Masuk",
-                        value = hariKerja,
-                        placeholder = "Pilih Hari Masuk",
-                        options = listOf("Senin sampai Sabtu", "Senin sampai Jumat"),
-                        onOptionSelected = { hariKerja = it }
-                    )
+                        // Hari Kerja dropdown
+                        PoncaSelectBox(
+                            label = "Hari Masuk",
+                            value = hariKerja,
+                            placeholder = "Pilih Hari Masuk",
+                            options = listOf("Senin sampai Sabtu", "Senin sampai Jumat"),
+                            onOptionSelected = { hariKerja = it }
+                        )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            PoncaTimePicker(
-                                label = "Jam Masuk",
-                                value = jamMasuk,
-                                onValueChange = { jamMasuk = it }
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            PoncaTimePicker(
-                                label = "Jam Keluar",
-                                value = jamKeluar,
-                                onValueChange = { jamKeluar = it }
-                            )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                PoncaTimePicker(
+                                    label = "Jam Masuk",
+                                    value = jamMasuk,
+                                    onValueChange = { jamMasuk = it }
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                PoncaTimePicker(
+                                    label = "Jam Keluar",
+                                    value = jamKeluar,
+                                    onValueChange = { jamKeluar = it }
+                                )
+                            }
                         }
                     }
 
@@ -1611,8 +1626,13 @@ fun EmployeeDialog(
                         }
                         Button(
                             onClick = {
-                                val gajiInt = gajiPerhari.toIntOrNull() ?: 0
-                                onSave(nik, nama, email, jabatan, password, isActive, gajiInt, hariKerja, jamMasuk, jamKeluar, selectedLokasiId)
+                                val finalNama = if (nama.isBlank() && isScannerForm) {
+                                    val locName = selectedLokasiObj?.namaPlace ?: "Pabrik"
+                                    "Scanner $locName"
+                                } else nama
+
+                                val gajiInt = if (isScannerForm) 0 else (gajiPerhari.toIntOrNull() ?: 0)
+                                onSave(nik, finalNama, email, jabatan, password, isActive, gajiInt, hariKerja, jamMasuk, jamKeluar, selectedLokasiId)
                             },
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(12.dp),
