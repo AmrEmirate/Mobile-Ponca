@@ -157,23 +157,34 @@ fun AdminGeofencingScreen(
                 }
             },
             confirmButton = {
+                var isSubmittingLocation by remember { mutableStateOf(false) }
+
                 Button(
                     onClick = {
-                        if (newNamaPlace.isBlank()) {
-                            android.widget.Toast.makeText(context, "Nama lokasi wajib diisi", android.widget.Toast.LENGTH_SHORT).show()
-                            return@Button
+                        if (!isSubmittingLocation) {
+                            if (newNamaPlace.isBlank()) {
+                                android.widget.Toast.makeText(context, "Nama lokasi wajib diisi", android.widget.Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
+                            isSubmittingLocation = true
+                            val currentLat = latitude.toDoubleOrNull() ?: -6.200000
+                            val currentLng = longitude.toDoubleOrNull() ?: 106.816667
+                            viewModel.createLokasi(newNamaPlace, newTipe, newAlamat, currentLat, currentLng, radius, newTimezone) {
+                                isSubmittingLocation = false
+                                android.widget.Toast.makeText(context, "Lokasi baru berhasil dibuat!", android.widget.Toast.LENGTH_SHORT).show()
+                                showAddLokasiDialog = false
+                                newNamaPlace = ""
+                                newAlamat = ""
+                            }
                         }
-                        val currentLat = latitude.toDoubleOrNull() ?: -6.200000
-                        val currentLng = longitude.toDoubleOrNull() ?: 106.816667
-                        viewModel.createLokasi(newNamaPlace, newTipe, newAlamat, currentLat, currentLng, radius, newTimezone) {
-                            android.widget.Toast.makeText(context, "Lokasi baru berhasil dibuat!", android.widget.Toast.LENGTH_SHORT).show()
-                            showAddLokasiDialog = false
-                            newNamaPlace = ""
-                            newAlamat = ""
-                        }
-                    }
+                    },
+                    enabled = !isSubmittingLocation
                 ) {
-                    Text("Simpan")
+                    if (isSubmittingLocation) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
+                    } else {
+                        Text("Simpan")
+                    }
                 }
             },
             dismissButton = {
@@ -312,27 +323,34 @@ fun AdminGeofencingScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Reset", style = MaterialTheme.typography.titleLarge, color = md_theme_light_secondary)
                     }
+                    var isSavingGeofence by remember { mutableStateOf(false) }
+
                     Button(
                         onClick = {
-                            val lat = latitude.trim().replace(',', '.').toDoubleOrNull()
-                            val lng = longitude.trim().replace(',', '.').toDoubleOrNull()
-                            
-                            if (lat == null || lng == null) {
-                                android.widget.Toast.makeText(context, "Koordinat Latitude dan Longitude tidak valid", android.widget.Toast.LENGTH_SHORT).show()
-                                return@Button
-                            }
-                            
-                            viewModel.updateGeofence(
-                                id = selectedLokasiId,
-                                namaPlace = namaPlaceState.ifBlank { null },
-                                latitude = lat,
-                                longitude = lng,
-                                radius = radius,
-                                timezone = timezoneState
-                            ) {
-                                android.widget.Toast.makeText(context, "Pengaturan lokasi & geofence berhasil disimpan!", android.widget.Toast.LENGTH_SHORT).show()
+                            if (!isSavingGeofence) {
+                                val lat = latitude.trim().replace(',', '.').toDoubleOrNull()
+                                val lng = longitude.trim().replace(',', '.').toDoubleOrNull()
+
+                                if (lat == null || lng == null) {
+                                    android.widget.Toast.makeText(context, "Koordinat Latitude dan Longitude tidak valid", android.widget.Toast.LENGTH_SHORT).show()
+                                    return@Button
+                                }
+
+                                isSavingGeofence = true
+                                viewModel.updateGeofence(
+                                    id = selectedLokasiId,
+                                    namaPlace = namaPlaceState.ifBlank { null },
+                                    latitude = lat,
+                                    longitude = lng,
+                                    radius = radius,
+                                    timezone = timezoneState
+                                ) {
+                                    isSavingGeofence = false
+                                    android.widget.Toast.makeText(context, "Pengaturan lokasi & geofence berhasil disimpan!", android.widget.Toast.LENGTH_SHORT).show()
+                                }
                             }
                         },
+                        enabled = !isSavingGeofence,
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -340,9 +358,13 @@ fun AdminGeofencingScreen(
                             contentColor = md_theme_light_onPrimaryFixed
                         )
                     ) {
-                        Text("💾", fontSize = 16.sp)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Save", style = MaterialTheme.typography.titleLarge)
+                        if (isSavingGeofence) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = md_theme_light_onPrimaryFixed, strokeWidth = 2.dp)
+                        } else {
+                            Text("💾", fontSize = 16.sp)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Save", style = MaterialTheme.typography.titleLarge)
+                        }
                     }
                 }
 
