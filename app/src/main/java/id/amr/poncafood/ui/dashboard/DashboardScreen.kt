@@ -40,6 +40,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.location.Location
 
+import id.amr.poncafood.ui.components.NotificationDialog
+import id.amr.poncafood.ui.components.NotificationViewModel
+
 @Composable
 fun DashboardScreen(
     onNavigateToAdmin: () -> Unit,
@@ -52,6 +55,14 @@ fun DashboardScreen(
 ) {
     val context = LocalContext.current
     val securityManager = remember { SecurityManager(context) }
+
+    val notificationViewModel: NotificationViewModel = viewModel(
+        factory = NotificationViewModel.Factory(securityManager, context)
+    )
+    val notifications by notificationViewModel.notifications.collectAsState()
+    val unreadCount by notificationViewModel.unreadCount.collectAsState()
+    val isNotificationLoading by notificationViewModel.isLoading.collectAsState()
+    var showNotificationDialog by remember { mutableStateOf(false) }
     
     val profile by viewModel.profileState.collectAsState()
     val history by viewModel.historyState.collectAsState()
@@ -152,7 +163,12 @@ fun DashboardScreen(
             Column {
                 PoncaTopBar(
                     onProfileClick = onNavigateToProfil,
-                    profilePhotoUrl = if (profile?.role == "SCANNER") null else profile?.fotoProfil
+                    onNotificationClick = {
+                        notificationViewModel.fetchNotifications()
+                        showNotificationDialog = true
+                    },
+                    profilePhotoUrl = if (profile?.role == "SCANNER") null else profile?.fotoProfil,
+                    unreadCount = unreadCount
                 )
             }
         },
@@ -741,6 +757,16 @@ fun DashboardScreen(
 
             }
         }
+    }
+
+    if (showNotificationDialog) {
+        NotificationDialog(
+            notifications = notifications,
+            isLoading = isNotificationLoading,
+            onDismiss = { showNotificationDialog = false },
+            onMarkAllRead = { notificationViewModel.markAllAsRead() },
+            onNotificationClick = { item -> notificationViewModel.markAsRead(item) }
+        )
     }
 }
 

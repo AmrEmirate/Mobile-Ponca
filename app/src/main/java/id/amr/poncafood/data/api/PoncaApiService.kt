@@ -208,4 +208,21 @@ interface PoncaApiService {
         @Query("endDate") endDate: String,
         @Query("locationId") locationId: Int? = null
     ): Response<SalaryReportResponse>
+
+    // Notifications
+    @GET("api/notifications")
+    suspend fun getNotifications(
+        @Header("Authorization") token: String
+    ): Response<NotificationListResponse>
+
+    @POST("api/notifications/{id}/read")
+    suspend fun markNotificationAsRead(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): Response<SimpleMessageResponse>
+
+    @POST("api/notifications/read-all")
+    suspend fun markAllNotificationsAsRead(
+        @Header("Authorization") token: String
+    ): Response<SimpleMessageResponse>
 }

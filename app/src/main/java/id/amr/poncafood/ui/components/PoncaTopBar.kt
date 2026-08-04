@@ -27,7 +27,9 @@ fun PoncaTopBar(
     onProfileClick: () -> Unit = {},
     showNotification: Boolean = true,
     showProfile: Boolean = true,
-    profilePhotoUrl: String? = null
+    profilePhotoUrl: String? = null,
+    hasUnreadNotifications: Boolean = false,
+    unreadCount: Int = 0
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -87,18 +89,30 @@ fun PoncaTopBar(
                     )
                 }
 
-                // Right side: Notification Bell
+                // Right side: Notification Bell with Unread Badge Dot
                 if (showNotification) {
-                    IconButton(
-                        onClick = onNotificationClick,
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Notifications,
-                            contentDescription = "Notification",
-                            tint = Color(0xFF8B7330), // Brownish/gold color
-                            modifier = Modifier.size(28.dp)
-                        )
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        IconButton(
+                            onClick = onNotificationClick,
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Notifications,
+                                contentDescription = "Notification",
+                                tint = Color(0xFF8B7330), // Brownish/gold color
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+
+                        if (hasUnreadNotifications || unreadCount > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(top = 6.dp, end = 6.dp)
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(md_theme_light_error)
+                            )
+                        }
                     }
                 }
             }
