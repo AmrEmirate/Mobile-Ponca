@@ -373,14 +373,17 @@ fun ProfilScreen(
                             HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.5f))
 
                             // Face Reverification
+                            val currentRole = securityManager.getRole()
+                            val isPendingReq = profile?.faceReverificationStatus == "PENDING" && currentRole != "ADMIN"
+
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable(enabled = profile?.faceReverificationStatus != "PENDING") {
+                                    .clickable(enabled = !isPendingReq) {
                                         val t = securityManager.getToken() ?: ""
                                         if (t.isNotEmpty()) {
-                                            if (profile?.faceReverificationStatus == "APPROVED") {
-                                                onNavigateToFaceRegistration(t)
+                                            if (currentRole == "ADMIN" || profile?.faceReverificationStatus == "APPROVED") {
+                                                onNavigateToFaceRegistration("$t|$currentRole")
                                             } else {
                                                 viewModel.requestFaceReverification(t)
                                             }
@@ -398,7 +401,7 @@ fun ProfilScreen(
                                         modifier = Modifier
                                             .size(40.dp)
                                             .clip(CircleShape)
-                                            .background(if (profile?.faceReverificationStatus == "PENDING") surface_container_highest else md_theme_light_primaryContainer.copy(alpha = 0.5f)),
+                                            .background(if (isPendingReq) surface_container_highest else md_theme_light_primaryContainer.copy(alpha = 0.5f)),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text("📷", fontSize = 16.sp)
@@ -408,16 +411,16 @@ fun ProfilScreen(
                                             text = "Verifikasi Wajah Ulang",
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium,
-                                            color = if (profile?.faceReverificationStatus == "PENDING") industrial_gray else MaterialTheme.colorScheme.onSurface
+                                            color = if (isPendingReq) industrial_gray else MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = if (profile?.faceReverificationStatus == "PENDING") "Menunggu Persetujuan Admin" else "Ajukan pembaruan data wajah",
+                                            text = if (currentRole == "ADMIN") "Pembaruan langsung data wajah Admin" else if (isPendingReq) "Menunggu Persetujuan Admin" else "Ajukan pembaruan data wajah",
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = if (profile?.faceReverificationStatus == "PENDING") warning_color else md_theme_light_onSurfaceVariant
+                                            color = if (isPendingReq) warning_color else md_theme_light_onSurfaceVariant
                                         )
                                     }
                                 }
-                                if (profile?.faceReverificationStatus != "PENDING") {
+                                if (!isPendingReq) {
                                     Text("›", fontSize = 24.sp, color = md_theme_light_onSurfaceVariant)
                                 } else {
                                     Text("⏳", fontSize = 16.sp)
