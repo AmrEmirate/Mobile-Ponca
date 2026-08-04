@@ -9,14 +9,14 @@ data class EmployeeDto(
     val email: String = "",
     val jabatan: String? = "",
     val role: String? = "KARYAWAN",
-    @SerializedName("is_active") val isActive: Boolean = true,
-    val gajiPerhari: Int = 0,
-    val hariKerja: String? = "Senin,Selasa,Rabu,Kamis,Jumat",
-    val jamMasukKerja: String? = "08:00",
-    val jamKeluarKerja: String? = "17:00",
-    val fotoProfil: String? = null,
-    val masterLokasiId: Int? = null,
-    val masterLokasi: MasterLokasiDto? = null
+    @SerializedName("is_active", alternate = ["isActive"]) val isActive: Boolean = true,
+    @SerializedName("gaji_perhari", alternate = ["gajiPerhari"]) val gajiPerhari: Int = 0,
+    @SerializedName("hari_kerja", alternate = ["hariKerja"]) val hariKerja: String? = "Senin,Selasa,Rabu,Kamis,Jumat",
+    @SerializedName("jam_masuk_kerja", alternate = ["jamMasukKerja"]) val jamMasukKerja: String? = "08:00",
+    @SerializedName("jam_keluar_kerja", alternate = ["jamKeluarKerja"]) val jamKeluarKerja: String? = "17:00",
+    @SerializedName("foto_profil", alternate = ["fotoProfil"]) val fotoProfil: String? = null,
+    @SerializedName("master_lokasi_id", alternate = ["masterLokasiId"]) val masterLokasiId: Int? = null,
+    @SerializedName("master_lokasi", alternate = ["masterLokasi"]) val masterLokasi: MasterLokasiDto? = null
 )
 
 data class KaryawanDto(
