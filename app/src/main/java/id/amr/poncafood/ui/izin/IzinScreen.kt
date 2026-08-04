@@ -206,7 +206,7 @@ fun AddIzinDialog(
     onSubmit: (String, String, String?, String?) -> Unit
 ) {
     val context = LocalContext.current
-    var jenisIzin by remember { mutableStateOf("Sakit") }
+    var jenisIzinDisplay by remember { mutableStateOf("Izin") }
     var deskripsi by remember { mutableStateOf("") }
     var tanggal by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
@@ -233,7 +233,7 @@ fun AddIzinDialog(
                     onExpandedChange = { expanded = !expanded }
                 ) {
                     OutlinedTextField(
-                        value = jenisIzin,
+                        value = jenisIzinDisplay,
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Jenis Izin") },
@@ -244,11 +244,11 @@ fun AddIzinDialog(
                         expanded = expanded,
                         onDismissRequest = { expanded = false }
                     ) {
-                        listOf("Sakit", "Cuti", "Lainnya").forEach { option ->
+                        listOf("Izin", "Sakit", "Cuti", "Dinas").forEach { option ->
                             DropdownMenuItem(
                                 text = { Text(option) },
                                 onClick = {
-                                    jenisIzin = option
+                                    jenisIzinDisplay = option
                                     expanded = false
                                 }
                             )
@@ -300,7 +300,8 @@ fun AddIzinDialog(
                         val byteArray = outputStream.toByteArray()
                         base64 = Base64.encodeToString(byteArray, Base64.DEFAULT)
                     }
-                    onSubmit(jenisIzin, deskripsi, base64, tanggal.takeIf { it.isNotBlank() })
+                    val jenisIzinValue = jenisIzinDisplay.uppercase()
+                    onSubmit(jenisIzinValue, deskripsi, base64, tanggal.takeIf { it.isNotBlank() })
                 },
                 enabled = deskripsi.isNotBlank()
             ) {
