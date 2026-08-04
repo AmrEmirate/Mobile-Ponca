@@ -216,7 +216,7 @@ fun AdminReportTab(
     val reportList by viewModel.reportList.collectAsState()
     
     var selectedFilter by remember { mutableStateOf("Semua") }
-    val filterOptions = listOf("Semua", "Tepat Waktu", "Terlambat", "Izin", "Absen")
+    val filterOptions = listOf("Semua", "Tepat Waktu", "Terlambat", "Izin", "Absen", "Belum Absen")
     
     var selectedLocationId by remember { mutableStateOf<Int?>(null) }
     
@@ -247,6 +247,7 @@ fun AdminReportTab(
         "Terlambat" -> reportList.filter { it.status == "TERLAMBAT" }
         "Izin" -> reportList.filter { it.status == "IZIN" || it.status == "SAKIT" || it.status == "CUTI" || !it.keteranganIzin.isNullOrEmpty() }
         "Absen" -> reportList.filter { (it.status == "ALPA" || it.status == "ABSEN") && it.keteranganIzin.isNullOrEmpty() }
+        "Belum Absen" -> reportList.filter { it.status == "BELUM_ABSEN" }
         else -> reportList
     }
 
@@ -463,8 +464,9 @@ fun AdminReportTab(
                 val statusColor = when (log.status) {
                     "TEPAT_WAKTU" -> success_color
                     "TERLAMBAT" -> warning_color
-                    "IZIN", "SAKIT", "CUTI" -> warning_color
-                    else -> if (!log.keteranganIzin.isNullOrEmpty()) warning_color else md_theme_light_error
+                    "IZIN", "SAKIT", "CUTI" -> Color(0xFF0288D1)
+                    "BELUM_ABSEN" -> industrial_gray
+                    else -> if (!log.keteranganIzin.isNullOrEmpty()) Color(0xFF0288D1) else md_theme_light_error
                 }
                 val displayStatus = when (log.status) {
                     "TEPAT_WAKTU" -> "Tepat Waktu"
@@ -472,6 +474,7 @@ fun AdminReportTab(
                     "IZIN" -> "Izin"
                     "SAKIT" -> "Sakit"
                     "CUTI" -> "Cuti"
+                    "BELUM_ABSEN" -> "Belum Absen"
                     else -> if (!log.keteranganIzin.isNullOrEmpty()) "Izin" else "Absen"
                 }
                 val userName = log.user?.nama ?: "Karyawan"
