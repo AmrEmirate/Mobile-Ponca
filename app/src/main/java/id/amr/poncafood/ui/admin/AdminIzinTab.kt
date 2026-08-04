@@ -31,8 +31,13 @@ fun AdminIzinTab(
     val allIzinList by viewModel.allIzinList.collectAsState()
     var selectedFilter by remember { mutableStateOf("Semua") }
     val filterOptions = listOf("Semua", "Pending", "Approved", "Rejected")
+    var processingIzinId by remember { mutableStateOf<Int?>(null) }
 
     var selectedLocationId by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(allIzinList) {
+        processingIzinId = null
+    }
 
     LaunchedEffect(selectedLocationId) {
         viewModel.loadAllIzin(token, force = true, locationId = selectedLocationId)
@@ -340,23 +345,40 @@ fun AdminIzinTab(
 
                                 // Action buttons for pending
                                 if (izin.status == "PENDING") {
+                                    val isProcessingThis = processingIzinId == izin.id
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         OutlinedButton(
-                                            onClick = { viewModel.updateStatus(token, izin.id, "REJECTED") },
+                                            onClick = {
+                                                if (processingIzinId == null) {
+                                                    processingIzinId = izin.id
+                                                    viewModel.updateStatus(token, izin.id, "REJECTED")
+                                                }
+                                            },
+                                            enabled = processingIzinId == null,
                                             modifier = Modifier.weight(1f).height(40.dp),
                                             shape = RoundedCornerShape(10.dp),
                                             border = BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = md_theme_light_error)
                                         ) {
-                                            Text("❌", fontSize = 14.sp)
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Tolak", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                                            if (isProcessingThis) {
+                                                CircularProgressIndicator(modifier = Modifier.size(16.dp), color = md_theme_light_error, strokeWidth = 2.dp)
+                                            } else {
+                                                Text("❌", fontSize = 14.sp)
+                                                Spacer(modifier = Modifier.width(4.dp))
+                                                Text("Tolak", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                                            }
                                         }
                                         Button(
-                                            onClick = { viewModel.updateStatus(token, izin.id, "APPROVED") },
+                                            onClick = {
+                                                if (processingIzinId == null) {
+                                                    processingIzinId = izin.id
+                                                    viewModel.updateStatus(token, izin.id, "APPROVED")
+                                                }
+                                            },
+                                            enabled = processingIzinId == null,
                                             modifier = Modifier.weight(1f).height(40.dp),
                                             shape = RoundedCornerShape(10.dp),
                                             colors = ButtonDefaults.buttonColors(
@@ -365,9 +387,13 @@ fun AdminIzinTab(
                                             ),
                                             elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
                                         ) {
-                                            Text("✅", fontSize = 14.sp)
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Setujui", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                                            if (isProcessingThis) {
+                                                CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
+                                            } else {
+                                                Text("✅", fontSize = 14.sp)
+                                                Spacer(modifier = Modifier.width(4.dp))
+                                                Text("Setujui", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                                            }
                                         }
                                     }
                                 }
