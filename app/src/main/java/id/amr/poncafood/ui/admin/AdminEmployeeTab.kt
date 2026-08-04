@@ -238,7 +238,7 @@ fun AdminEmployeeTab(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Cari nama, NIK, atau email...", style = MaterialTheme.typography.bodyMedium, color = industrial_gray) },
+                        placeholder = { Text("Cari nama, NIK, atau email/username...", style = MaterialTheme.typography.bodyMedium, color = industrial_gray) },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = industrial_gray) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -738,7 +738,7 @@ private fun ImportStep1Content() {
     val columns = listOf(
         Triple("A", "NIK", "2023001"),
         Triple("B", "Nama Lengkap", "John Doe"),
-        Triple("C", "Email", "john@mail.com"),
+        Triple("C", "Email / Username", "john@mail.com / john123"),
     )
 
     Surface(
@@ -1348,7 +1348,7 @@ fun EmployeeDialog(
 
                     FormField(label = "Nomor Induk Karyawan (NIK)", value = nik, onValueChange = { nik = it }, placeholder = "NIK Otomatis", enabled = false)
                     FormField(label = "Nama Lengkap", value = nama, onValueChange = { nama = it }, placeholder = "Masukkan nama lengkap")
-                    FormField(label = "Email", value = email, onValueChange = { email = it }, placeholder = "nama@gmail.com", keyboardType = KeyboardType.Email)
+                    FormField(label = "Email / Username", value = email, onValueChange = { email = it }, placeholder = "Email atau username (misal: budi / budi@gmail.com)", keyboardType = KeyboardType.Text)
 
                     // Jabatan dropdown
                     PoncaSelectBox(

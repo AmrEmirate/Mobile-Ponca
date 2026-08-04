@@ -99,13 +99,13 @@ fun InitialLoginScreen(
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // Email Field
+                    // Email / Username Field
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.Start
                     ) {
                         Text(
-                            text = "Email Karyawan",
+                            text = "Email / Username Karyawan",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -117,7 +117,7 @@ fun InitialLoginScreen(
                             onValueChange = { email = it },
                             placeholder = {
                                 Text(
-                                    "id@poncafood.com",
+                                    "Email, Username, atau NIK",
                                     color = Color(0xFF9E9E9E),
                                     fontSize = 15.sp
                                 )
@@ -125,7 +125,7 @@ fun InitialLoginScreen(
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Outlined.Email,
-                                    contentDescription = "Email",
+                                    contentDescription = "Email or Username",
                                     tint = iconTint,
                                     modifier = Modifier.size(22.dp)
                                 )
@@ -134,7 +134,7 @@ fun InitialLoginScreen(
                                 .fillMaxWidth()
                                 .height(58.dp),
                             keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Email,
+                                keyboardType = KeyboardType.Text,
                                 imeAction = ImeAction.Next
                             ),
                             shape = RoundedCornerShape(12.dp),
