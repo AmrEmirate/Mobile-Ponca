@@ -1,5 +1,7 @@
 package id.amr.poncafood.data.dto
 
+import com.google.gson.annotations.SerializedName
+
 data class EmployeeDto(
     val id: Int,
     val nik: String = "",
@@ -7,7 +9,7 @@ data class EmployeeDto(
     val email: String = "",
     val jabatan: String? = "",
     val role: String? = "KARYAWAN",
-    val isActive: Boolean = true,
+    @SerializedName("is_active") val isActive: Boolean = true,
     val gajiPerhari: Int = 0,
     val hariKerja: String? = "Senin,Selasa,Rabu,Kamis,Jumat",
     val jamMasukKerja: String? = "08:00",
@@ -33,7 +35,7 @@ data class EmployeeListResponse(val data: List<EmployeeDto>)
 
 data class EmployeeResponse(val message: String, val data: EmployeeDto?)
 data class CreateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String = "PoncaAbsensi001", val gajiPerhari: Int = 0, val hariKerja: String = "Senin,Selasa,Rabu,Kamis,Jumat", val jamMasukKerja: String = "08:00", val jamKeluarKerja: String = "17:00", val masterLokasiId: Int? = null)
-data class UpdateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String? = null, val isActive: Boolean = true, val gajiPerhari: Int? = null, val hariKerja: String? = null, val jamMasukKerja: String? = null, val jamKeluarKerja: String? = null, val masterLokasiId: Int? = null)
+data class UpdateEmployeeRequest(val nik: String, val nama: String, val email: String, val jabatan: String, val password: String? = null, @SerializedName("is_active") val isActive: Boolean = true, val gajiPerhari: Int? = null, val hariKerja: String? = null, val jamMasukKerja: String? = null, val jamKeluarKerja: String? = null, val masterLokasiId: Int? = null)
 data class SimpleMessageResponse(val message: String)
 
 data class ReportUserDto(

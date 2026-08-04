@@ -123,11 +123,21 @@ fun AdminEmployeeTab(
         }
     }
 
-    val filteredEmployees = if (searchQuery.isBlank()) employees
-    else employees.filter {
-        it.nama.contains(searchQuery, ignoreCase = true) ||
-        it.nik.contains(searchQuery, ignoreCase = true) ||
-        it.email.contains(searchQuery, ignoreCase = true)
+    var selectedStatusFilter by remember { mutableStateOf("ALL") }
+
+    val filteredEmployees = employees.filter { emp ->
+        val matchesSearch = searchQuery.isBlank() ||
+            emp.nama.contains(searchQuery, ignoreCase = true) ||
+            emp.nik.contains(searchQuery, ignoreCase = true) ||
+            emp.email.contains(searchQuery, ignoreCase = true)
+        
+        val matchesStatus = when (selectedStatusFilter) {
+            "ACTIVE" -> emp.isActive
+            "INACTIVE" -> !emp.isActive
+            else -> true
+        }
+
+        matchesSearch && matchesStatus
     }
 
     var selectedLocationId by remember { mutableStateOf<Int?>(null) }
@@ -139,6 +149,8 @@ fun AdminEmployeeTab(
     val locationChips = remember(dbLokasiList) {
         listOf(null to "Semua Lokasi") + dbLokasiList.map { it.id to (it.namaPlace.ifEmpty { "Lokasi ${it.id}" }) }
     }
+
+    val statusChips = listOf("ALL" to "Semua Status", "ACTIVE" to "Aktif", "INACTIVE" to "Non-aktif")
 
     Box(modifier = Modifier.fillMaxSize()) {
         if (isLoading && employees.isEmpty()) {
@@ -171,14 +183,14 @@ fun AdminEmployeeTab(
                         ) {
                             Row(modifier = Modifier.height(IntrinsicSize.Min)) {
                                 Box(modifier = Modifier.fillMaxHeight().width(4.dp).background(md_theme_light_primaryContainer))
-                                Column(modifier = Modifier.padding(12.dp)) {
-                                    Text("👥", fontSize = 16.sp)
+                                Column(modifier = Modifier.padding(10.dp)) {
+                                    Text("👥", fontSize = 14.sp)
                                     Text(
                                         "${employees.size}",
-                                        style = MaterialTheme.typography.headlineSmall,
+                                        style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    Text("Total Karyawan", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
+                                    Text("Total", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
                                 }
                             }
                         }
@@ -191,44 +203,93 @@ fun AdminEmployeeTab(
                         ) {
                             Row(modifier = Modifier.height(IntrinsicSize.Min)) {
                                 Box(modifier = Modifier.fillMaxHeight().width(4.dp).background(success_color))
-                                Column(modifier = Modifier.padding(12.dp)) {
-                                    Text("✅", fontSize = 16.sp)
+                                Column(modifier = Modifier.padding(10.dp)) {
+                                    Text("✅", fontSize = 14.sp)
                                     Text(
                                         "${employees.count { it.isActive }}",
-                                        style = MaterialTheme.typography.headlineSmall,
+                                        style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text("Aktif", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
                                 }
                             }
                         }
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = surface_container_lowest,
+                            shadowElevation = 1.dp,
+                            border = BorderStroke(1.dp, md_theme_light_outlineVariant.copy(alpha = 0.5f)),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                                Box(modifier = Modifier.fillMaxHeight().width(4.dp).background(md_theme_light_error))
+                                Column(modifier = Modifier.padding(10.dp)) {
+                                    Text("🚫", fontSize = 14.sp)
+                                    Text(
+                                        "${employees.count { !it.isActive }}",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text("Non-aktif", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
+                                }
+                            }
+                        }
                     }
                 }
 
-                // Location Filter Chips Row
+                // Filter Chips Row (Status & Location)
                 item {
-                    androidx.compose.foundation.lazy.LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        contentPadding = PaddingValues(vertical = 2.dp)
-                    ) {
-                        items(locationChips.size) { idx ->
-                            val (locId, locLabel) = locationChips[idx]
-                            val isSelected = selectedLocationId == locId
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = { selectedLocationId = locId },
-                                label = {
-                                    Text(
-                                        locLabel,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // Status Filter Chips
+                        androidx.compose.foundation.lazy.LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(vertical = 2.dp)
+                        ) {
+                            items(statusChips.size) { idx ->
+                                val (statusKey, statusLabel) = statusChips[idx]
+                                val isSelected = selectedStatusFilter == statusKey
+                                FilterChip(
+                                    selected = isSelected,
+                                    onClick = { selectedStatusFilter = statusKey },
+                                    label = {
+                                        Text(
+                                            statusLabel,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = md_theme_light_secondaryContainer,
+                                        selectedLabelColor = md_theme_light_onSecondaryContainer
                                     )
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = md_theme_light_primaryContainer,
-                                    selectedLabelColor = md_theme_light_onPrimaryContainer
                                 )
-                            )
+                            }
+                        }
+
+                        // Location Filter Chips Row
+                        androidx.compose.foundation.lazy.LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(vertical = 2.dp)
+                        ) {
+                            items(locationChips.size) { idx ->
+                                val (locId, locLabel) = locationChips[idx]
+                                val isSelected = selectedLocationId == locId
+                                FilterChip(
+                                    selected = isSelected,
+                                    onClick = { selectedLocationId = locId },
+                                    label = {
+                                        Text(
+                                            locLabel,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = md_theme_light_primaryContainer,
+                                        selectedLabelColor = md_theme_light_onPrimaryContainer
+                                    )
+                                )
+                            }
                         }
                     }
                 }
@@ -299,6 +360,22 @@ fun AdminEmployeeTab(
                         employee = employee,
                         onEdit = { employeeToEdit = employee },
                         onDelete = { employeeToDelete = employee },
+                        onRestore = {
+                            viewModel.updateEmployee(
+                                id = employee.id,
+                                nik = employee.nik,
+                                nama = employee.nama,
+                                email = employee.email,
+                                jabatan = employee.jabatan ?: "Karyawan",
+                                isActive = true,
+                                password = null,
+                                gajiPerhari = employee.gajiPerhari,
+                                hariKerja = employee.hariKerja ?: "Senin sampai Sabtu",
+                                jamMasuk = employee.jamMasukKerja ?: "08:00",
+                                jamKeluar = employee.jamKeluarKerja ?: "17:00",
+                                masterLokasiId = employee.masterLokasiId
+                            )
+                        },
                         onUploadFace = {
                             employeeToUploadFace = employee
                             imagePickerLauncher.launch("image/*")
@@ -313,7 +390,7 @@ fun AdminEmployeeTab(
         EmployeeDialog(
             viewModel = viewModel,
             onDismiss = { showAddDialog = false },
-            onSave = { nik, nama, email, jabatan, pwd, gaji, hari, jMasuk, jKeluar, masterLokasiId ->
+            onSave = { nik, nama, email, jabatan, pwd, isActive, gaji, hari, jMasuk, jKeluar, masterLokasiId ->
                 val nikSuffix = if (nik.length >= 3) nik.takeLast(3) else "001"
                 val finalPwd = if (pwd.isNullOrBlank()) "PoncaAbsensi$nikSuffix" else pwd
                 viewModel.createEmployee(nik, nama, email, jabatan, finalPwd, gaji, hari, jMasuk, jKeluar, masterLokasiId)
@@ -327,9 +404,9 @@ fun AdminEmployeeTab(
             employee = employeeToEdit,
             viewModel = viewModel,
             onDismiss = { employeeToEdit = null },
-            onSave = { nik, nama, email, jabatan, pwd, gaji, hari, jMasuk, jKeluar, masterLokasiId ->
+            onSave = { nik, nama, email, jabatan, pwd, isActive, gaji, hari, jMasuk, jKeluar, masterLokasiId ->
                 val finalPwd = if (pwd.isNullOrBlank()) null else pwd
-                viewModel.updateEmployee(employeeToEdit!!.id, nik, nama, email, jabatan, employeeToEdit!!.isActive, finalPwd, gaji, hari, jMasuk, jKeluar, masterLokasiId)
+                viewModel.updateEmployee(employeeToEdit!!.id, nik, nama, email, jabatan, isActive, finalPwd, gaji, hari, jMasuk, jKeluar, masterLokasiId)
                 employeeToEdit = null
             }
         )
@@ -349,9 +426,9 @@ fun AdminEmployeeTab(
     if (employeeToDelete != null) {
         PoncaNotificationDialog(
             type = NotifDialogType.WARNING,
-            title = "Konfirmasi Hapus",
-            message = "Apakah Anda yakin ingin menghapus ${employeeToDelete?.nama}?\n\nTindakan ini tidak dapat dibatalkan (data akan di-soft delete jika memiliki riwayat).",
-            confirmText = "Hapus",
+            title = "Konfirmasi Nonaktifkan Karyawan",
+            message = "Apakah Anda yakin ingin menonaktifkan ${employeeToDelete?.nama}?\n\nStatus akun karyawan akan diubah menjadi Nonaktif. Data & NIK tetap tersimpan dan dapat diaktifkan kembali jika karyawan bekerja kembali.",
+            confirmText = "Nonaktifkan",
             dismissText = "Batal",
             onConfirm = {
                 viewModel.deleteEmployee(employeeToDelete!!.id)
@@ -1057,6 +1134,7 @@ fun EmployeeItem(
     employee: EmployeeDto,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onRestore: () -> Unit,
     onUploadFace: () -> Unit
 ) {
     val initials = employee.nama.split(" ").mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString("")
@@ -1211,16 +1289,30 @@ fun EmployeeItem(
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Edit", style = MaterialTheme.typography.labelSmall, color = md_theme_light_secondary, fontWeight = FontWeight.Bold)
                     }
-                    OutlinedButton(
-                        onClick = onDelete,
-                        modifier = Modifier.weight(1f).height(36.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
-                        contentPadding = PaddingValues(horizontal = 8.dp)
-                    ) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(14.dp), tint = md_theme_light_error)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Hapus", style = MaterialTheme.typography.labelSmall, color = md_theme_light_error, fontWeight = FontWeight.Bold)
+                    if (employee.isActive) {
+                        OutlinedButton(
+                            onClick = onDelete,
+                            modifier = Modifier.weight(1f).height(36.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Icon(Icons.Default.Delete, contentDescription = "Nonaktifkan", modifier = Modifier.size(14.dp), tint = md_theme_light_error)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Nonaktifkan", style = MaterialTheme.typography.labelSmall, color = md_theme_light_error, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        }
+                    } else {
+                        Button(
+                            onClick = onRestore,
+                            modifier = Modifier.weight(1f).height(36.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = success_color),
+                            contentPadding = PaddingValues(horizontal = 4.dp)
+                        ) {
+                            Icon(Icons.Default.Check, contentDescription = "Aktifkan", modifier = Modifier.size(14.dp), tint = Color.White)
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Text("Aktifkan Kembali", style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                        }
                     }
                 }
             }
@@ -1233,7 +1325,7 @@ fun EmployeeDialog(
     employee: EmployeeDto? = null,
     viewModel: AdminEmployeeViewModel,
     onDismiss: () -> Unit,
-    onSave: (String, String, String, String, String?, Int, String, String, String, Int?) -> Unit
+    onSave: (String, String, String, String, String?, Boolean, Int, String, String, String, Int?) -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val securityManager = remember { id.amr.poncafood.data.local.SecurityManager(context) }
@@ -1267,6 +1359,7 @@ fun EmployeeDialog(
     var email by remember { mutableStateOf(employee?.email ?: "") }
     var jabatan by remember { mutableStateOf(employee?.jabatan ?: "") }
     var password by remember { mutableStateOf("") }
+    var isActive by remember { mutableStateOf(employee?.isActive ?: true) }
     var gajiPerhari by remember { mutableStateOf(employee?.gajiPerhari?.toString() ?: "0") }
     var hariKerja by remember { mutableStateOf(employee?.hariKerja ?: "Senin sampai Sabtu") }
     var jamMasuk by remember { mutableStateOf(employee?.jamMasukKerja ?: "08:00") }
@@ -1370,6 +1463,48 @@ fun EmployeeDialog(
                             selectedLokasiId = lokasiList.find { "[${it.tipe}] ${it.namaPlace}" == selected }?.id
                         }
                     )
+
+                    HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
+
+                    // Section: Status Akun
+                    SectionHeader(icon = "🛡️", title = "Status Akun")
+
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isActive) success_color.copy(alpha = 0.08f) else md_theme_light_error.copy(alpha = 0.08f),
+                        border = BorderStroke(1.dp, if (isActive) success_color.copy(alpha = 0.3f) else md_theme_light_error.copy(alpha = 0.3f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp).fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isActive) "Status: AKUN AKTIF" else "Status: AKUN NONAKTIF",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isActive) success_color else md_theme_light_error
+                                )
+                                Text(
+                                    text = if (isActive) "Karyawan dapat login & melakukan absensi" else "Karyawan tidak dapat login atau absensi",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = industrial_gray
+                                )
+                            }
+                            Switch(
+                                checked = isActive,
+                                onCheckedChange = { isActive = it },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = Color.White,
+                                    checkedTrackColor = success_color,
+                                    uncheckedThumbColor = Color.White,
+                                    uncheckedTrackColor = md_theme_light_error
+                                )
+                            )
+                        }
+                    }
 
                     HorizontalDivider(color = md_theme_light_outlineVariant.copy(alpha = 0.4f))
 
@@ -1477,7 +1612,7 @@ fun EmployeeDialog(
                         Button(
                             onClick = {
                                 val gajiInt = gajiPerhari.toIntOrNull() ?: 0
-                                onSave(nik, nama, email, jabatan, password, gajiInt, hariKerja, jamMasuk, jamKeluar, selectedLokasiId)
+                                onSave(nik, nama, email, jabatan, password, isActive, gajiInt, hariKerja, jamMasuk, jamKeluar, selectedLokasiId)
                             },
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(12.dp),
