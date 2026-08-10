@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "id.amr.poncafood"
+    namespace = "id.amr.intandimsum"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "id.amr.poncafood"
+        applicationId = "id.amr.intandimsum"
         minSdk = 24
         targetSdk = 37
         versionCode = 216
