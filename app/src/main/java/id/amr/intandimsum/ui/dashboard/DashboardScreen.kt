@@ -698,7 +698,7 @@ fun DashboardScreen(
                     }
 
                     // POS Ponca Saller Launcher Card (Khusus role SALLER dan ADMIN)
-                    val currentRoleStr = securityManager.getRole().ifEmpty { profile?.role ?: "" }
+                    val currentRoleStr = (securityManager.getRole() ?: profile?.role ?: "").ifEmpty { profile?.role ?: "" }
                     val canAccessSaller = currentRoleStr == "SALLER" || currentRoleStr == "ADMIN" || profile?.role == "SALLER" || profile?.role == "ADMIN"
 
                     if (canAccessSaller) {
