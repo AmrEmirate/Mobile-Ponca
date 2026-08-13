@@ -696,50 +696,55 @@ fun DashboardScreen(
                         }
                     }
 
-                    // POS Ponca Saller Launcher Card
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = md_theme_light_primaryContainer.copy(alpha = 0.2f),
-                        shadowElevation = 1.dp,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primaryContainer),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                val pm = context.packageManager
-                                val launchIntent = pm.getLaunchIntentForPackage("id.amr.poncasaller")
-                                if (launchIntent != null) {
-                                    context.startActivity(launchIntent)
-                                } else {
-                                    val browserIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://pos.poncafood.com/login"))
+                    // POS Ponca Saller Launcher Card (Khusus role SALLER dan ADMIN)
+                    val currentRoleStr = securityManager.getRole().ifEmpty { profile?.role ?: "" }
+                    val canAccessSaller = currentRoleStr == "SALLER" || currentRoleStr == "ADMIN" || profile?.role == "SALLER" || profile?.role == "ADMIN"
+
+                    if (canAccessSaller) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = md_theme_light_primaryContainer.copy(alpha = 0.2f),
+                            shadowElevation = 1.dp,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primaryContainer),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    val token = securityManager.getToken()
+                                    val ssoUrl = if (!token.isNullOrEmpty()) {
+                                        "https://pos.poncafood.com/sso?token=$token"
+                                    } else {
+                                        "https://pos.poncafood.com/login"
+                                    }
+                                    val browserIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(ssoUrl))
                                     context.startActivity(browserIntent)
                                 }
-                            }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.padding(16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("🛒", fontSize = 24.sp)
-                                Column {
-                                    Text(
-                                        text = "Akses POS Ponca Saller",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = md_theme_light_onPrimaryContainer
-                                    )
-                                    Text(
-                                        text = "Buka sistem Kasir & Penjualan POS",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = industrial_gray
-                                    )
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("🛒", fontSize = 24.sp)
+                                    Column {
+                                        Text(
+                                            text = "Akses POS Ponca Saller",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = md_theme_light_onPrimaryContainer
+                                        )
+                                        Text(
+                                            text = "Buka sistem Kasir & Penjualan POS",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = industrial_gray
+                                        )
+                                    }
                                 }
+                                Text("➡️", fontSize = 18.sp)
                             }
-                            Text("➡️", fontSize = 18.sp)
                         }
                     }
 
