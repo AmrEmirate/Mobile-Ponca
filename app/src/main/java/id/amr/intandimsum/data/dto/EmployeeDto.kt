@@ -39,9 +39,11 @@ data class UpdateEmployeeRequest(val nik: String, val nama: String, val email: S
 data class SimpleMessageResponse(val message: String)
 
 data class ReportUserDto(
+    val id: Int? = null,
     val nik: String? = null,
     val nama: String? = null,
     val jabatan: String? = null,
+    val role: String? = null,
     val fotoProfil: String? = null
 )
 
@@ -50,6 +52,14 @@ data class ReportItemDto(
     val tanggal: String? = null,
     val waktuMasuk: String? = null,
     val waktuKeluar: String? = null,
+    val latMasuk: Double? = null,
+    val lngMasuk: Double? = null,
+    val latKeluar: Double? = null,
+    val lngKeluar: Double? = null,
+    val alamatMasuk: String? = null,
+    val alamatKeluar: String? = null,
+    val fotoMasuk: String? = null,
+    val fotoKeluar: String? = null,
     val status: String? = null,
     val keteranganIzin: String? = null,
     val user: ReportUserDto? = null

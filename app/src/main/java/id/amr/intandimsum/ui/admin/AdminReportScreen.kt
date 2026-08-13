@@ -508,7 +508,24 @@ fun AdminReportTab(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column {
-                        LogItem(initials, userName, tanggal, wMasuk, wKeluar, displayStatus, statusColor, log.user?.fotoProfil, log.keteranganIzin)
+                        LogItem(
+                            initials = initials,
+                            name = userName,
+                            date = tanggal,
+                            checkIn = wMasuk,
+                            checkOut = wKeluar,
+                            status = displayStatus,
+                            statusColor = statusColor,
+                            fotoProfil = log.user?.fotoProfil,
+                            keteranganIzin = log.keteranganIzin,
+                            role = log.user?.role,
+                            latMasuk = log.latMasuk,
+                            lngMasuk = log.lngMasuk,
+                            alamatMasuk = log.alamatMasuk,
+                            alamatKeluar = log.alamatKeluar,
+                            fotoMasuk = log.fotoMasuk,
+                            fotoKeluar = log.fotoKeluar
+                        )
                         if (index < filteredList.lastIndex) {
                             HorizontalDivider(
                                 color = md_theme_light_outlineVariant.copy(alpha = 0.3f),
@@ -575,15 +592,52 @@ private fun LogItem(
     status: String,
     statusColor: Color,
     fotoProfil: String? = null,
-    keteranganIzin: String? = null
+    keteranganIzin: String? = null,
+    role: String? = null,
+    latMasuk: Double? = null,
+    lngMasuk: Double? = null,
+    alamatMasuk: String? = null,
+    alamatKeluar: String? = null,
+    fotoMasuk: String? = null,
+    fotoKeluar: String? = null
 ) {
+    val context = LocalContext.current
+    var selectedPhotoUrl by remember { mutableStateOf<String?>(null) }
+
+    if (selectedPhotoUrl != null) {
+        AlertDialog(
+            onDismissRequest = { selectedPhotoUrl = null },
+            title = { Text("Foto Absensi Live") },
+            text = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(300.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                ) {
+                    coil.compose.AsyncImage(
+                        model = selectedPhotoUrl,
+                        contentDescription = "Foto Absensi",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { selectedPhotoUrl = null }) {
+                    Text("Tutup")
+                }
+            }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Top row: avatar + name + status
+        // Top row: avatar + name + role badge + status
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -619,14 +673,33 @@ private fun LogItem(
                     }
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = name,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                        if (role == "SALLER") {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color(0xFFFF9800).copy(alpha = 0.2f)
+                            ) {
+                                Text(
+                                    text = "SALLER",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFE65100),
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                    }
                     Text(
                         text = date,
                         style = MaterialTheme.typography.labelSmall,
@@ -681,6 +754,113 @@ private fun LogItem(
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                }
+            }
+        }
+
+        // GPS Location tracking card for Sales / Sellers or custom locations
+        if (!alamatMasuk.isNullOrBlank() || latMasuk != null) {
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = md_theme_light_primaryContainer.copy(alpha = 0.15f),
+                border = androidx.compose.foundation.BorderStroke(0.5.dp, md_theme_light_primaryContainer.copy(alpha = 0.4f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("📍", fontSize = 14.sp)
+                            Text(
+                                text = "Lacak Posisi GPS Karyawan",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = md_theme_light_onPrimaryContainer
+                            )
+                        }
+
+                        if (latMasuk != null && lngMasuk != null) {
+                            TextButton(
+                                onClick = {
+                                    val uri = android.net.Uri.parse("https://maps.google.com/?q=$latMasuk,$lngMasuk")
+                                    val mapIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri)
+                                    context.startActivity(mapIntent)
+                                },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Text("🗺️ Buka Peta", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+
+                    if (!alamatMasuk.isNullOrBlank()) {
+                        Text(
+                            text = "Masuk: $alamatMasuk",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    if (!alamatKeluar.isNullOrBlank()) {
+                        Text(
+                            text = "Keluar: $alamatKeluar",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+
+        // Attendance photos row (Foto Live Masuk & Keluar)
+        if (!fotoMasuk.isNullOrBlank() || !fotoKeluar.isNullOrBlank()) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("📷 Foto:", style = MaterialTheme.typography.labelSmall, color = industrial_gray)
+
+                if (!fotoMasuk.isNullOrBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = md_theme_light_primaryContainer.copy(alpha = 0.3f),
+                        modifier = Modifier.clickable { selectedPhotoUrl = fotoMasuk }
+                    ) {
+                        Text(
+                            text = "🖼️ Foto Masuk",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = md_theme_light_onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        )
+                    }
+                }
+
+                if (!fotoKeluar.isNullOrBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = md_theme_light_secondaryContainer.copy(alpha = 0.3f),
+                        modifier = Modifier.clickable { selectedPhotoUrl = fotoKeluar }
+                    ) {
+                        Text(
+                            text = "🖼️ Foto Keluar",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = md_theme_light_onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        )
+                    }
                 }
             }
         }

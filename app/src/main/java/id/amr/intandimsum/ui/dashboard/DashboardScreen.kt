@@ -140,8 +140,11 @@ fun DashboardScreen(
         }
     }
 
-    val isLocationValid = remember(currentLocation, geofence) {
-        if (currentLocation == null || geofence == null) false
+    val isSaller = securityManager.getRole() == "SALLER" || profile?.role == "SALLER"
+
+    val isLocationValid = remember(currentLocation, geofence, isSaller) {
+        if (isSaller) true
+        else if (currentLocation == null || geofence == null) false
         else {
             val results = FloatArray(1)
             Location.distanceBetween(
@@ -153,7 +156,8 @@ fun DashboardScreen(
         }
     }
 
-    val locationText = if (currentLocation == null) "Mencari Lokasi..."
+    val locationText = if (isSaller) "Mode Sales (Absen Bebas Dimana Saja)"
+    else if (currentLocation == null) "Mencari Lokasi..."
     else if (geofence == null) "Memuat Zona..."
     else if (isLocationValid) "Lokasi Valid - Zona Pabrik"
     else "Di Luar Zona Pabrik"
@@ -689,6 +693,53 @@ fun DashboardScreen(
                                     }
                                 }
                             }
+                        }
+                    }
+
+                    // POS Ponca Saller Launcher Card
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = md_theme_light_primaryContainer.copy(alpha = 0.2f),
+                        shadowElevation = 1.dp,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primaryContainer),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                val pm = context.packageManager
+                                val launchIntent = pm.getLaunchIntentForPackage("id.amr.poncasaller")
+                                if (launchIntent != null) {
+                                    context.startActivity(launchIntent)
+                                } else {
+                                    val browserIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://pos.poncafood.com/login"))
+                                    context.startActivity(browserIntent)
+                                }
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("🛒", fontSize = 24.sp)
+                                Column {
+                                    Text(
+                                        text = "Akses POS Ponca Saller",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = md_theme_light_onPrimaryContainer
+                                    )
+                                    Text(
+                                        text = "Buka sistem Kasir & Penjualan POS",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = industrial_gray
+                                    )
+                                }
+                            }
+                            Text("➡️", fontSize = 18.sp)
                         }
                     }
 
