@@ -304,6 +304,8 @@ fun InitialLoginScreen(
             securityManager.clearAll()
             securityManager.saveToken(successState.token)
             securityManager.saveRole(successState.role)
+            // Simpan credentials terenkripsi untuk auto re-login saat token expired
+            securityManager.saveCredentials(email, password)
             if (successState.user != null) {
                 try {
                     val cache = id.amr.intandimsum.data.local.OfflineCacheManager(context)

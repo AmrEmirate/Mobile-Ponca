@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+        Suppress IconLauncherShape untuk ic_launcher_ponca.jpg.
+        Icon ini digunakan sebagai round icon namun tidak berbentuk lingkaran.
+        Ini disengaja untuk mempertahankan desain branding Ponca Food.
+    -->
+    <issue id="IconLauncherShape" severity="ignore" />
+</lint>

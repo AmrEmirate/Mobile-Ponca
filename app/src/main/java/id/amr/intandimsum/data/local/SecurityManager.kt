@@ -224,6 +224,34 @@ class SecurityManager(context: Context) {
         offlineCache.clearAll()
     }
 
+    /**
+     * Simpan email & password terenkripsi untuk auto re-login saat token expired.
+     * Credentials ini HANYA di-clear saat user secara eksplisit logout.
+     */
+    fun saveCredentials(email: String, password: String) {
+        sharedPreferences.edit()
+            .putString(KEY_EMAIL, encrypt(email))
+            .putString(KEY_PASSWORD, encrypt(password))
+            .apply()
+    }
+
+    fun getEmail(): String? {
+        val encrypted = sharedPreferences.getString(KEY_EMAIL, null) ?: return null
+        return decrypt(encrypted)?.trim()?.ifEmpty { null }
+    }
+
+    fun getPassword(): String? {
+        val encrypted = sharedPreferences.getString(KEY_PASSWORD, null) ?: return null
+        return decrypt(encrypted)?.trim()?.ifEmpty { null }
+    }
+
+    fun clearCredentials() {
+        sharedPreferences.edit()
+            .remove(KEY_EMAIL)
+            .remove(KEY_PASSWORD)
+            .apply()
+    }
+
     fun getDeviceId(): String {
         var deviceId = sharedPreferences.getString(KEY_DEVICE_ID, null)
         if (deviceId == null) {
@@ -240,6 +268,8 @@ class SecurityManager(context: Context) {
         private const val KEY_ROLE = "user_role"
         private const val KEY_DEVICE_ID = "device_id"
         private const val KEY_LAST_COMPLETED_DATE = "key_last_completed_date"
+        private const val KEY_EMAIL = "user_email"
+        private const val KEY_PASSWORD = "user_password"
 
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val KEY_ALIAS = "PoncaKeystoreSecretKey"

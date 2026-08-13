@@ -16,8 +16,11 @@ import kotlinx.coroutines.launch
 
 class NotificationViewModel(
     private val securityManager: SecurityManager,
-    private val context: Context
+    context: Context
 ) : ViewModel() {
+
+    // Simpan applicationContext untuk menghindari memory leak
+    private val appContext: Context = context.applicationContext
 
     private val _notifications = MutableStateFlow<List<NotificationDto>>(emptyList())
     val notifications: StateFlow<List<NotificationDto>> = _notifications.asStateFlow()
@@ -51,7 +54,7 @@ class NotificationViewModel(
 
         viewModelScope.launch {
             try {
-                val api = ApiClient.getClient(context)
+                val api = ApiClient.getClient(appContext)
                 val response = api.getNotifications("Bearer $token")
                 if (response.isSuccessful && response.body() != null) {
                     val body = response.body()!!
@@ -63,7 +66,7 @@ class NotificationViewModel(
                     list.filter { !it.isRead && !shownSystemNotificationIds.contains(it.id) }.forEach { item ->
                         shownSystemNotificationIds.add(item.id)
                         NotificationHelper.showSystemNotification(
-                            context = context,
+                            context = appContext,
                             title = item.title,
                             message = item.message,
                             notificationId = item.id
@@ -82,7 +85,7 @@ class NotificationViewModel(
         val token = securityManager.getToken() ?: return
         viewModelScope.launch {
             try {
-                val api = ApiClient.getClient(context)
+                val api = ApiClient.getClient(appContext)
                 api.markNotificationAsRead("Bearer $token", notification.id)
                 fetchNotifications(silent = true)
             } catch (e: Exception) {
@@ -95,7 +98,7 @@ class NotificationViewModel(
         val token = securityManager.getToken() ?: return
         viewModelScope.launch {
             try {
-                val api = ApiClient.getClient(context)
+                val api = ApiClient.getClient(appContext)
                 api.markAllNotificationsAsRead("Bearer $token")
                 fetchNotifications(silent = true)
             } catch (e: Exception) {
@@ -110,7 +113,7 @@ class NotificationViewModel(
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return NotificationViewModel(securityManager, context) as T
+            return NotificationViewModel(securityManager, context.applicationContext) as T
         }
     }
 }
