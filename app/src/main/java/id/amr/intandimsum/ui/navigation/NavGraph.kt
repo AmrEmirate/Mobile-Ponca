@@ -28,6 +28,7 @@ import id.amr.intandimsum.ui.profil.ProfilScreen
 import id.amr.intandimsum.ui.riwayat.RiwayatScreen
 import id.amr.intandimsum.ui.scanner.KaryawanSelectionScreen
 import id.amr.intandimsum.ui.status.StatusAbsensiScreen
+import id.amr.intandimsum.ui.pos.PosWebViewScreen
 
 object NavRoutes {
     const val SPLASH = "splash"
@@ -43,6 +44,7 @@ object NavRoutes {
     const val ADMIN_REPORT = "admin_report"
     const val ADMIN_GEOFENCING = "admin_geofencing"
     const val SCANNER_KARYAWAN = "scanner_karyawan"
+    const val POS_WEB = "pos_web"
 }
 
 fun NavHostController.navigateBottomTab(route: String) {
@@ -241,7 +243,21 @@ fun AppNavGraph(
                     if (securityManager.getRole() == "SCANNER") navController.navigate("employee_selection/izin")
                     else navController.navigateBottomTab("izin?targetUserId=-1")
                 },
-                onNavigateToFaceRegistration = { authData -> navController.navigate("face_registration/${android.net.Uri.encode(authData)}") }
+                onNavigateToFaceRegistration = { authData -> navController.navigate("face_registration/${android.net.Uri.encode(authData)}") },
+                onNavigateToPosWeb = { url -> navController.navigate("pos_web?ssoUrl=${android.net.Uri.encode(url)}") }
+            )
+        }
+        composable(
+            "pos_web?ssoUrl={ssoUrl}",
+            arguments = listOf(
+                navArgument("ssoUrl") { type = NavType.StringType; defaultValue = "https://pos.poncafood.com/login" }
+            )
+        ) { backStackEntry ->
+            val ssoUrlEncoded = backStackEntry.arguments?.getString("ssoUrl") ?: ""
+            val ssoUrl = android.net.Uri.decode(ssoUrlEncoded)
+            PosWebViewScreen(
+                ssoUrl = ssoUrl,
+                onBack = { navController.popBackStack() }
             )
         }
         composable(

@@ -51,6 +51,7 @@ fun DashboardScreen(
     onNavigateToCamera: (Boolean) -> Unit = {},
     onNavigateToLocation: () -> Unit = {},
     onNavigateToFaceRegistration: (String) -> Unit = {},
+    onNavigateToPosWeb: (String) -> Unit = {},
     viewModel: DashboardViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -715,8 +716,7 @@ fun DashboardScreen(
                                     } else {
                                         "https://pos.poncafood.com/login"
                                     }
-                                    val browserIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(ssoUrl))
-                                    context.startActivity(browserIntent)
+                                    onNavigateToPosWeb(ssoUrl)
                                 }
                         ) {
                             Row(
