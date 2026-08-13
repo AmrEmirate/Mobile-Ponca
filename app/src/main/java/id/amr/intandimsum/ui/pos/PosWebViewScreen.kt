@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.viewinterop.AndroidView
 import id.amr.intandimsum.ui.theme.md_theme_light_primaryContainer
 import id.amr.intandimsum.ui.theme.md_theme_light_onPrimaryFixed
@@ -69,10 +69,33 @@ fun PosWebViewScreen(
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
                     settings.databaseEnabled = true
+                    settings.useWideViewPort = true
+                    settings.loadWithOverviewMode = true
+                    settings.setSupportZoom(true)
+                    settings.builtInZoomControls = false
+                    settings.displayZoomControls = false
+                    settings.allowFileAccess = true
+                    settings.allowContentAccess = true
+                    settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                     settings.setGeolocationEnabled(true)
                     settings.setGeolocationDatabasePath(context.filesDir.path)
 
-                    webViewClient = object : WebViewClient() {}
+                    webViewClient = object : WebViewClient() {
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            super.onPageFinished(view, url)
+                            // Inject viewport if missing to guarantee clean mobile responsiveness
+                            val js = """
+                                if (!document.querySelector('meta[name="viewport"]')) {
+                                    var meta = document.createElement('meta');
+                                    meta.name = 'viewport';
+                                    meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+                                    document.getElementsByTagName('head')[0].appendChild(meta);
+                                }
+                            """.trimIndent()
+                            view?.evaluateJavascript(js, null)
+                        }
+                    }
+
                     webChromeClient = object : WebChromeClient() {
                         override fun onGeolocationPermissionsShowPrompt(
                             origin: String?,
