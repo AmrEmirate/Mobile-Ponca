@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "id.amr.intandimsum"
+    namespace = "id.amr.poncaabsensi"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "id.amr.intandimsum"
+        applicationId = "id.amr.poncaabsensi"
         minSdk = 24
         targetSdk = 37
         versionCode = 216
