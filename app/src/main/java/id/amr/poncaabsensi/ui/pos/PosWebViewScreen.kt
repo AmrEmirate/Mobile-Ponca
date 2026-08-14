@@ -1,24 +1,44 @@
 package id.amr.poncaabsensi.ui.pos
 
 import android.annotation.SuppressLint
+import android.os.Handler
+import android.os.Looper
 import android.webkit.GeolocationPermissions
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import id.amr.poncaabsensi.ui.theme.md_theme_light_primaryContainer
-import id.amr.poncaabsensi.ui.theme.md_theme_light_onPrimaryFixed
+import id.amr.poncaabsensi.ui.theme.md_theme_light_primary
+import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
+class AndroidPosBridge(private val onBack: () -> Unit) {
+    @JavascriptInterface
+    fun exitToAbsensi() {
+        Handler(Looper.getMainLooper()).post {
+            onBack()
+        }
+    }
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 @Suppress("DEPRECATION")
 @Composable
@@ -27,6 +47,8 @@ fun PosWebViewScreen(
     onBack: () -> Unit
 ) {
     var webViewInstance by remember { mutableStateOf<WebView?>(null) }
+    var offsetX by remember { mutableStateOf(0f) }
+    var offsetY by remember { mutableStateOf(0f) }
 
     BackHandler {
         if (webViewInstance?.canGoBack() == true) {
@@ -36,35 +58,14 @@ fun PosWebViewScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "POS Ponca Saller",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = md_theme_light_onPrimaryFixed
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Kembali",
-                            tint = md_theme_light_onPrimaryFixed
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = md_theme_light_primaryContainer
-                )
-            )
-        }
-    ) { paddingValues ->
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
         AndroidView(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+            modifier = Modifier.fillMaxSize(),
             factory = { context ->
                 WebView(context).apply {
                     settings.javaScriptEnabled = true
@@ -78,6 +79,8 @@ fun PosWebViewScreen(
                     settings.allowContentAccess = true
                     settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                     settings.setGeolocationEnabled(true)
+
+                    addJavascriptInterface(AndroidPosBridge(onBack), "AndroidBridge")
 
                     webViewClient = object : WebViewClient() {
                         override fun onPageFinished(view: WebView?, url: String?) {
@@ -115,5 +118,46 @@ fun PosWebViewScreen(
                 webViewInstance = view
             }
         )
+
+        // Floating "Kembali ke Absensi" pill (draggable, defaults cleanly at bottom end)
+        Surface(
+            onClick = onBack,
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, md_theme_light_primary.copy(alpha = 0.35f)),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(bottom = 76.dp, end = 16.dp)
+                .offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt()) }
+                .pointerInput(Unit) {
+                    detectDragGestures { change, dragAmount ->
+                        change.consume()
+                        offsetX += dragAmount.x
+                        offsetY += dragAmount.y
+                    }
+                }
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Kembali ke Absensi",
+                    modifier = Modifier.size(16.dp),
+                    tint = md_theme_light_primary
+                )
+                Text(
+                    text = "Kembali ke Absensi",
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 12.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
     }
 }
