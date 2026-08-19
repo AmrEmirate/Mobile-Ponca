@@ -711,10 +711,11 @@ fun DashboardScreen(
                                 .fillMaxWidth()
                                 .clickable {
                                     val token = securityManager.getToken()
+                                    val t = System.currentTimeMillis()
                                     val ssoUrl = if (!token.isNullOrEmpty()) {
-                                        "https://pos.poncafood.com/?token=$token&from_app=1"
+                                        "https://pos.poncafood.com/?token=$token&from_app=1&_t=$t"
                                     } else {
-                                        "https://pos.poncafood.com/login?from_app=1"
+                                        "https://pos.poncafood.com/login?from_app=1&_t=$t"
                                     }
                                     onNavigateToPosWeb(ssoUrl)
                                 }

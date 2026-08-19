@@ -70,6 +70,8 @@ fun PosWebViewScreen(
                     settings.allowContentAccess = true
                     settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                     settings.setGeolocationEnabled(true)
+                    settings.cacheMode = WebSettings.LOAD_NO_CACHE
+                    clearCache(true)
 
                     addJavascriptInterface(AndroidPosBridge(onBack), "AndroidBridge")
 
