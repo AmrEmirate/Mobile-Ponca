@@ -1,18 +1,25 @@
 package id.amr.poncaabsensi.ui.pos
 
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
@@ -40,6 +47,27 @@ fun PosWebViewScreen(
     onBack: () -> Unit
 ) {
     var webViewInstance by remember { mutableStateOf<WebView?>(null) }
+    var filePathCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
+
+    val fileChooserLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val intentData = result.data
+            val results: Array<Uri>? = when {
+                intentData?.data != null -> arrayOf(intentData.data!!)
+                intentData?.clipData != null -> {
+                    val clipData = intentData.clipData!!
+                    Array(clipData.itemCount) { i -> clipData.getItemAt(i).uri }
+                }
+                else -> null
+            }
+            filePathCallback?.onReceiveValue(results)
+        } else {
+            filePathCallback?.onReceiveValue(null)
+        }
+        filePathCallback = null
+    }
 
     BackHandler {
         if (webViewInstance?.canGoBack() == true) {
@@ -54,6 +82,7 @@ fun PosWebViewScreen(
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
+            .imePadding()
     ) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -61,9 +90,10 @@ fun PosWebViewScreen(
                 WebView(context).apply {
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
+                    settings.databaseEnabled = true
                     settings.useWideViewPort = true
                     settings.loadWithOverviewMode = true
-                    settings.setSupportZoom(true)
+                    settings.setSupportZoom(false)
                     settings.builtInZoomControls = false
                     settings.displayZoomControls = false
                     settings.allowFileAccess = true
@@ -82,7 +112,7 @@ fun PosWebViewScreen(
                                 if (!document.querySelector('meta[name="viewport"]')) {
                                     var meta = document.createElement('meta');
                                     meta.name = 'viewport';
-                                    meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+                                    meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
                                     document.getElementsByTagName('head')[0].appendChild(meta);
                                 }
                             """.trimIndent()
@@ -100,6 +130,27 @@ fun PosWebViewScreen(
 
                         override fun onPermissionRequest(request: PermissionRequest?) {
                             request?.grant(request.resources)
+                        }
+
+                        override fun onShowFileChooser(
+                            webView: WebView?,
+                            filePathCallbackParam: ValueCallback<Array<Uri>>?,
+                            fileChooserParams: FileChooserParams?
+                        ): Boolean {
+                            filePathCallback?.onReceiveValue(null)
+                            filePathCallback = filePathCallbackParam
+                            val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                                type = "image/*"
+                                addCategory(Intent.CATEGORY_OPENABLE)
+                            }
+                            return try {
+                                fileChooserLauncher.launch(intent)
+                                true
+                            } catch (e: Exception) {
+                                filePathCallback?.onReceiveValue(null)
+                                filePathCallback = null
+                                false
+                            }
                         }
                     }
 
