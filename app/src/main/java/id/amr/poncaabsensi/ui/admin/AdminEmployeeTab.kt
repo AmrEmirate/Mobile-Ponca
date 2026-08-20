@@ -98,9 +98,15 @@ fun AdminEmployeeTab(
             val bytes = inputStream?.readBytes()
             inputStream?.close()
             if (bytes != null) {
-                val base64Image = "data:image/jpeg;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
-                employeeToUploadFace?.let { emp ->
-                    viewModel.uploadFaceReference(emp.id, base64Image)
+                if (bytes.size < 5 * 1024) {
+                    android.widget.Toast.makeText(context, "Ukuran foto terlalu kecil (minimal 5 KB)", android.widget.Toast.LENGTH_SHORT).show()
+                } else if (bytes.size > 5 * 1024 * 1024) {
+                    android.widget.Toast.makeText(context, "Ukuran foto maksimal 5 MB", android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    val base64Image = "data:image/jpeg;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                    employeeToUploadFace?.let { emp ->
+                        viewModel.uploadFaceReference(emp.id, base64Image)
+                    }
                 }
             }
             employeeToUploadFace = null
