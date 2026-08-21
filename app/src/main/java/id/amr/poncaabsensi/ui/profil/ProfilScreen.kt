@@ -167,7 +167,7 @@ fun ProfilScreen(
                             text = when (profile?.role) {
                                 "ADMIN" -> "Admin"
                                 "SCANNER" -> "Kiosk Scanner"
-                                "SALLER" -> "Sales / Seller"
+                                "SALLER", "SALES" -> "Sales"
                                 else -> "Karyawan"
                             },
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),

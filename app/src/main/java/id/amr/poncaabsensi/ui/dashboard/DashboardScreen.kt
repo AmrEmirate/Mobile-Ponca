@@ -732,7 +732,7 @@ fun DashboardScreen(
                                     Text("🛒", fontSize = 24.sp)
                                     Column {
                                         Text(
-                                            text = "Akses POS Ponca Saller",
+                                            text = "Akses POS Ponca Sales",
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
                                             color = md_theme_light_onPrimaryContainer

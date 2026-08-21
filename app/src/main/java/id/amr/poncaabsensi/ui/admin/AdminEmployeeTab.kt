@@ -1480,7 +1480,7 @@ fun EmployeeDialog(
                         label = "Jabatan / Role",
                         value = jabatan,
                         placeholder = "Pilih Jabatan",
-                        options = listOf("Karyawan", "Saller", "admin", "Scanner"),
+                        options = listOf("Karyawan", "Sales", "Admin", "Scanner"),
                         onOptionSelected = { jabatan = it }
                     )
 

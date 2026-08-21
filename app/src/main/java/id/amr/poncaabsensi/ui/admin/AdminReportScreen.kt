@@ -691,7 +691,7 @@ private fun LogItem(
                                 color = Color(0xFFFF9800).copy(alpha = 0.2f)
                             ) {
                                 Text(
-                                    text = "SALLER",
+                                    text = "SALES",
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFFE65100),
