@@ -52,6 +52,7 @@ fun DashboardScreen(
     onNavigateToLocation: () -> Unit = {},
     onNavigateToFaceRegistration: (String) -> Unit = {},
     onNavigateToPosWeb: (String) -> Unit = {},
+    onNavigateToCourierRoute: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -741,6 +742,56 @@ fun DashboardScreen(
                                             text = "Buka sistem Kasir & Penjualan POS",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = industrial_gray
+                                        )
+                                    }
+                                }
+                                Text("➡️", fontSize = 18.sp)
+                            }
+                        }
+                    }
+
+                    // Courier Route Launcher Card (Untuk KURIR, SALLER, ADMIN, KARYAWAN)
+                    val canAccessCourier = currentRoleStr == "KURIR" || currentRoleStr == "SALLER" || currentRoleStr == "ADMIN" || profile?.role == "KURIR" || profile?.role == "SALLER" || profile?.role == "ADMIN"
+
+                    if (canAccessCourier) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = md_theme_light_primary.copy(alpha = 0.08f),
+                            shadowElevation = 1.dp,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, md_theme_light_primary.copy(alpha = 0.4f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onNavigateToCourierRoute() }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(44.dp)
+                                            .clip(CircleShape)
+                                            .background(md_theme_light_primary.copy(alpha = 0.2f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("🛵", fontSize = 22.sp)
+                                    }
+                                    Column {
+                                        Text(
+                                            text = "Rute & Tracking Kurir",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = md_theme_light_onSurface
+                                        )
+                                        Text(
+                                            text = "Jalur toko, navigasi Google Maps & GPS offline",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = md_theme_light_onSurfaceVariant
                                         )
                                     }
                                 }

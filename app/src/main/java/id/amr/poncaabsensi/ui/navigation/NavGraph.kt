@@ -29,6 +29,7 @@ import id.amr.poncaabsensi.ui.riwayat.RiwayatScreen
 import id.amr.poncaabsensi.ui.scanner.KaryawanSelectionScreen
 import id.amr.poncaabsensi.ui.status.StatusAbsensiScreen
 import id.amr.poncaabsensi.ui.pos.PosWebViewScreen
+import id.amr.poncaabsensi.ui.courier.CourierRouteScreen
 
 object NavRoutes {
     const val SPLASH = "splash"
@@ -45,6 +46,7 @@ object NavRoutes {
     const val ADMIN_GEOFENCING = "admin_geofencing"
     const val SCANNER_KARYAWAN = "scanner_karyawan"
     const val POS_WEB = "pos_web"
+    const val COURIER_ROUTE = "courier_route"
 }
 
 fun NavHostController.navigateBottomTab(route: String) {
@@ -244,7 +246,13 @@ fun AppNavGraph(
                     else navController.navigateBottomTab("izin?targetUserId=-1")
                 },
                 onNavigateToFaceRegistration = { authData -> navController.navigate("face_registration/${android.net.Uri.encode(authData)}") },
-                onNavigateToPosWeb = { url -> navController.navigate("pos_web?ssoUrl=${android.net.Uri.encode(url)}") }
+                onNavigateToPosWeb = { url -> navController.navigate("pos_web?ssoUrl=${android.net.Uri.encode(url)}") },
+                onNavigateToCourierRoute = { navController.navigate(NavRoutes.COURIER_ROUTE) }
+            )
+        }
+        composable(NavRoutes.COURIER_ROUTE) {
+            CourierRouteScreen(
+                onNavigateBack = { navController.popBackStack() }
             )
         }
         composable(

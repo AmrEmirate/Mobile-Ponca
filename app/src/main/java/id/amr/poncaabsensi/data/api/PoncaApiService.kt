@@ -225,4 +225,48 @@ interface PoncaApiService {
     suspend fun markAllNotificationsAsRead(
         @Header("Authorization") token: String
     ): Response<SimpleMessageResponse>
+
+    // Courier Tracking & Route APIs
+    @GET("api/courier/assignment/today")
+    suspend fun getTodayCourierAssignment(
+        @Header("Authorization") token: String
+    ): Response<CourierAssignmentResponse>
+
+    @POST("api/courier/assignment/{id}/start")
+    suspend fun startCourierAssignment(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): Response<CourierAssignmentResponse>
+
+    @POST("api/courier/assignment/{id}/complete")
+    suspend fun completeCourierAssignment(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): Response<CourierAssignmentResponse>
+
+    @POST("api/courier/locations/batch")
+    suspend fun batchCourierLocations(
+        @Header("Authorization") token: String,
+        @Body request: LocationBatchRequest
+    ): Response<GenericCourierResponse>
+
+    @POST("api/courier/deviations")
+    suspend fun logCourierDeviations(
+        @Header("Authorization") token: String,
+        @Body request: DeviationBatchRequest
+    ): Response<GenericCourierResponse>
+
+    @POST("api/courier/stops/{stopId}/checkin")
+    suspend fun checkInCourierStop(
+        @Header("Authorization") token: String,
+        @Path("stopId") stopId: Int,
+        @Body request: CheckInStopRequest
+    ): Response<GenericCourierResponse>
+
+    @POST("api/courier/stops/{stopId}/checkout")
+    suspend fun checkOutCourierStop(
+        @Header("Authorization") token: String,
+        @Path("stopId") stopId: Int,
+        @Body request: CheckOutStopRequest
+    ): Response<GenericCourierResponse>
 }
