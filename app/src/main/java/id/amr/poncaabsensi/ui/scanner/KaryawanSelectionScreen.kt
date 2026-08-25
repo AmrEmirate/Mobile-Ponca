@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -132,6 +133,29 @@ fun KaryawanSelectionScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = md_theme_light_onSurfaceVariant
                             )
+                        }
+                        IconButton(
+                            onClick = {
+                                val token = securityManager.getToken() ?: ""
+                                if (token.isNotEmpty()) {
+                                    viewModel.loadKaryawanList(token, force = true)
+                                }
+                            },
+                            enabled = !isLoading
+                        ) {
+                            if (isLoading) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                    color = md_theme_light_primary
+                                )
+                            } else {
+                                Icon(
+                                    Icons.Default.Refresh,
+                                    contentDescription = "Segarkan",
+                                    tint = md_theme_light_primary
+                                )
+                            }
                         }
                     }
                 }
