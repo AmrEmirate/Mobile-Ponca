@@ -432,9 +432,9 @@ fun AdminEmployeeTab(
     if (employeeToDelete != null) {
         PoncaNotificationDialog(
             type = NotifDialogType.WARNING,
-            title = "Konfirmasi Nonaktifkan Karyawan",
-            message = "Apakah Anda yakin ingin menonaktifkan ${employeeToDelete?.nama}?\n\nStatus akun karyawan akan diubah menjadi Nonaktif. Data & NIK tetap tersimpan dan dapat diaktifkan kembali jika karyawan bekerja kembali.",
-            confirmText = "Nonaktifkan",
+            title = "Konfirmasi Hapus Karyawan",
+            message = "Apakah Anda yakin ingin menghapus ${employeeToDelete?.nama}?\n\nKaryawan akan dihapus dari daftar dengan aman (Safe Delete). Seluruh data riwayat absensi dan relasi sistem tetap tersimpan aman.",
+            confirmText = "Hapus Karyawan",
             dismissText = "Batal",
             onConfirm = {
                 viewModel.deleteEmployee(employeeToDelete!!.id)
@@ -1298,30 +1298,16 @@ fun EmployeeItem(
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Edit", style = MaterialTheme.typography.labelSmall, color = md_theme_light_secondary, fontWeight = FontWeight.Bold)
                     }
-                    if (employee.isActive) {
-                        OutlinedButton(
-                            onClick = onDelete,
-                            modifier = Modifier.weight(1f).height(36.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
-                            contentPadding = PaddingValues(horizontal = 8.dp)
-                        ) {
-                            Icon(Icons.Default.Delete, contentDescription = "Nonaktifkan", modifier = Modifier.size(14.dp), tint = md_theme_light_error)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Nonaktifkan", style = MaterialTheme.typography.labelSmall, color = md_theme_light_error, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                        }
-                    } else {
-                        Button(
-                            onClick = onRestore,
-                            modifier = Modifier.weight(1f).height(36.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = success_color),
-                            contentPadding = PaddingValues(horizontal = 4.dp)
-                        ) {
-                            Icon(Icons.Default.Check, contentDescription = "Aktifkan", modifier = Modifier.size(14.dp), tint = Color.White)
-                            Spacer(modifier = Modifier.width(2.dp))
-                            Text("Aktifkan Kembali", style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                        }
+                    OutlinedButton(
+                        onClick = onDelete,
+                        modifier = Modifier.weight(1f).height(36.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        border = BorderStroke(1.dp, md_theme_light_error.copy(alpha = 0.5f)),
+                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    ) {
+                        Icon(Icons.Default.Delete, contentDescription = "Hapus", modifier = Modifier.size(14.dp), tint = md_theme_light_error)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Hapus", style = MaterialTheme.typography.labelSmall, color = md_theme_light_error, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     }
                 }
             }
