@@ -61,7 +61,7 @@ fun RiwayatScreen(
         val token = securityManager.getToken() ?: ""
         if (token.isNotEmpty()) {
             viewModel.loadProfile(token, force = false)
-            viewModel.loadHistory(token, targetUserId, selectedMonth, selectedYear, force = false)
+            viewModel.loadHistory(token, targetUserId, selectedMonth, selectedYear, force = true)
         }
     }
     val now = remember { java.time.LocalDateTime.now() }
