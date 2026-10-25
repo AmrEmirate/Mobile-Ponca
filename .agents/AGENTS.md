@@ -5,10 +5,13 @@ Sebelum memulai eksekusi penulisan kode atau perubahan besar, Anda WAJIB mempela
 
 ## Validation
 Setiap habis mengerjakan suatu tugas, Anda WAJIB memeriksa error menggunakan:
-1. `npx tsc` di dalam direktori `backend`
-2. `.\gradlew assembleDebug` (atau android lint) di direktori utama proyek Android
+1. `npx tsc --noEmit` di dalam direktori `backend` (jika ada). **Dilarang keras menjalankan `tsc` tanpa `--noEmit` atau `npm run build`** agar tidak menghasilkan folder `dist/`.
+2. `.\gradlew assembleDebug` (atau android lint) di direktori utama proyek Android.
 
 Hal ini untuk memastikan tidak ada error kompilasi setelah kode diubah.
+
+## Larangan Folder dist
+Dilarang membuat atau meng-commit folder `dist/`. Pastikan folder `dist/` selalu diabaikan di `.gitignore`.
 
 ## Version Control
 Setiap selesai mengerjakan suatu tugas, Anda WAJIB melakukan commit dan push ke repositori GitHub.
